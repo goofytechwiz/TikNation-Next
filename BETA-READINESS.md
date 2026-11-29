@@ -30,9 +30,15 @@ Implemented on 2026-11-29:
 
 The database migration is applied and the Edge Function is ACTIVE. GitHub Pages deployments for the signup update and invitation manager both succeeded. However, a real founder-session test and an invited tester's email-confirmation/signup test are still required before external invitations. No invitation codes have been generated or sent.
 
-### B2 — No feedback workflow is connected in the active app
+### B2 — Authenticated beta feedback workflow is now deployed
 
-The database has a `beta_feedback` table, but the inspected active `next/index.html` does not reference it. The beta needs an in-app feedback and bug-report path that is authenticated, owner-scoped, and clear about what information is submitted.
+Implemented on 2026-11-29:
+- Added `next/beta-feedback.html` and links from the active app's desktop navigation and Settings & Control Center.
+- Added the `tiknation-beta-feedback` Edge Function. It verifies the signed-in user, requires confirmed email, validates category and message length, limits submissions to five per user per 15 minutes, and derives `user_id` from the verified session.
+- The Founder inbox is server-gated to the Founder email plus AAL2 authenticator verification. Ordinary users cannot list other users' feedback.
+- Revoked direct `anon` and `authenticated` table privileges; feedback writes and reads run through the server function using the service role.
+
+The Edge Function is ACTIVE and the GitHub files have been committed. A real user submission and Founder inbox session still need an authenticated browser test.
 
 ### B3 — Security advisor findings need review
 
@@ -44,9 +50,9 @@ The current Supabase Security Advisor returned:
 
 Do not weaken RLS or change privileged functions merely to silence an advisor. Confirm the intended access model and verify with tests.
 
-### B4 — Automated security checks are not present in the current workflow inventory
+### B4 — Automated source checks added; first run pending
 
-The current repository workflow inventory contains the GitHub Pages deployment workflow. Add a separate CI/security workflow that checks JavaScript syntax and local links, scans for accidentally committed secret keys, and fails safely without printing secrets.
+Added `.github/workflows/quality-gates.yml` and `scripts/check-inline-js.py`. The workflow checks inline JavaScript syntax across HTML files and scans tracked source for common secret formats without printing matching values. The first Actions run must pass before treating this gate as verified.
 
 ## Manual verification gates
 
@@ -79,9 +85,9 @@ These rules must be enforced by trusted backend logic, not just text or hidden b
 
 1. Complete a Founder AAL2 session test in the invitation manager and issue one controlled test invitation.
 2. Complete an invited tester signup, email confirmation, sign-in, and single-use/replay test.
-3. Connect an authenticated beta feedback/bug-report workflow.
-4. Review and resolve security advisor findings according to the intended access model.
-5. Add automated CI/security checks.
+3. Run the new quality-gates workflow and fix any syntax or secret-scan failures.
+4. Enable Supabase Auth leaked-password protection; retain the reviewed service-role-only tables and ownership-checked RPCs, and plan a safe `pg_net` schema migration separately.
+5. Complete a real beta feedback submission and Founder AAL2 inbox test.
 6. Run the two-account and physical-device test matrix above; fix failures.
 7. Invite a small first cohort only after the critical blockers and essential tests pass.
 
