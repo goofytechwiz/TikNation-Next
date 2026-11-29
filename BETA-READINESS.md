@@ -53,6 +53,22 @@ Remediation references: [RLS policy linter](https://supabase.com/docs/guides/dat
 
 Added `.github/workflows/quality-gates.yml` and `scripts/check-inline-js.py`. The workflow checks inline JavaScript syntax across HTML files and scans tracked source for common secret formats without printing matching values. The quality-gates workflow passed for the audited release commit `ebad94948180b63d58ab1a2fdeb0071b9efcac24` (run 46316836624). It checked inline JavaScript in the active `next/` app and selected core safety/settings pages, and scanned tracked source for common secret formats. Pre-existing syntax defects in selected safety/privacy pages were corrected during this pass.
 
+### B5 — Profile gifts and gift abuse controls added
+
+Implemented on 2026-11-29:
+- Added a gift catalog to the active creator profile modal, reusing the existing TikNation gift catalog and cinematic gift engine.
+- Added a recipient-side Realtime listener in the active app so a signed-in creator can receive a gift celebration while TikNation is open.
+- Added a server-created notification for every committed gift so the recipient can still see the event in their notification list later.
+- Hardened the database gift transaction: sends are serialized per sender, limited to 20 successful gifts per rolling minute, blocked between accounts that have blocked one another, and rejected for suspended, banned, or deactivated accounts.
+- Preserved idempotent request handling and server-side coin balance updates. Test coins remain free, have no cash value, and cannot be paid out.
+- Updated the `tiknation-gifts` Edge Function to return clear messages for rate limits and restricted accounts. Function version 37 is ACTIVE.
+
+The profile gift interface, database migration, and Edge Function are deployed, but no real two-account send/receive/notification test has been performed yet. The gift workflow remains a manual verification gate.
+
+### B6 — Beta video production brief prepared
+
+Added `BETA-VIDEO-PRODUCTION.md` with a 35–40 second voice-over script, scene-by-scene storyboard, audio direction, format guidance, and publication guardrails. It preserves the existing beta poster as the main promotion and treats the new launch-announcement artwork as a separate campaign asset. The end-card QR must be generated from the real TikNation URL and scan-tested; AI-drawn QR codes are not acceptable. No final video has been generated or approved yet.
+
 ## Manual verification gates
 
 These require real browser/device and separate test accounts; repository inspection cannot certify them.
@@ -64,7 +80,7 @@ These require real browser/device and separate test accounts; repository inspect
 - Creator image/video upload, playback, limits, deletion, and storage permissions.
 - Notifications in-app and actual background push on a physical device.
 - LIVE broadcast/viewing, chat, moderation, guest stage, battles, reconnect, and report flows across separate networks.
-- Gifts: wallet balance, atomic transaction behavior, receipt delivery, and clear test-coin-only labeling.
+- Gifts: profile and LIVE send/receive, atomic balance updates, realtime celebration, notification delivery, rate-limit enforcement, and clear test-coin-only labeling.
 - Mobile layout, keyboard/accessibility, reduced motion, and installed-PWA behavior.
 - Account suspension, appeal, reporting, and founder-only administrative access.
 
