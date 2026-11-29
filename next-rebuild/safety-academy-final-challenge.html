@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080716">
+<meta name="description" content="A fictional final cyber-safety challenge to practice safer decisions across common online risks.">
+<title>TikNation · Safety Academy Final Challenge</title>
+<style>
+:root{color-scheme:dark;--cyan:#72f5ed;--violet:#a58aff;--pink:#ff76c8;--gold:#ffd978;--line:#9aa8ff2b}
+*{box-sizing:border-box}body{margin:0;padding:16px;color:#fff;font:15px/1.65 system-ui,sans-serif;background:radial-gradient(ellipse at 10% 0%,#263c79 0,transparent 34%),radial-gradient(ellipse at 92% 10%,#57265e 0,transparent 32%),#080716}
+main{max-width:920px;margin:18px auto 60px}.back,a{color:var(--cyan)}.back{text-decoration:none;font-weight:800}
+.panel{margin:16px 0;padding:clamp(18px,4vw,28px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#151d39f2,#211431f2);box-shadow:0 18px 55px #0006}
+.hero{position:relative;overflow:hidden;border-color:#a58aff66;background:radial-gradient(ellipse at 85% 20%,#7b54ff35,transparent 38%),linear-gradient(130deg,#142c49,#201638 68%,#32183b)}
+.kicker{font-size:11px;letter-spacing:2px;color:var(--cyan);font-weight:900}.hero h1{font-size:clamp(36px,7vw,60px);line-height:1.02;letter-spacing:-.04em;margin:12px 0;background:linear-gradient(100deg,#fff,#72f5ed 45%,#c3a2ff 75%,#ff9bd8);background-clip:text;color:transparent}
+.muted{color:#c9c3dc}.pill{display:inline-block;padding:4px 10px;border:1px solid #ffffff35;border-radius:99px;color:#b7fff7;font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+.notice{padding:13px 15px;border-left:4px solid var(--gold);border-radius:0 12px 12px 0;background:#ffd97812;color:#f6e8bf}
+.primary,.secondary{display:inline-block;padding:11px 15px;border-radius:12px;font:inherit;font-weight:850;text-decoration:none;cursor:pointer}
+.primary{border:1px solid #8ef9f0aa;color:#140f2b;background:linear-gradient(100deg,#72fff0,#b88aff,#ff78c9)}
+.secondary{border:1px solid #ffffff35;color:#fff;background:#ffffff0c}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.progress{height:9px;background:#ffffff1c;border-radius:99px;overflow:hidden}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#72fff0,#b88aff,#ff78c9);transition:width .2s}
+.question-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#c9c3dc;font-size:13px}
+.question-title{font-size:clamp(20px,4vw,27px);line-height:1.25;margin:15px 0}
+.option-list{display:grid;gap:11px;margin:20px 0}
+.option{display:flex;gap:12px;align-items:flex-start;width:100%;padding:15px;border:1px solid #ffffff32;border-radius:14px;text-align:left;color:#fff;background:#0e142b;cursor:pointer;font:inherit}
+.option[aria-pressed="true"]{border-color:var(--cyan);background:#72f5ed17;box-shadow:0 0 0 1px #72f5ed44}
+.option .letter{flex:0 0 28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#ffffff12;color:var(--cyan);font-weight:900}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.small{font-size:12px}.hidden{display:none!important}
+.result-score{font-size:clamp(32px,7vw,48px);font-weight:900;background:linear-gradient(90deg,#72fff0,#c3a2ff,#ff9bd8);background-clip:text;color:transparent}
+.review-item{padding:15px 0;border-top:1px solid #ffffff20}.review-item h3{margin:0 0 6px;font-size:17px}.status{font-weight:850}.good{color:#9af5cf}.needs{color:#ffd19b}
+footer{padding:10px 0;color:#bcb4d1;font-size:12px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body><main>
+<a class="back" href="cyber-safety-academy.html">← Cyber Safety Academy</a>
+<header class="panel hero">
+<div class="kicker">TIKNATION · SKILLS IN ACTION</div><span class="pill">Final challenge · 10 situations</span>
+<h1>Safety Academy<br>Final Challenge</h1>
+<p class="muted">This is the final practice round. Ten fictional situations bring together the skills from the lessons, videos, and decision simulator. Choose what you would actually do. Explanations and scoring are saved until the end so you can test your judgment without hints.</p>
+<p><strong>Learn → Watch → Practice → Challenge → Review</strong></p>
+</header>
+<section class="panel" id="intro">
+<h2>Before you begin</h2>
+<div class="notice">All scenarios are fictional. This challenge is educational practice, not an emergency service or live investigation. If someone is in immediate danger in the U.S., call 911 or seek immediate local help.</div>
+<ul class="muted">
+<li>There are 10 questions, one at a time.</li>
+<li>You can change your selection before continuing.</li>
+<li>Answers and explanations appear after the final question.</li>
+<li>Your result stays in this browser session. It is not sent to TikNation or saved to an account.</li>
+</ul>
+<div class="actions"><button class="primary" id="start">Begin final challenge</button><a class="secondary" href="real-life-decision-simulator.html">Practice the branching simulator first</a></div>
+</section>
+<section class="panel hidden" id="challenge" aria-live="polite">
+<div class="question-meta"><span id="counter">Question 1 of 10</span><span id="topic">Account security</span></div>
+<div class="progress" aria-label="Challenge progress"><span id="fill"></span></div>
+<h2 class="question-title" id="prompt"></h2>
+<div class="option-list" id="options"></div>
+<div class="actions"><button class="primary" id="next" disabled>Continue</button><button class="secondary hidden" id="back">Change previous answer</button></div>
+<p class="small muted" id="hint">Choose the response you believe is safest. Feedback comes at the end.</p>
+</section>
+<section class="panel hidden" id="results" aria-live="polite">
+<span class="pill">Challenge complete</span><h2>Your decision review</h2>
+<div class="result-score" id="score"></div><p class="muted" id="summary"></p>
+<div id="review"></div>
+<div class="actions"><button class="primary" id="retry">Try the challenge again</button><a class="secondary" href="real-life-decision-simulator.html">More branching practice</a></div>
+</section>
+<section class="panel">
+<h2>Continue learning</h2>
+<p class="muted">The challenge is one checkpoint—not a replacement for reading the topic lessons or getting real-world help.</p>
+<div class="actions"><a class="secondary" href="cyber-safety-academy.html">Read the safety lessons</a><a class="secondary" href="video-library.html">Watch the video library</a><a class="secondary" href="safety-center.html">Open Safety Center</a></div>
+</section>
+<footer>TikNation Safety Academy · Fictional learning exercise · No account progress is recorded.</footer>
+</main>
+<script>
+(()=>{
+"use strict";
+const questions=[
+{topic:"Account security",title:"A message claiming to be TikNation support says your account will be closed unless you send the six-digit code that just arrived on your phone. What do you do?",choices:["Send the code because the account uses the TikNation logo.","Do not share the code. Close the message and check your account by opening the official app yourself.","Send the code only if the sender knows your username."],correct:1,why:"One-time codes can authorize account access. Logos and display names can be copied. Never share a login code; verify account notices through the official app or site you open yourself.",lesson:"Fake support and account takeover"},
+{topic:"Scams and payments",title:"A stranger says you won a large prize but must pay a small fee using gift cards within 15 minutes. What is safest?",choices:["Buy one gift card to test whether the prize is real.","Ask for a larger prize before paying.","Do not pay or share any codes. Stop responding, then block and report the account."],correct:2,why:"Legitimate prizes do not require gift-card codes to release winnings. Urgency and unusual payment methods are strong scam signals.",lesson:"Gift-card and advance-fee scams"},
+{topic:"Private messages",title:"Someone you just met online says you are special, asks you to keep the friendship secret, and wants to move to a private app. What is safest?",choices:["Keep the conversation on-platform, avoid sharing personal details, and talk with someone you trust if the pressure continues.","Move apps so the person does not feel rejected.","Share your phone number to prove you trust them."],correct:0,why:"Rapid intimacy, secrecy, and moving away from platform safeguards can be warning signs. You can stop contact at any time and seek support.",lesson:"Online manipulation and grooming warning signs"},
+{topic:"Threats and sextortion",title:"An account threatens to publish private material unless you pay. What should you do?",choices:["Pay once and trust the promise that it will stop.","Do not pay, send more material, or negotiate. Preserve only safe, non-explicit details, report, block, and seek trusted help.","Threaten to expose the sender in return."],correct:1,why:"Payment does not guarantee the threat will stop. Do not send more material or retaliate. Preserve non-explicit details such as usernames, URLs, dates, and threat text. Never download, save, or forward sexual images of anyone under 18.",lesson:"Threats, sextortion, and safe reporting"},
+{topic:"LIVE and location privacy",title:"During a LIVE stream, a viewer claims to know where you live and asks you to show the street outside. What is safest?",choices:["Show a wider camera view to prove the claim is false.","Read the threat aloud and ask viewers to identify the person.","Do not reveal surroundings or location clues. Use moderation, pause/end the stream if needed, and report the account."],correct:2,why:"More footage and repeated details can expose location clues. Use platform safety tools, avoid crowdsourced identification, and prioritize physical safety if a threat seems credible or immediate.",lesson:"Creator, LIVE, and identity safety"},
+{topic:"Voice cloning",title:"A caller sounds exactly like a relative and urgently asks for money, insisting you must not call anyone else. What do you do?",choices:["Hang up and contact the relative using a number you already know, or verify through another trusted person.","Send a small amount while you verify.","Trust the voice because it sounds familiar."],correct:0,why:"AI voice cloning can imitate a familiar voice. Urgency and secrecy are warning signs. Verify independently through a known number or trusted contact before sending money.",lesson:"Voice-cloning and impersonation scams"},
+{topic:"Suspicious apps",title:"A new app from a link in a stranger's message asks for accessibility access, contacts, and permission to read notifications. What is safest?",choices:["Grant everything so the app works correctly.","Do not install or grant permissions through the stranger's link. Verify the app and developer independently using an official store or source.","Install it, then decide whether it looks suspicious."],correct:1,why:"Unexpected links and broad permissions can expose accounts and personal data. Verify the developer and purpose independently. If already installed, remove it, review permissions, run Play Protect, and secure any credentials entered.",lesson:"Risky apps and device safety"},
+{topic:"Hacked account recovery",title:"You notice unfamiliar sessions on your account and a password-reset email you did not request. What is the safest next move?",choices:["Reply to the email and ask who requested it.","Use a recovery link sent by a stranger who offers help.","Open the official service directly from a trusted device, secure your email and password, revoke unfamiliar sessions if possible, and enable two-step verification."],correct:2,why:"Use official recovery routes you initiate yourself. Secure the email account linked to the service, change reused passwords, revoke unknown sessions, and never share recovery codes.",lesson:"Account recovery and identity theft"},
+{topic:"Evidence and reporting",title:"You need to report a threatening account. Which information is safest to preserve?",choices:["The account name, profile URL, dates/times, and text describing the threat—without copying or forwarding illegal or intimate images.","Download every image and forward it to friends so they can help investigate.","Publish the suspected person's address to warn others."],correct:0,why:"Keep relevant, non-explicit details and report through official platform and authority channels. Do not circulate intimate images, especially any involving a minor, and never dox or conduct a private investigation.",lesson:"Safe evidence and reporting"},
+{topic:"Real-world safety",title:"An online contact says they know your school or workplace and wants to meet privately to 'sort things out.' What should you do?",choices:["Meet in a public place alone to confirm who they are.","Do not meet or confront them. Tell a trusted person, preserve safe details, block/report, and contact emergency services if there is immediate danger.","Send your live location so a friend can follow along."],correct:1,why:"Do not arrange a meeting or investigate the person yourself. Tell someone you trust and use official reporting channels. If there is an immediate threat to safety in the U.S., call 911.",lesson:"Personal safety and escalation"}
+];
+let index=0,answers=[];
+const $=id=>document.getElementById(id);
+function begin(){index=0;answers=Array(questions.length).fill(null);$("intro").classList.add("hidden");$("results").classList.add("hidden");$("challenge").classList.remove("hidden");render();}
+function render(){
+ const q=questions[index];$("counter").textContent="Question "+(index+1)+" of "+questions.length;$("topic").textContent=q.topic;$("prompt").textContent=q.title;$("fill").style.width=(index/questions.length*100)+"%";$("options").replaceChildren();
+ q.choices.forEach((choice,i)=>{const b=document.createElement("button");b.type="button";b.className="option";b.setAttribute("aria-pressed",String(answers[index]===i));const letter=document.createElement("span");letter.className="letter";letter.textContent=String.fromCharCode(65+i);const txt=document.createElement("span");txt.textContent=choice;b.append(letter,txt);b.addEventListener("click",()=>{answers[index]=i;[...$("options").children].forEach((el,n)=>el.setAttribute("aria-pressed",String(n===i)));$("next").disabled=false;});$("options").appendChild(b);});
+ $("next").textContent=index===questions.length-1?"Finish challenge":"Continue";$("next").disabled=answers[index]===null;$("back").classList.toggle("hidden",index===0);$("hint").textContent="Your answer is not revealed as right or wrong until the final review.";
+}
+function finish(){
+ const score=questions.reduce((n,q,i)=>n+(answers[i]===q.correct?1:0),0);$("challenge").classList.add("hidden");$("results").classList.remove("hidden");$("score").textContent=score+" / "+questions.length;
+ const pct=Math.round(score/questions.length*100);$("summary").textContent=pct>=90?"Excellent judgment. You consistently recognized safer responses across the challenge.":pct>=70?"Good progress. Review the explanations below and revisit any topics that felt uncertain.":"This is a useful starting point. Read the topic lessons and practice again; real safety decisions get easier with preparation.";
+ $("review").replaceChildren();questions.forEach((q,i)=>{const ok=answers[i]===q.correct;const section=document.createElement("article");section.className="review-item";const h=document.createElement("h3");h.textContent=(i+1)+". "+q.topic;const status=document.createElement("p");status.className="status "+(ok?"good":"needs");status.textContent=ok?"✓ Safer choice":"↻ Review this decision";const prompt=document.createElement("p");prompt.textContent=q.title;const chosen=document.createElement("p");chosen.textContent="Your answer: "+q.choices[answers[i]];const correct=document.createElement("p");correct.textContent="Safer response: "+q.choices[q.correct];const why=document.createElement("p");why.className="muted";why.textContent=q.why;section.append(h,status,prompt,chosen);if(!ok)section.append(correct);section.append(why);$("review").appendChild(section);});$("fill").style.width="100%";$("results").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+$("start").addEventListener("click",begin);$("next").addEventListener("click",()=>{if(answers[index]===null)return;if(index===questions.length-1)finish();else{index++;render();}});$("back").addEventListener("click",()=>{if(index>0){index--;render();}});$("retry").addEventListener("click",begin);
+})();
+</script></body></html>
