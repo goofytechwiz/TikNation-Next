@@ -77,12 +77,13 @@ These rules must be enforced by trusted backend logic, not just text or hidden b
 
 ## Recommended execution order
 
-1. Enforce invitation-only account creation and founder approval server-side.
-2. Connect an authenticated beta feedback/bug-report workflow.
-3. Review and resolve security advisor findings according to the intended access model.
-4. Add automated CI/security checks.
-5. Run the two-account and physical-device test matrix above; fix failures.
-6. Invite a small first cohort only after the critical blockers and essential tests pass.
+1. Complete a Founder AAL2 session test in the invitation manager and issue one controlled test invitation.
+2. Complete an invited tester signup, email confirmation, sign-in, and single-use/replay test.
+3. Connect an authenticated beta feedback/bug-report workflow.
+4. Review and resolve security advisor findings according to the intended access model.
+5. Add automated CI/security checks.
+6. Run the two-account and physical-device test matrix above; fix failures.
+7. Invite a small first cohort only after the critical blockers and essential tests pass.
 
 ## Release decision
 
