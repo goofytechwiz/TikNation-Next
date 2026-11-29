@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b19">
+<title>TikNation — Founder Beta Invitations</title>
+<style>
+:root{color-scheme:dark;--bg:#090b19;--panel:#12182b;--line:#ffffff20;--cyan:#72f5ed;--violet:#a58aff;--muted:#b9bfd2;--text:#f7f8ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 0%,#26315b88,transparent 38%),radial-gradient(circle at 90% 15%,#512b7580,transparent 34%),var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(920px,calc(100% - 28px));margin:36px auto 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.brand{font-weight:850;letter-spacing:.08em}.brand span{color:var(--cyan)}a{color:var(--cyan)}.panel{background:linear-gradient(145deg,#171d35f2,#101426f2);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 60px #0006;margin:16px 0}.eyebrow{font-size:.75rem;letter-spacing:.18em;color:var(--cyan);font-weight:800}h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.05;margin:.5rem 0}h2{margin:0 0 12px}.muted{color:var(--muted)}label{display:block;font-weight:700;margin:14px 0 6px}input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #ffffff30;background:#090e20;color:var(--text);font:inherit}button{border:0;border-radius:12px;padding:12px 16px;background:linear-gradient(110deg,#56dcd6,#a58aff);color:#101329;font-weight:850;font:inherit;cursor:pointer}button.secondary{background:#ffffff12;border:1px solid var(--line);color:var(--text)}button.danger{background:#6d293e;color:white}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.status{padding:12px 14px;border-radius:12px;background:#ffffff0c;border:1px solid var(--line);margin-top:14px;white-space:pre-wrap}.code{font:700 1.05rem ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;color:var(--cyan);padding:14px;background:#070b18;border-radius:12px;border:1px dashed #72f5ed80;margin:12px 0}.grid{display:grid;grid-template-columns:1fr 180px;gap:12px;align-items:end}@media(max-width:600px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.9rem}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#ffffff12;font-size:.78rem}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="brand">✦ TIKNATION <span>NEXT</span></div><a href="https://goofytechwiz.github.io/TikNation-Next/next/">Return to TikNation ↗</a></div>
+  <section class="panel">
+    <div class="eyebrow">FOUNDER CONTROL • PRIVATE BETA</div>
+    <h1>Beta invitations</h1>
+    <p class="muted">Create email-bound, single-use invitations for the private beta. Codes are shown only once; the database stores only their SHA-256 hashes. Invitation management requires the Founder account and completed authenticator MFA.</p>
+    <div id="sessionState" class="status">Checking your TikNation session…</div>
+    <div class="actions"><button class="secondary" id="refreshBtn" type="button">Refresh session</button><a href="https://goofytechwiz.github.io/TikNation-Next/next/" style="align-self:center">Sign in to TikNation first if needed</a></div>
+  </section>
+  <section class="panel">
+    <h2>Create an invitation</h2>
+    <p class="muted">The invitation is tied to one email address, expires automatically, and can only be redeemed once.</p>
+    <div class="grid">
+      <div><label for="inviteEmail">Tester email address</label><input id="inviteEmail" type="email" autocomplete="email" placeholder="tester@example.com"></div>
+      <div><label for="expiry">Expires after</label><select id="expiry"><option value="7">7 days</option><option value="3">3 days</option><option value="14">14 days</option><option value="30">30 days</option></select></div>
+    </div>
+    <div class="actions"><button id="createBtn" type="button">Create invitation</button></div>
+    <div id="createResult" class="status hidden" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <div class="top"><div><h2>Invitation register</h2><p class="muted">Codes are never displayed again after creation.</p></div><button class="secondary" id="loadBtn" type="button">Refresh list</button></div>
+    <div id="inviteList" class="muted">Sign in with the Founder account to view invitations.</div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://mekzfezaefcimxncklfj.supabase.co";
+const SUPABASE_KEY="sb_publishable_Cr0ssF3pEz5lE08KwvyacQ_dKC2IUbQ";
+const supabase=window.supabase?.createClient?window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+let currentSession=null;
+const $=id=>document.getElementById(id);
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function dateText(v){return v?new Date(v).toLocaleString():"—";}
+async function refreshSession(){
+  if(!supabase){$("sessionState").textContent="Supabase account services are unavailable.";return;}
+  const {data,error}=await supabase.auth.getSession();
+  currentSession=data?.session||null;
+  if(error||!currentSession){$("sessionState").textContent="No active session. Sign in to TikNation, then return to this page.";return;}
+  const email=currentSession.user?.email||"";
+  const {data:claimsData}=await supabase.auth.getClaims(currentSession.access_token);
+  const aal=claimsData?.claims?.aal||"unknown";
+  $("sessionState").textContent="Signed in: "+email+" • MFA assurance: "+aal+(email.toLowerCase()==="tiknationstudio@gmail.com"&&aal==="aal2"?" • Founder access ready":" • Founder account with completed authenticator MFA is required.");
+  if(email.toLowerCase()==="tiknationstudio@gmail.com"&&aal==="aal2") await loadInvitations();
+}
+async function invoke(action,extra={}){
+  if(!currentSession)throw new Error("Sign in to the Founder account first.");
+  const {data,error}=await supabase.functions.invoke("tiknation-beta-invitations",{body:{action,...extra}});
+  if(error)throw new Error(data?.error||error.message||"Invitation request failed.");
+  if(data?.error)throw new Error(data.error);
+  return data;
+}
+async function createInvitation(){
+  const email=$("inviteEmail").value.trim();
+  const days=Number($("expiry").value);
+  $("createResult").classList.remove("hidden");
+  $("createResult").textContent="Creating invitation…";
+  try{
+    const data=await invoke("create",{email,expires_in_days:days});
+    $("createResult").innerHTML="<strong>Invitation created for "+escapeHtml(data.invitation.email)+". Copy this code now; it will not be shown again.</strong><div class='code' id='newCode'>"+escapeHtml(data.code)+"</div><div class='actions'><button class='secondary' id='copyCode' type='button'>Copy invitation code</button></div><p class='muted'>Expires "+escapeHtml(dateText(data.invitation.expires_at))+". Send the code only to the invited tester.</p>";
+    $("copyCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(data.code);$("copyCode").textContent="Copied";}catch{$("copyCode").textContent="Copy unavailable — select the code above";}});
+    $("inviteEmail").value="";
+    await loadInvitations();
+  }catch(e){$("createResult").textContent=e.message;}
+}
+async function loadInvitations(){
+  $("inviteList").textContent="Loading invitations…";
+  try{
+    const data=await invoke("list");
+    const rows=data.invitations||[];
+    if(!rows.length){$("inviteList").textContent="No invitations created yet.";return;}
+    $("inviteList").innerHTML="<div style='overflow-x:auto'><table><thead><tr><th>Email</th><th>Created</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead><tbody>"+rows.map(x=>{
+      const status=x.revoked_at?"Revoked":x.redeemed_at?"Redeemed":new Date(x.expires_at)<new Date()?"Expired":"Unused";
+      const canRevoke=status==="Unused";
+      return "<tr><td>"+escapeHtml(x.email)+"</td><td>"+escapeHtml(dateText(x.created_at))+"</td><td>"+escapeHtml(dateText(x.expires_at))+"</td><td><span class='pill'>"+status+"</span></td><td>"+(canRevoke?"<button class='danger' data-revoke='"+escapeHtml(x.id)+"' type='button'>Revoke</button>":"—")+"</td></tr>";
+    }).join("")+"</tbody></table></div>";
+    $("inviteList").querySelectorAll("[data-revoke]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("Revoke this unused invitation?"))return;btn.disabled=true;try{await invoke("revoke",{invitation_id:btn.dataset.revoke});await loadInvitations();}catch(e){alert(e.message);btn.disabled=false;}}));
+  }catch(e){$("inviteList").textContent=e.message;}
+}
+$("createBtn").addEventListener("click",createInvitation);
+$("loadBtn").addEventListener("click",loadInvitations);
+$("refreshBtn").addEventListener("click",refreshSession);
+refreshSession();
+</script>
+</body>
+</html>
