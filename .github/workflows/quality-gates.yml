@@ -24,6 +24,11 @@ jobs:
           python-version: "3.x"
       - name: Check inline JavaScript syntax
         run: python scripts/check-inline-js.py
+      - name: Check standalone gift JavaScript syntax
+        run: |
+          node --check next/profile-gifts.js
+          node --check next-rebuild/gifts.js
+          node --check next-rebuild/gift-engine.js
       - name: Scan tracked source for common secret formats
         shell: bash
         run: |
