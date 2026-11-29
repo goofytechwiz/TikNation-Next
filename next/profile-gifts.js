@@ -244,6 +244,10 @@
     const userId = session?.user?.id;
     if (userId) startReceiptChannel(userId);
     else stopReceiptChannel();
+    const panel = $("creatorModalGiftPanel");
+    if (panel && !panel.hidden && panel.dataset.recipientId) {
+      renderPanel(panel.dataset.recipientId);
+    }
   }
 
   window.renderTikProfileGiftPanel = renderPanel;
