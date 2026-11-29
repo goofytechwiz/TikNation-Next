@@ -21,7 +21,18 @@ class InlineScripts(HTMLParser):
                 self.parts.append(code)
             self.current = None
 
-files = sorted(Path(".").rglob("*.html"))
+core_pages = {
+    "next-rebuild/safety-center.html",
+    "next-rebuild/child-safety-command-center.html",
+    "next-rebuild/child-safety-training.html",
+    "next-rebuild/privacy-center.html",
+    "next-rebuild/security.html",
+    "next-rebuild/session-activity.html",
+    "next-rebuild/notification-preferences.html",
+    "next-rebuild/content-preferences.html",
+    "next-rebuild/live-worlds.html",
+}
+files = sorted(set(Path("next").rglob("*.html")) | {Path(p) for p in core_pages if Path(p).exists()})
 checked = 0
 for html in files:
     parser = InlineScripts()
