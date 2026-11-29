@@ -85,7 +85,7 @@ These require real browser/device and separate test accounts; repository inspect
 
 - Sign-up, email confirmation, sign-in, sign-out, recovery, and MFA.
 - Founder invitation/approval and role boundaries.
-- Two-account profiles, public/private follow requests, likes, comments, and feed visibility.
+- Two-account profiles, public/private follow requests, follow acceptance/rejection, cancellation, unfollow, likes, comments, and feed visibility.
 - Direct-message send/receive, block and recipient-preference enforcement, account-state checks, and the 30-per-minute anti-spam limit.
 - Creator image/video upload, playback, limits, deletion, and storage permissions.
 - Notifications in-app and actual background push on a physical device.
@@ -141,6 +141,17 @@ The creator-media Storage bucket is now private. The active creator feed and cre
 All five published media posts had a valid owner-scoped media_path and a matching Storage object before cutover (5/5). Stale public media_url values were cleared for rows with a media_path. There are no remaining getPublicUrl() calls in the active app source. creator-drafts is private. profile-pictures remains public by design; public profile photos must be described as public in privacy copy. One unreferenced object was retained and is now protected by the private bucket.
 
 **Still required:** real-browser checks for signed-out public posts, private-account followers and non-followers, blocks in both directions, deactivated/suspended accounts, fresh uploads, images and long videos. The database and deployment checks cannot replace those end-to-end tests.
+
+### B10 — Creator-profile follow controls connected to the live backend
+
+Implemented in the active app on 2026-11-30:
+- Creator profile cards now load follow state through the existing `tiknation_follow_status` RPC.
+- Public creators can be followed and unfollowed through the existing RLS-protected `follows` table.
+- Private creators use follow requests; pending requests can be cancelled.
+- The button refreshes after sign-in and sign-out. Signed-out visitors are prompted to sign in.
+- Follower counts remain hidden in this profile view until display can respect each creator's `show_followers` privacy preference.
+
+The code passed the repository's automated quality gate and Pages deployment for commit `8cec715de1de22aa7237f5aaad172074f7c630fd`; the small follow-count privacy presentation adjustment is in the next commit. Real two-account tests for public follow, private request, acceptance/rejection, cancellation, unfollow, and block enforcement remain required.
 
 ### B9 — Leaked-password protection and current Supabase plan
 
