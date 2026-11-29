@@ -5,6 +5,28 @@
   let receiptUserId = null;
   let enginePromise = null;
 
+  const giftStyles = document.createElement("style");
+  giftStyles.textContent = `
+    #creatorModalGiftPanel{margin:18px 0;padding:16px;border:1px solid #72f5ed55;border-radius:18px;background:radial-gradient(ellipse at 100% 0%,#a58aff20,transparent 50%),linear-gradient(145deg,#15132e,#102536);box-shadow:0 10px 28px #0003}
+    .profile-gift-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+    .profile-gift-head b{font-size:1.02rem;color:#fff}
+    .profile-gift-head p{margin:4px 0 0;color:#bdb8d6;font-size:.82rem}
+    .profile-gift-balance{display:grid;gap:3px;padding:8px 11px;border:1px solid #72f5ed45;border-radius:12px;color:#aaf8ff;font-size:.75rem}
+    .profile-gift-balance strong{font-size:.92rem;color:#fff}
+    .profile-gift-categories{display:grid;gap:13px}
+    .profile-gift-category h4{margin:0 0 8px;color:#cdbaff;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
+    .profile-gift-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px}
+    .profile-gift-choice{display:grid;justify-items:center;gap:3px;min-width:0;min-height:92px;padding:10px 7px;border:1px solid #ffffff24;border-radius:13px;background:linear-gradient(145deg,#211b3e,#101c2d);color:#fff;font-weight:750;font-size:.76rem;overflow-wrap:anywhere}
+    .profile-gift-choice:hover:not(:disabled){border-color:#72f5ed;background:linear-gradient(145deg,#25365a,#172c3d);transform:translateY(-2px)}
+    .profile-gift-choice:disabled{opacity:.5}
+    .profile-gift-emoji{font-size:1.65rem;line-height:1.2}
+    .profile-gift-choice small{color:#8dfaf0;font-size:.72rem}
+    .profile-gift-status{min-height:20px;margin:10px 0 0;color:#a9ffdc;font-size:.82rem}
+    .profile-gift-status[data-state=error]{color:#ffb9c9}
+    @media(max-width:480px){#creatorModalGiftPanel{padding:12px}.profile-gift-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  `;
+  document.head.appendChild(giftStyles);
+
   const $ = (id) => document.getElementById(id);
   const client = () => (typeof tikSupabase !== "undefined" ? tikSupabase : null);
   const sessionUser = () => (typeof tikSession !== "undefined" ? tikSession?.user || null : null);
