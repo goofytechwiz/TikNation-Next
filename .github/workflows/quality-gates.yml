@@ -1,0 +1,34 @@
+name: TikNation quality gates
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Check inline JavaScript syntax
+        run: python scripts/check-inline-js.py
+      - name: Scan tracked source for common secret formats
+        shell: bash
+        run: |
+          if git grep -nI -E '(gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sb_secret_[A-Za-z0-9]+|sk_live_[A-Za-z0-9]+|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)' -- . ':!*.md'; then
+            echo "::error::A possible secret was found in tracked source. Rotate exposed credentials and remove the secret from repository history."
+            exit 1
+          fi
+          echo "No common secret formats found in tracked source."
