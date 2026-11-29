@@ -156,3 +156,14 @@ Release decision remains NOT READY for external beta invitations until the priva
 ### Signup password UX hardening — deployed in code
 
 The active signup form now asks for at least 12 characters containing uppercase and lowercase letters, a number, and a symbol. This is client-side friction only; it is not a substitute for configuring the Supabase Auth password policy, because a caller can bypass browser validation and call Auth directly. Existing users' sign-in behavior is unchanged. The backend Auth password-strength settings still need to be configured in the Supabase dashboard.
+
+
+### Private-media mitigation staged — 2026-11-29
+
+A coordinated first stage is now deployed in the backend and committed to the active app:
+
+- Added ACTIVE Edge Function tiknation-media-access (version 2). It validates any supplied user JWT with Supabase Auth, applies IP/account request limits, only considers published creator posts, checks account deactivation, two-way blocks, private-account status and active follow relationships, and returns five-minute signed URLs for authorized viewers.
+- Updated both active creator-media display paths (community feed and creator modal) to request those signed URLs rather than render stored public URLs.
+- New creator uploads no longer save a public URL into the creator_posts row; they retain the owner-scoped media_path used by the signed-URL resolver.
+
+**The creator-media bucket is deliberately still public at this stage.** Existing public URLs remain usable until the bucket is made private. The bucket must not be switched until the signed-URL path is manually verified on public posts, private posts, approved followers, non-followers, blocked users, deactivated creators, and signed-out visitors. Once those cases pass, switch creator-media to private and repeat playback tests. Until then, B8 remains an open privacy blocker. The staged function is not a substitute for that final bucket change and validation.
