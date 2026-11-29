@@ -9,7 +9,7 @@ This is a source/configuration and connected-backend audit. It is **not** a full
 
 ## Current platform snapshot
 
-- GitHub Pages is enabled. The latest observed Pages deployment completed successfully for commit `3877e3d4a9d0b6ddd035ce54f448ec93fbf38f2f` (workflow run 46316741104).
+- GitHub Pages is enabled. The latest observed Pages deployment completed successfully for commit `2a92461c49542b4bae09cd7ecaa609c976ce4610` (workflow run 46316793340).
 - The active TikNation Supabase project `mekzfezaefcimxncklfj` reports `ACTIVE_HEALTHY`.
 - The connected database contains the platform's social, messaging, notification, moderation, LIVE, creator, gifts, community, privacy, account-safety, and beta-feedback tables. RLS is enabled on the public tables returned by the current schema listing.
 - The connected project currently lists 25 deployed Edge Functions, all reporting `ACTIVE`.
@@ -51,7 +51,7 @@ Remediation references: [RLS policy linter](https://supabase.com/docs/guides/dat
 
 ### B4 — Automated source checks added; first run pending
 
-Added `.github/workflows/quality-gates.yml` and `scripts/check-inline-js.py`. The workflow checks inline JavaScript syntax across HTML files and scans tracked source for common secret formats without printing matching values. The quality-gates workflow passed for commit `3877e3d4a9d0b6ddd035ce54f448ec93fbf38f2f` (run 46316741058). It checked inline JavaScript in the active `next/` app and selected core safety/settings pages, and scanned tracked source for common secret formats. Two pre-existing syntax defects in legacy safety/privacy pages were corrected during this pass.
+Added `.github/workflows/quality-gates.yml` and `scripts/check-inline-js.py`. The workflow checks inline JavaScript syntax across HTML files and scans tracked source for common secret formats without printing matching values. The quality-gates workflow passed for commit `2a92461c49542b4bae09cd7ecaa609c976ce4610` (run 46316793336). It checked inline JavaScript in the active `next/` app and selected core safety/settings pages, and scanned tracked source for common secret formats. Pre-existing syntax defects in selected safety/privacy pages were corrected during this pass.
 
 ## Manual verification gates
 
