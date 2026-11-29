@@ -151,3 +151,8 @@ The connected Supabase organization is on the Free plan. Supabase's current docu
 Read-only inspection cannot substitute for live two-account tests. No passwords were changed, no account sessions were impersonated, no invitation was generated, and no user data was modified during this review. Recovery, email confirmation, account deletion, reporting/appeals, gifts, messaging, private-account visibility, LIVE guest/battle flows, and mobile behavior still require real test accounts and devices.
 
 Release decision remains NOT READY for external beta invitations until the private-media access gap is resolved or the product's privacy promise is narrowed and made explicit, and the manual verification gates above pass.
+
+
+### Signup password UX hardening — deployed in code
+
+The active signup form now asks for at least 12 characters containing uppercase and lowercase letters, a number, and a symbol. This is client-side friction only; it is not a substitute for configuring the Supabase Auth password policy, because a caller can bypass browser validation and call Auth directly. Existing users' sign-in behavior is unchanged. The backend Auth password-strength settings still need to be configured in the Supabase dashboard.
