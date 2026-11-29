@@ -134,13 +134,13 @@ A deeper read-only review was performed against the live database, Storage polic
 - The two deployed Edge Functions configured with gateway JWT verification disabled are deliberate public-entry workflows: username/email sign-in and username recovery. The username login endpoint applies identifier, identifier-plus-network, and network rate limits and uses the Supabase Auth password verifier; username recovery returns a generic response and applies email/network rate limits. Other reviewed sensitive workflows independently validate the bearer token with Supabase Auth; Founder actions additionally require the verified Founder email and AAL2 claims.
 - LIVE's server function reads the server-held date-of-birth record, enforces 13+ viewing, 18+ participation, and the seven-day account-age requirement for broadcasters/guest stages/battles. It does not rely only on browser controls.
 
-### B8 — Private-account media revocation gap: resolve before claiming privacy is complete
+### B8 — Private creator media: bucket cutover completed; end-to-end tests remain
 
-The active app uploads creator posts to the creator-media Storage bucket and saves a getPublicUrl() URL. The bucket is currently configured as public. The database's creator_posts SELECT policy correctly checks private-account follow status and blocks, but public-bucket downloads do not re-run that database policy. Therefore, someone who already has a media URL may continue to fetch that media after a creator makes their account private, removes a follower, or otherwise expects access to be revoked.
+The creator-media Storage bucket is now private. The active creator feed and creator profile modal request five-minute signed URLs from the ACTIVE tiknation-media-access Edge Function (version 4). The function checks the supplied JWT when present, rate-limits by IP and authenticated account, checks that the post is published, confirms the creator profile is active, enforces private-account follow status and blocks in both directions, and only then signs the stored owner-scoped media path.
 
-This is a real privacy limitation, not proof that every private post is currently exposed to every visitor. It should be resolved before the platform promises that private-account media links are access-controlled. The safe fix is coordinated: make creator media private, issue short-lived signed URLs only after checking the viewer's current post visibility/follow/block status, and update every active media-rendering path. Do not flip the bucket to private until the signed-URL path and client migration are deployed and tested, because doing so prematurely would break existing media playback.
+All five published media posts had a valid owner-scoped media_path and a matching Storage object before cutover (5/5). Stale public media_url values were cleared for rows with a media_path. There are no remaining getPublicUrl() calls in the active app source. creator-drafts is private. profile-pictures remains public by design; public profile photos must be described as public in privacy copy. One unreferenced object was retained and is now protected by the private bucket.
 
-Profile pictures are in a separate public bucket; that is consistent with public profile imagery only if the product clearly tells users profile pictures are public. The creator-drafts bucket is private.
+**Still required:** real-browser checks for signed-out public posts, private-account followers and non-followers, blocks in both directions, deactivated/suspended accounts, fresh uploads, images and long videos. The database and deployment checks cannot replace those end-to-end tests.
 
 ### B9 — Leaked-password protection and current Supabase plan
 
@@ -150,7 +150,7 @@ The connected Supabase organization is on the Free plan. Supabase's current docu
 
 Read-only inspection cannot substitute for live two-account tests. No passwords were changed, no account sessions were impersonated, no invitation was generated, and no user data was modified during this review. Recovery, email confirmation, account deletion, reporting/appeals, gifts, messaging, private-account visibility, LIVE guest/battle flows, and mobile behavior still require real test accounts and devices.
 
-Release decision remains NOT READY for external beta invitations until the private-media access gap is resolved or the product's privacy promise is narrowed and made explicit, and the manual verification gates above pass.
+Release decision remains NOT READY for external beta invitations until the real-account and device verification gates above pass, and the remaining Supabase Auth configuration and database warning decisions are addressed.
 
 
 ### Signup password UX hardening — deployed in code
@@ -158,29 +158,20 @@ Release decision remains NOT READY for external beta invitations until the priva
 The active signup form now asks for at least 12 characters containing uppercase and lowercase letters, a number, and a symbol. This is client-side friction only; it is not a substitute for configuring the Supabase Auth password policy, because a caller can bypass browser validation and call Auth directly. Existing users' sign-in behavior is unchanged. The backend Auth password-strength settings still need to be configured in the Supabase dashboard.
 
 
-### Private-media mitigation staged — 2026-11-29
+### Private-media implementation and cutover — 2026-11-29
 
-A coordinated first stage is now deployed in the backend and committed to the active app:
+The initial signed-URL migration was deployed, followed by the Trust & Safety state check and a 100-post batch limit. The creator-media bucket was then switched to private only after verifying that all five published media posts had matching Storage objects. Stale public URL fields were cleared while preserving owner-scoped media paths. The current Edge Function is version 4 and both the creator feed and creator modal use the signed-URL resolver.
 
-- Added ACTIVE Edge Function tiknation-media-access (version 3). It validates any supplied user JWT with Supabase Auth, applies IP/account request limits, only considers published creator posts, checks account deactivation, two-way blocks, private-account status and active follow relationships, and returns five-minute signed URLs for authorized viewers.
-- Updated both active creator-media display paths (community feed and creator modal) to request those signed URLs rather than render stored public URLs.
-- New creator uploads no longer save a public URL into the creator_posts row; they retain the owner-scoped media_path used by the signed-URL resolver.
-
-**The creator-media bucket is deliberately still public at this stage.** Existing public URLs remain usable until the bucket is made private. The bucket must not be switched until the signed-URL path is manually verified on public posts, private posts, approved followers, non-followers, blocked users, deactivated creators, and signed-out visitors. Once those cases pass, switch creator-media to private and repeat playback tests. Until then, B8 remains an open privacy blocker. The staged function is not a substitute for that final bucket change and validation.
+The active app code commit a956b2cd09771c96215272a99a687af25112cd77 passed both automated quality gates and GitHub Pages deployment. The latest audit/report commit 66c00c508eba5f9849a150fc9fe3886c0f474b46 also passed both workflows.
 
 
-The media-access function was then tightened to deny signed media URLs when the creator profile is deactivated or has a non-active Trust & Safety state (protected, suspended, or banned). The active app code commit 96e8785c908fceab755651c4259b53f48a1104da passed the TikNation quality-gates workflow and GitHub Pages deployment. The bucket-private cutover and real access tests are still intentionally pending.
 
+### Current Supabase security advisor status — 2026-11-29
 
-### Creator media privacy cutover completed — 2026-11-29
+The latest live advisor check still reports four categories:
 
-The staged migration was completed after verifying every published creator post with media has an owner-scoped Storage path and that each of the five published media paths matches an existing object (5/5; no missing media objects). The active application source has no remaining getPublicUrl() calls; both creator-media display paths use the short-lived signed URL resolver. The client and Edge Function batch cap is now 100 posts.
+- 5 RLS-enabled/no-policy tables: beta_invites and four child-safety workflow tables. Their direct anon/authenticated table grants are absent; they are intentionally server-only. Do not add broad client policies.
+- 7 authenticated-callable SECURITY DEFINER RPCs. They are limited to the authenticated role (no anon or PUBLIC execute) and their bodies were inspected for auth.uid() and ownership/membership checks. Keep under review when changed.
+- pg_net extension-in-public warning. Do not move it blindly: public.tiknation_queue_push() explicitly calls net.http_post() to deliver push notifications. Migrate and test that dependency before relocating the extension.
+- Leaked-password protection warning. The connected Supabase organization is on the Free plan; the HaveIBeenPwned leaked-password feature requires Pro or above. Signup UI validation is not backend enforcement and does not clear this warning.
 
-- creator-media bucket is now private.
-- creator-drafts remains private.
-- profile-pictures remains public by design for public profile imagery; this should be clearly disclosed in the product's privacy copy.
-- Cleared stale public media_url values from creator_posts where a private media_path exists; the media_path and underlying objects remain.
-- One extra unreferenced object remains in creator-media. It was intentionally not deleted during this security change; it is now behind the private bucket boundary and can be investigated separately.
-- tiknation-media-access is ACTIVE at version 4. It checks valid bearer tokens, applies IP and signed-in-user rate limits, checks creator account status, private-account follow state and blocks in both directions, and signs media URLs for five minutes.
-
-This is a meaningful privacy improvement, but the final end-to-end verification is still open: test signed-out public viewing, private-account follower/non-follower access, both directions of blocks, deactivated/suspended accounts, uploads, image playback and long-video playback. Because the edge function cannot be exercised as a real signed-in browser session from a read-only database check, do not mark the media feature fully validated until those cases are tested on real accounts.
