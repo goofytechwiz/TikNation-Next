@@ -868,7 +868,7 @@ async function sendTikMessage(e){
  e.preventDefault();if(!tikSession||!tikActiveConversation)return;const box=document.getElementById("tikMessageBody"),body=box.value.trim();if(!body)return;
  const status=document.getElementById("tikMessageStatus");status.textContent="Sending…";
  const r=await tikSupabase.from("direct_messages").insert({sender_id:tikSession.user.id,recipient_id:tikActiveConversation,body});
- if(r.error){status.textContent="Message not sent: "+r.error.message;return;}box.value="";await loadTikMessages();status.textContent="Message sent.";
+ if(r.error){const message=r.error.message||"Please try again.";const mapped=[["message_rate_limited","You are sending messages too quickly. Please wait a minute and try again."],["sender_account_restricted","Your account cannot send messages right now."],["recipient_account_unavailable","This account cannot receive messages right now."],["message_sender_mismatch","Please sign in again before sending a message."]].find(([code])=>message.includes(code));status.textContent="Message not sent: "+(mapped?mapped[1]:message);return;}box.value="";await loadTikMessages();status.textContent="Message sent.";
 }
 async function loadTikNotifications(){
  const host=document.getElementById("tikNotificationList"),status=document.getElementById("tikNotificationStatus");
