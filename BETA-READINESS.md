@@ -65,6 +65,16 @@ Implemented on 2026-11-29:
 
 The profile gift interface, database migration, and Edge Function are deployed, but no real two-account send/receive/notification test has been performed yet. The gift workflow remains a manual verification gate.
 
+### B7 — Direct-message anti-spam protection added
+
+Implemented on 2026-11-29:
+- Added a database trigger that validates the signed-in sender, rejects suspended, banned, or deactivated accounts, and rejects messages to unavailable accounts.
+- Added a server-enforced limit of 30 messages per sender per rolling minute. The trigger serializes sends and overwrites client-supplied timestamps so clients cannot backdate messages to bypass the limit.
+- Existing recipient message preferences and two-way block checks remain enforced by the existing RLS policies.
+- Added readable in-app messages for rate-limited or restricted direct-message attempts.
+
+The database trigger is deployed. Two-account message tests and rate-limit boundary tests remain outstanding.
+
 ### B6 — Beta video production brief prepared
 
 Added `BETA-VIDEO-PRODUCTION.md` with a 35–40 second voice-over script, scene-by-scene storyboard, audio direction, format guidance, and publication guardrails. It preserves the existing beta poster as the main promotion and treats the new launch-announcement artwork as a separate campaign asset. The end-card QR must be generated from the real TikNation URL and scan-tested; AI-drawn QR codes are not acceptable. No final video has been generated or approved yet.
@@ -76,7 +86,7 @@ These require real browser/device and separate test accounts; repository inspect
 - Sign-up, email confirmation, sign-in, sign-out, recovery, and MFA.
 - Founder invitation/approval and role boundaries.
 - Two-account profiles, public/private follow requests, likes, comments, and feed visibility.
-- Direct-message send/receive and blocked-user / recipient-preference enforcement.
+- Direct-message send/receive, block and recipient-preference enforcement, account-state checks, and the 30-per-minute anti-spam limit.
 - Creator image/video upload, playback, limits, deletion, and storage permissions.
 - Notifications in-app and actual background push on a physical device.
 - LIVE broadcast/viewing, chat, moderation, guest stage, battles, reconnect, and report flows across separate networks.
