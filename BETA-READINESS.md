@@ -9,7 +9,7 @@ This is a source/configuration and connected-backend audit. It is **not** a full
 
 ## Current platform snapshot
 
-- GitHub Pages is enabled. The latest observed Pages deployment completed successfully for commit `2a92461c49542b4bae09cd7ecaa609c976ce4610` (workflow run 46316793340).
+- GitHub Pages is enabled. The latest observed Pages deployment completed successfully for the audited release commit `ebad94948180b63d58ab1a2fdeb0071b9efcac24` (workflow run 46316836662).
 - The active TikNation Supabase project `mekzfezaefcimxncklfj` reports `ACTIVE_HEALTHY`.
 - The connected database contains the platform's social, messaging, notification, moderation, LIVE, creator, gifts, community, privacy, account-safety, and beta-feedback tables. RLS is enabled on the public tables returned by the current schema listing.
 - The connected project currently lists 25 deployed Edge Functions, all reporting `ACTIVE`.
@@ -49,9 +49,9 @@ The Edge Function is ACTIVE and the GitHub files have been committed. A real use
 
 Remediation references: [RLS policy linter](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy), [pg_net schema linter](https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public), [SECURITY DEFINER linter](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable), and [leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 
-### B4 — Automated source checks added; first run pending
+### B4 — Automated source checks passed
 
-Added `.github/workflows/quality-gates.yml` and `scripts/check-inline-js.py`. The workflow checks inline JavaScript syntax across HTML files and scans tracked source for common secret formats without printing matching values. The quality-gates workflow passed for commit `2a92461c49542b4bae09cd7ecaa609c976ce4610` (run 46316793336). It checked inline JavaScript in the active `next/` app and selected core safety/settings pages, and scanned tracked source for common secret formats. Pre-existing syntax defects in selected safety/privacy pages were corrected during this pass.
+Added `.github/workflows/quality-gates.yml` and `scripts/check-inline-js.py`. The workflow checks inline JavaScript syntax across HTML files and scans tracked source for common secret formats without printing matching values. The quality-gates workflow passed for the audited release commit `ebad94948180b63d58ab1a2fdeb0071b9efcac24` (run 46316836624). It checked inline JavaScript in the active `next/` app and selected core safety/settings pages, and scanned tracked source for common secret formats. Pre-existing syntax defects in selected safety/privacy pages were corrected during this pass.
 
 ## Manual verification gates
 
@@ -84,12 +84,11 @@ These rules must be enforced by trusted backend logic, not just text or hidden b
 
 1. Complete a Founder AAL2 session test in the invitation manager and issue one controlled test invitation.
 2. Complete an invited tester signup, email confirmation, sign-in, and single-use/replay test.
-3. Run the new quality-gates workflow and fix any syntax or secret-scan failures.
-4. Enable Supabase Auth leaked-password protection; retain the reviewed service-role-only tables and ownership-checked RPCs, and plan a safe `pg_net` schema migration separately.
-5. Complete a real beta feedback submission and Founder AAL2 inbox test.
-6. Run the two-account and physical-device test matrix above; fix failures.
-7. Invite a small first cohort only after the critical blockers and essential tests pass.
+3. Enable Supabase Auth leaked-password protection; retain the reviewed service-role-only tables and ownership-checked RPCs, and plan a safe `pg_net` schema migration separately.
+4. Complete a real beta feedback submission and Founder AAL2 inbox test.
+5. Run the two-account and physical-device test matrix above; fix failures.
+6. Invite a small first cohort only after the critical blockers and essential tests pass.
 
 ## Release decision
 
-**NOT READY for external beta invitations yet.** Server-enforced invite-only signup and the founder invitation manager are now deployed. The founder AAL2 flow and a real invited-user signup/confirmation cycle have not yet been tested. Security review, feedback integration, and end-to-end device testing remain release gates.
+**NOT READY for external beta invitations yet.** Server-enforced invite-only signup, the founder invitation manager, and the authenticated beta feedback workflow are deployed. Automated source checks and the GitHub Pages deployment passed for the audited release commit. The Founder AAL2 flow, real invited-user signup/confirmation cycle, Auth leaked-password protection setting, and end-to-end two-account/device testing remain release gates.
