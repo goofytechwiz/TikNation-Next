@@ -170,3 +170,17 @@ A coordinated first stage is now deployed in the backend and committed to the ac
 
 
 The media-access function was then tightened to deny signed media URLs when the creator profile is deactivated or has a non-active Trust & Safety state (protected, suspended, or banned). The active app code commit 96e8785c908fceab755651c4259b53f48a1104da passed the TikNation quality-gates workflow and GitHub Pages deployment. The bucket-private cutover and real access tests are still intentionally pending.
+
+
+### Creator media privacy cutover completed — 2026-11-29
+
+The staged migration was completed after verifying every published creator post with media has an owner-scoped Storage path and that each of the five published media paths matches an existing object (5/5; no missing media objects). The active application source has no remaining getPublicUrl() calls; both creator-media display paths use the short-lived signed URL resolver. The client and Edge Function batch cap is now 100 posts.
+
+- creator-media bucket is now private.
+- creator-drafts remains private.
+- profile-pictures remains public by design for public profile imagery; this should be clearly disclosed in the product's privacy copy.
+- Cleared stale public media_url values from creator_posts where a private media_path exists; the media_path and underlying objects remain.
+- One extra unreferenced object remains in creator-media. It was intentionally not deleted during this security change; it is now behind the private bucket boundary and can be investigated separately.
+- tiknation-media-access is ACTIVE at version 4. It checks valid bearer tokens, applies IP and signed-in-user rate limits, checks creator account status, private-account follow state and blocks in both directions, and signs media URLs for five minutes.
+
+This is a meaningful privacy improvement, but the final end-to-end verification is still open: test signed-out public viewing, private-account follower/non-follower access, both directions of blocks, deactivated/suspended accounts, uploads, image playback and long-video playback. Because the edge function cannot be exercised as a real signed-in browser session from a read-only database check, do not mark the media feature fully validated until those cases are tested on real accounts.
