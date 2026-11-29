@@ -118,3 +118,36 @@ These rules must be enforced by trusted backend logic, not just text or hidden b
 ## Release decision
 
 **NOT READY for external beta invitations yet.** Server-enforced invite-only signup, the founder invitation manager, and the authenticated beta feedback workflow are deployed. Automated source checks and the GitHub Pages deployment passed for the audited release commit. The Founder AAL2 flow, real invited-user signup/confirmation cycle, Auth leaked-password protection setting, and end-to-end two-account/device testing remain release gates.
+
+
+## Additional security hardening review — 2026-11-29
+
+A deeper read-only review was performed against the live database, Storage policies, active app source, and selected deployed Edge Functions.
+
+### Confirmed safeguards
+
+- All public application tables returned by the schema inventory have RLS enabled.
+- The five RLS-enabled/no-policy tables flagged by the advisor (beta_invites and four child-safety workflow tables) have no direct anon or authenticated table privileges. They are intentionally server-only; do not add broad client policies to silence the linter.
+- The seven authenticated-callable SECURITY DEFINER community/follow RPCs were re-read. They reject unauthenticated calls and enforce request ownership, group-admin membership, or group membership as appropriate. The advisor finding is not automatically a vulnerability; keep these callable only by the signed-in role and re-review whenever their bodies change.
+- Public schema CREATE is not granted to anon or authenticated, reducing the risk of object-shadowing through the public search path.
+- Storage upload policies constrain creator media and private drafts to the authenticated owner's first folder segment. The private creator-drafts bucket has a 50 MB limit; profile pictures have a 5 MB limit and image MIME allow-list.
+- The two deployed Edge Functions configured with gateway JWT verification disabled are deliberate public-entry workflows: username/email sign-in and username recovery. The username login endpoint applies identifier, identifier-plus-network, and network rate limits and uses the Supabase Auth password verifier; username recovery returns a generic response and applies email/network rate limits. Other reviewed sensitive workflows independently validate the bearer token with Supabase Auth; Founder actions additionally require the verified Founder email and AAL2 claims.
+- LIVE's server function reads the server-held date-of-birth record, enforces 13+ viewing, 18+ participation, and the seven-day account-age requirement for broadcasters/guest stages/battles. It does not rely only on browser controls.
+
+### B8 — Private-account media revocation gap: resolve before claiming privacy is complete
+
+The active app uploads creator posts to the creator-media Storage bucket and saves a getPublicUrl() URL. The bucket is currently configured as public. The database's creator_posts SELECT policy correctly checks private-account follow status and blocks, but public-bucket downloads do not re-run that database policy. Therefore, someone who already has a media URL may continue to fetch that media after a creator makes their account private, removes a follower, or otherwise expects access to be revoked.
+
+This is a real privacy limitation, not proof that every private post is currently exposed to every visitor. It should be resolved before the platform promises that private-account media links are access-controlled. The safe fix is coordinated: make creator media private, issue short-lived signed URLs only after checking the viewer's current post visibility/follow/block status, and update every active media-rendering path. Do not flip the bucket to private until the signed-URL path and client migration are deployed and tested, because doing so prematurely would break existing media playback.
+
+Profile pictures are in a separate public bucket; that is consistent with public profile imagery only if the product clearly tells users profile pictures are public. The creator-drafts bucket is private.
+
+### B9 — Leaked-password protection and current Supabase plan
+
+The connected Supabase organization is on the Free plan. Supabase's current documentation says leaked-password protection using HaveIBeenPwned is available on Pro and above. This is therefore not a dashboard switch that can be enabled on the current plan. If the project remains Free, configure the strongest available password minimum/character requirements and keep MFA recommended/required for Founder actions; enabling the leaked-password check itself requires upgrading the Supabase plan. Do not mark this warning fixed unless the plan is upgraded and the Auth setting is actually enabled.
+
+### Remaining verification boundaries
+
+Read-only inspection cannot substitute for live two-account tests. No passwords were changed, no account sessions were impersonated, no invitation was generated, and no user data was modified during this review. Recovery, email confirmation, account deletion, reporting/appeals, gifts, messaging, private-account visibility, LIVE guest/battle flows, and mobile behavior still require real test accounts and devices.
+
+Release decision remains NOT READY for external beta invitations until the private-media access gap is resolved or the product's privacy promise is narrowed and made explicit, and the manual verification gates above pass.
