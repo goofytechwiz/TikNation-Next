@@ -12,7 +12,7 @@ This is a source/configuration and connected-backend audit. It is **not** a full
 - GitHub Pages is enabled. The latest observed Pages deployment completed successfully for commit `ab30f49dd99891ec5340d8882d8e67aee6db26ca` (workflow run 46314375949).
 - The active TikNation Supabase project `mekzfezaefcimxncklfj` reports `ACTIVE_HEALTHY`.
 - The connected database contains the platform's social, messaging, notification, moderation, LIVE, creator, gifts, community, privacy, account-safety, and beta-feedback tables. RLS is enabled on the public tables returned by the current schema listing.
-- The connected project currently lists 22 deployed Edge Functions, all reporting `ACTIVE`.
+- The connected project currently lists 25 deployed Edge Functions, all reporting `ACTIVE`.
 - The app uses a Supabase publishable key in the public browser client. No service-role key was found in the inspected active app snippets.
 - The app includes account creation and sign-in in its active `next/index.html` auth modal.
 
@@ -40,15 +40,14 @@ Implemented on 2026-11-29:
 
 The Edge Function is ACTIVE and the GitHub files have been committed. A real user submission and Founder inbox session still need an authenticated browser test.
 
-### B3 — Security advisor findings need review
+### B3 — Security review completed; two configuration hardening items remain
 
-The current Supabase Security Advisor returned:
-- Four RLS-enabled tables with no policies: `child_safety_advocate_training_completions`, `child_safety_image_consents`, `child_safety_volunteer_applications`, and `child_safety_volunteer_orientation`. These may be intentionally service-role-only, but their grants and intended access model must be confirmed.
-- `pg_net` installed in the `public` schema.
-- Seven authenticated-callable SECURITY DEFINER RPCs. Some may be intentionally callable by signed-in users; each function body, ownership checks, grants, and search path must be reviewed rather than blindly revoked.
-- Supabase Auth leaked-password protection is disabled.
+- Security Advisor reports RLS-enabled/no-policy on `beta_invites` and four child-safety workflow tables. Grant inspection confirms these tables are restricted to `service_role` and the database owner; `anon` and `authenticated` have no table privileges. This is an intentional server-only access design, not a reason to add broad policies.
+- Reviewed all seven authenticated-callable SECURITY DEFINER RPCs flagged by the advisor. Each checks `auth.uid()` and relevant ownership or group-admin membership before changing data or returning follow state. Their search paths are pinned. They remain intentionally callable by signed-in users for the app's follow-request and community workflows; keep them under review when modified.
+- `pg_net` remains installed in the `public` schema. It was not moved blindly because dependent functions may use schema-qualified `net.*` references; a planned migration must update and test those dependencies together.
+- Supabase Auth leaked-password protection is still disabled. Enable it in Supabase Auth password-security settings before inviting external testers; this project connector does not expose that Auth configuration control.
 
-Do not weaken RLS or change privileged functions merely to silence an advisor. Confirm the intended access model and verify with tests.
+Remediation references: [RLS policy linter](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy), [pg_net schema linter](https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public), [SECURITY DEFINER linter](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable), and [leaked-password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 
 ### B4 — Automated source checks added; first run pending
 
