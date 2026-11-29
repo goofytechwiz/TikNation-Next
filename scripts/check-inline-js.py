@@ -1,0 +1,44 @@
+from html.parser import HTMLParser
+from pathlib import Path
+import subprocess, tempfile, sys
+
+class InlineScripts(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.current = None
+        self.parts = []
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "script":
+            attrs = dict(attrs)
+            self.current = None if attrs.get("src") else []
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current.append(data)
+    def handle_endtag(self, tag):
+        if tag.lower() == "script" and self.current is not None:
+            code = "".join(self.current).strip()
+            if code:
+                self.parts.append(code)
+            self.current = None
+
+files = sorted(Path(".").rglob("*.html"))
+checked = 0
+for html in files:
+    parser = InlineScripts()
+    try:
+        parser.feed(html.read_text(encoding="utf-8"))
+        parser.close()
+    except Exception as exc:
+        print(f"HTML parse failed: {html}: {exc}", file=sys.stderr)
+        sys.exit(1)
+    for index, code in enumerate(parser.parts, 1):
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as tmp:
+            tmp.write(code)
+            tmp.flush()
+            result = subprocess.run(["node", "--check", tmp.name], capture_output=True, text=True)
+        if result.returncode:
+            print(f"JavaScript syntax error in {html} inline script #{index}", file=sys.stderr)
+            print(result.stderr, file=sys.stderr)
+            sys.exit(result.returncode)
+        checked += 1
+print(f"Checked {len(files)} HTML files and {checked} inline JavaScript blocks.")
