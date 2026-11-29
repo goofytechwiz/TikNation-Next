@@ -9,7 +9,7 @@ This is a source/configuration and connected-backend audit. It is **not** a full
 
 ## Current platform snapshot
 
-- GitHub Pages is enabled. The latest observed Pages deployment completed successfully for the audited release commit `ebad94948180b63d58ab1a2fdeb0071b9efcac24` (workflow run 46316836662).
+- GitHub Pages is enabled. The latest observed Pages deployment completed successfully for code commit `2f91c3b88e8e98147180e25072109d2231fc26e8` (workflow run 46317957143).
 - The active TikNation Supabase project `mekzfezaefcimxncklfj` reports `ACTIVE_HEALTHY`.
 - The connected database contains the platform's social, messaging, notification, moderation, LIVE, creator, gifts, community, privacy, account-safety, and beta-feedback tables. RLS is enabled on the public tables returned by the current schema listing.
 - The connected project currently lists 25 deployed Edge Functions, all reporting `ACTIVE`.
@@ -51,7 +51,7 @@ Remediation references: [RLS policy linter](https://supabase.com/docs/guides/dat
 
 ### B4 — Automated source checks passed
 
-Added `.github/workflows/quality-gates.yml` and `scripts/check-inline-js.py`. The workflow checks inline JavaScript syntax across HTML files and scans tracked source for common secret formats without printing matching values. The quality-gates workflow passed for the audited release commit `ebad94948180b63d58ab1a2fdeb0071b9efcac24` (run 46316836624). It checked inline JavaScript in the active `next/` app and selected core safety/settings pages, and scanned tracked source for common secret formats. Pre-existing syntax defects in selected safety/privacy pages were corrected during this pass.
+Added `.github/workflows/quality-gates.yml` and `scripts/check-inline-js.py`. The workflow checks inline JavaScript syntax across HTML files, validates the standalone profile-gift and shared gift scripts with Node, and scans tracked source for common secret formats without printing matching values. The quality-gates workflow passed for code commit `2f91c3b88e8e98147180e25072109d2231fc26e8` (run 46317957130). It checked inline JavaScript in the active `next/` app and selected core safety/settings pages, checked the standalone profile-gift and shared gift scripts with Node syntax validation, and scanned tracked source for common secret formats. Pre-existing syntax defects in selected safety/privacy pages were corrected during this pass.
 
 ### B5 — Profile gifts and gift abuse controls added
 
