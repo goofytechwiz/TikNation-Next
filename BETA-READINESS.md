@@ -18,11 +18,17 @@ This is a source/configuration and connected-backend audit. It is **not** a full
 
 ## Critical beta blockers
 
-### B1 — Invite-only signup is not enforced in the active signup flow
+### B1 — Invitation enforcement is now deployed; founder operation still needs verification
 
-The active app's `submitTikAuth()` calls `tikSupabase.auth.signUp()` directly with email, password, and username. The inspected flow does not request or validate a beta invitation, and it does not check founder approval before creating the account.
+Implemented on 2026-11-29:
+- A database trigger rejects every new Auth user unless a valid, unused, unexpired invitation matches the signup email.
+- Invitation codes are generated with cryptographic randomness, stored only as SHA-256 hashes, tied to one email, expire after 1–30 days, and are single-use.
+- The raw invitation code is removed from Auth user metadata during signup.
+- The active signup form now requires the invite code and date of birth. The existing server-side 13+ age validation remains in force.
+- A founder-only Edge Function manages create/list/revoke actions. It requires the Founder email and an authenticator MFA session at AAL2.
+- A founder invitation manager page is available at `next/beta-invitations.html`.
 
-A frontend-only invite-code field would not be sufficient: a visitor could bypass the page and call Supabase Auth directly. Before inviting testers, public signup must be disabled or replaced with a server-enforced invitation workflow, and the server must enforce the invitation and approval rules.
+The database migration is applied and the Edge Function is ACTIVE. GitHub Pages deployments for the signup update and invitation manager both succeeded. However, a real founder-session test and an invited tester's email-confirmation/signup test are still required before external invitations. No invitation codes have been generated or sent.
 
 ### B2 — No feedback workflow is connected in the active app
 
@@ -80,4 +86,4 @@ These rules must be enforced by trusted backend logic, not just text or hidden b
 
 ## Release decision
 
-**NOT READY for external beta invitations yet.** The platform has substantial backend and UI foundations, and the latest Pages deployment succeeded, but invite-only signup is not currently enforced in the inspected active signup flow. Security review, feedback integration, and end-to-end device testing remain release gates.
+**NOT READY for external beta invitations yet.** Server-enforced invite-only signup and the founder invitation manager are now deployed. The founder AAL2 flow and a real invited-user signup/confirmation cycle have not yet been tested. Security review, feedback integration, and end-to-end device testing remain release gates.
