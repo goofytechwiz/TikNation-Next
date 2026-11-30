@@ -595,6 +595,8 @@ function show(gift,opts){
  if(queued&&queued.gift.name===gift.name&&queued.sender===sender&&queued.recipient===recipient&&now-queued.lastAt<=4000){
   queued.count++;queued.lastAt=now;return true;
  }
+ // Bound queued celebrations so a busy LIVE cannot build an endless DOM/audio backlog.
+ if(giftQueue.length>=8)giftQueue.shift();
  giftQueue.push({gift,opts,sender,recipient,count:1,lastAt:now});
  if(!giftPlaying)playNextGift();
  return true;
