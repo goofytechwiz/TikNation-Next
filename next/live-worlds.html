@@ -502,6 +502,25 @@ button.ghost,.ghost{border:1px solid #a0dfff3a;background:#ffffff08}
 @media(max-width:900px){.layout{grid-template-columns:1fr}.layout>aside{position:static}#chatPanel{position:static;max-height:none}.video{min-height:210px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+
+/* Collectible gift-art refresh: jewel-toned dimensional orbs, stronger depth and motion. */
+#liveGiftPanel .live-gift-choice{min-height:174px;padding:13px;border-radius:19px;transform-style:preserve-3d;perspective:900px;background-image:radial-gradient(ellipse at 50% 0%,#ffffff16,transparent 58%),linear-gradient(155deg,#211a39,#0a1020 78%);box-shadow:inset 0 1px #ffffff24,0 10px 24px #0005}
+#liveGiftPanel .gift-card-art-wrap{position:relative;width:106px;height:102px;overflow:visible;border:1px solid color-mix(in srgb,var(--gift-aura,#a98bff),transparent 42%);border-radius:27px;background:radial-gradient(circle at 50% 45%,var(--gift-aura,#9d83ff)44,transparent 72%),linear-gradient(145deg,#ffffff1d,#ffffff04);box-shadow:inset 0 1px #ffffff38,0 9px 25px #0007}
+#liveGiftPanel .gift-card-art-wrap:before{content:"";position:absolute;inset:-5px;border:1px solid color-mix(in srgb,var(--gift-aura,#9d83ff),transparent 30%);border-radius:31px;opacity:.55;animation:giftHaloOrbit 8s linear infinite}
+#liveGiftPanel .live-gift-art{position:relative;width:94px;height:94px;filter:drop-shadow(0 8px 8px #0008) drop-shadow(0 0 12px var(--gift-aura,#9d83ff));animation:giftOrbFloat 3.4s ease-in-out infinite}
+#liveGiftPanel .live-gift-art svg{overflow:visible;transform:perspective(420px) rotateX(7deg);transition:transform .3s ease,filter .3s ease}
+#liveGiftPanel .live-gift-art[data-gift-art-style="dragon"],#liveGiftPanel .live-gift-art[data-gift-art-style="dragonrevenge"],#liveGiftPanel .live-gift-art[data-gift-art-style="phoenix"]{filter:drop-shadow(0 8px 10px #0009) drop-shadow(0 0 18px #ff6b36)}
+#liveGiftPanel .live-gift-choice:hover:not(:disabled) .live-gift-art svg{transform:perspective(420px) rotateX(0) rotateY(-9deg) scale(1.08)}
+#liveGiftPanel .live-gift-choice:hover:not(:disabled) .gift-card-art-wrap{box-shadow:inset 0 1px #ffffff55,0 0 28px var(--gift-aura,#9d83ff),0 12px 25px #0008}
+#liveGiftPanel .gift-style-dragon,#liveGiftPanel .gift-style-dragonrevenge,#liveGiftPanel .gift-style-phoenix{border-color:#ff9a62}
+#liveGiftPanel .gift-style-crown,#liveGiftPanel .gift-style-treasure{border-color:#f6d27b}
+#liveGiftPanel .gift-style-portal,#liveGiftPanel .gift-style-portalparty,#liveGiftPanel .gift-style-galaxy,#liveGiftPanel .gift-style-infinity{border-color:#8e9cff}
+@keyframes giftOrbFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes giftHaloOrbit{to{transform:rotate(360deg)}}
+#tiknation-gift-engine .hero{filter:drop-shadow(0 12px 12px #0009) drop-shadow(0 0 24px var(--accent))!important;text-shadow:0 0 24px var(--accent),0 8px 16px #000b;transform-style:preserve-3d}
+#tiknation-gift-engine .stage{backdrop-filter:blur(10px);box-shadow:0 0 55px color-mix(in srgb,var(--accent),transparent 48%),inset 0 0 65px rgba(120,100,255,.2),0 22px 70px #000b!important}
+@media(max-width:600px){#liveGiftPanel .live-gift-choice{min-height:166px;padding:10px}#liveGiftPanel .gift-card-art-wrap{width:94px;height:92px}#liveGiftPanel .live-gift-art{width:84px;height:84px}}
+@media(prefers-reduced-motion:reduce){#liveGiftPanel .gift-card-art-wrap:before,#liveGiftPanel .live-gift-art{animation:none!important}}
 </style>
 <style id="live-worlds-rebuild">
 :root{color-scheme:dark;--bg:#070813;--panel:#101326;--line:#292d4b;--purple:#9a72ff;--cyan:#36dcff;--muted:#a9aecb;--pink:#ff6db5}
@@ -802,9 +821,19 @@ function liveGiftArtwork(gift, code) {
     dreammakers:'<path d="M26 10c-4 6-4 10 0 13 4-3 4-7 0-13z"/><path d="M23 26c-12-13-21-4-12 7 4 5 9 4 15-2m3-5c12-13 21-4 12 7-4 5-9 4-15-2"/><path d="M26 30v14m-7 5 7-5 7 5"/>',phoenix:'<path d="M26 47c-18-9-16-23-5-34 0 9 7 8 7 0 13 12 17 25-2 34z"/><path d="M23 31 7 19l5 17 14 8 14-8 5-17-16 12"/>',treasure:'<path d="M9 23h34v23H9zM7 17h38v9H7z"/><path d="M20 17c0-9 12-9 12 0M26 28v12m-5-6h10"/>',spark:'<path d="m26 5 5 15 15 6-15 5-5 15-5-15-15-5 15-6z"/>',
     dragonrevenge:'<path d="M7 36c10-1 12-13 22-15 6-1 9 3 15 1l-6 8 8 8-13-2-9 10-3-12-14 2z"/><path d="m20 21-8-13 14 8 12-9-4 15M36 22l8-8"/>'
   };
+  const palettes={
+    pulse:["#ff477e","#ffd0e2"],notes:["#c17bff","#fff0a8"],grand:["#ffb84d","#fff1b8"],portal:["#6a7dff","#a8f4ff"],
+    dragon:["#ff6b36","#ffd27a"],galaxy:["#6d62ff","#8ff5ff"],burst:["#ff8a35","#fff0a0"],prism:["#29d8ff","#ff8be8"],
+    surprise:["#ff70c6","#ffe8a0"],crown:["#ffc54d","#fff2b0"],infinity:["#9b76ff","#78f4ff"],clouds:["#82cfff","#f4f1ff"],
+    meteor:["#ff7b39","#fff0a0"],lightning:["#ffe45d","#a5efff"],storm:["#719dff","#e2f5ff"],book:["#b78aff","#ffe6a3"],
+    dreammakers:["#ff8be8","#a9fff0"],phoenix:["#ff5c2e","#ffe37a"],treasure:["#e8b94d","#fff1ad"],spark:["#9f7bff","#fff0b7"],
+    dragonrevenge:["#ff432e","#ffd16b"]
+  };
+  const colors=palettes[style]||["#9d83ff","#8ceaff"];
   const drawing=art[style]||art.spark;
   const label=String(gift.name||"Gift").replace(/[&<>"']/g,"");
-  return '<span class="live-gift-art" aria-hidden="true"><svg viewBox="0 0 52 54" focusable="false"><defs><linearGradient id="gift-'+code+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2bd"/><stop offset=".48" stop-color="#9cecff"/><stop offset="1" stop-color="#c49aff"/></linearGradient></defs><g fill="none" stroke="url(#gift-'+code+')" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">'+drawing+'</g><circle cx="7" cy="9" r="1.5" fill="#fff"/><circle cx="45" cy="46" r="1.5" fill="#8ceaff"/></svg><span class="sr-only">'+label+'</span></span>';
+  const safeCode=String(code).replace(/[^a-z0-9_-]/gi,"");
+  return '<span class="live-gift-art" data-gift-art-style="'+style+'" style="--gift-aura:'+colors[0]+';--gift-highlight:'+colors[1]+'" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><defs><radialGradient id="gift-orb-'+safeCode+'" cx="35%" cy="28%" r="75%"><stop offset="0" stop-color="'+colors[1]+'" stop-opacity=".8"/><stop offset=".42" stop-color="'+colors[0]+'" stop-opacity=".34"/><stop offset="1" stop-color="#11152f" stop-opacity=".08"/></radialGradient><linearGradient id="gift-line-'+safeCode+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" /><stop offset=".38" stop-color="'+colors[1]+'"/><stop offset="1" stop-color="'+colors[0]+'"/></linearGradient><filter id="gift-glow-'+safeCode+'" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="50" cy="50" r="40" fill="url(#gift-orb-'+safeCode+')" stroke="'+colors[1]+'" stroke-opacity=".55" stroke-width="1.2"/><circle cx="50" cy="50" r="45" fill="none" stroke="'+colors[0]+'" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 5"/><ellipse cx="50" cy="50" rx="46" ry="17" fill="none" stroke="'+colors[1]+'" stroke-opacity=".45" stroke-width="1.2" transform="rotate(-32 50 50)"/><g transform="translate(24 24) scale(1)" fill="none" stroke="url(#gift-line-'+safeCode+')" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" filter="url(#gift-glow-'+safeCode+')">'+drawing+'</g><path d="m18 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2zM80 70l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="'+colors[1]+'"/><circle cx="76" cy="25" r="2.2" fill="#fff"/><circle cx="25" cy="77" r="1.8" fill="'+colors[1]+'"/></svg><span class="sr-only">'+label+'</span></span>';
 }
 
 function renderLiveGiftCatalog() {
