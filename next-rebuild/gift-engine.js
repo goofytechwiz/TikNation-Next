@@ -588,11 +588,11 @@ function show(gift,opts){
  if(!gift||!document.body)return null;
  opts=opts||{};
  const now=Date.now(),sender=String(opts.senderName||"A TikNation member"),recipient=String(opts.recipientName||"");
- if(activeGiftNotice&&activeGiftNotice.gift.name===gift.name&&activeGiftNotice.sender===sender&&activeGiftNotice.recipient===recipient&&now-activeGiftNotice.lastAt<=2600){
+ if(activeGiftNotice&&activeGiftNotice.gift.name===gift.name&&activeGiftNotice.sender===sender&&activeGiftNotice.recipient===recipient&&now-activeGiftNotice.lastAt<=4000){
   activeGiftNotice.count++;activeGiftNotice.lastAt=now;updateGiftNotice(activeGiftNotice);return true;
  }
  const queued=giftQueue.length?giftQueue[giftQueue.length-1]:null;
- if(queued&&queued.gift.name===gift.name&&queued.sender===sender&&queued.recipient===recipient&&now-queued.lastAt<=2600){
+ if(queued&&queued.gift.name===gift.name&&queued.sender===sender&&queued.recipient===recipient&&now-queued.lastAt<=4000){
   queued.count++;queued.lastAt=now;return true;
  }
  giftQueue.push({gift,opts,sender,recipient,count:1,lastAt:now});
