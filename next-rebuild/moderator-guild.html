@@ -21,9 +21,9 @@ a{color:var(--cyan)}button,input,select,textarea{font:inherit}.wrap{max-width:11
 <div class="section-title"><div><h2>Choose your path</h2><p>Every role has a clear scope. No role gives access to private messages, passwords, or earnings.</p></div></div>
 <div class="roles">
 <article class="role"><div class="symbol">🌟</div><h3>LIVE Mod</h3><p>Help a creator keep one LIVE session welcoming. Handle chat spam, timeouts, and pinned messages within that stream.</p><small>Session-scoped</small></article>
-<article class="role"><div class="symbol">🪄</div><h3>Community Mod</h3><p>Help maintain healthy conversations in assigned communities, review reports, and guide members toward the rules.</p><small>Community-scoped</small></article>
+<article class="role"><div class="symbol">🪄</div><h3>Community Mod</h3><p>Help maintain assigned communities, review pending membership requests, and guide members toward the rules. Post and comment enforcement is not connected yet.</p><small>Community-scoped</small></article>
 <article class="role"><div class="symbol">💎</div><h3>Senior Mod</h3><p>Support several assigned spaces, coach moderators, and escalate complex or repeated issues to the safety team.</p><small>Limited assignments</small></article>
-<article class="role"><div class="symbol">🛡️</div><h3>Safety Reviewer</h3><p>Review platform reports under written procedures, document decisions, and escalate urgent safety concerns.</p><small>Restricted staff access</small></article>
+<article class="role"><div class="symbol">🛡️</div><h3>Safety Reviewer</h3><p>Review the currently connected LIVE-stream report queue, document decisions, and escalate urgent safety concerns. General post, comment, and profile reports are not connected yet.</p><small>Restricted staff access</small></article>
 <article class="role"><div class="symbol">🔐</div><h3>Safety Administrator</h3><p>Manage tightly restricted safety workflows, quality checks, and moderator access. Requires separate authorization.</p><small>Highly restricted</small></article>
 <article class="role"><div class="symbol">✨</div><h3>Founder Oversight</h3><p>Platform-level governance and final oversight. This is not a public application role.</p><small>Founder only</small></article>
 </div>
@@ -60,7 +60,7 @@ a{color:var(--cyan)}button,input,select,textarea{font:inherit}.wrap{max-width:11
 <section class="section-title"><div><h2>Assignment Control Room 🪄</h2><p>Grant only approved applicants, one explicit scope at a time.</p></div></section>
 <section class="panel" id="founderAssignments" style="display:none">
 <h2>✨ Create a scoped assignment</h2>
-<p class="muted">Every assignment starts with 30 days of probation. LIVE and community roles are restricted to the selected space; Safety Reviewers receive only the designated report queue.</p><div class="notice">Permission boundary: this control room records approved, scoped assignments and their audit history. Actual moderation actions remain blocked until each moderation endpoint is connected to validate these assignments server-side.</div>
+<p class="muted">Every assignment starts with 30 days of probation. LIVE and community roles are restricted to the selected space; Safety Reviewers receive only the designated report queue.</p><div class="notice">Connected permissions: assigned LIVE Mods can moderate only their assigned LIVE session; assigned Community Mods and Senior Mods can review pending membership requests only in their assigned community. Safety Reviewers can access the designated LIVE-stream report queue, with decisions locked during probation. Post/comment enforcement and general content-report review are not connected yet. Assignments are server-checked and audited.</div>
 <div class="formgrid">
 <div><label for="assignmentCandidate">Approved applicant</label><select class="field" id="assignmentCandidate"><option value="">Loading approved applicants…</option></select></div>
 <div><label for="assignmentScope">Assignment scope</label><select class="field" id="assignmentScope"><option value="">Choose a scope</option></select></div>
