@@ -555,8 +555,49 @@ if(gift.style==="dragon"||gift.style==="dragonrevenge"){const world=document.cre
 </g>
 </svg>`;;const title=document.createElement("div");title.className="dragon-title-v2";title.textContent=gift.name||"DRAGON SPIRIT";const sub=document.createElement("small");sub.textContent="THE FIRE AWAKENS";title.appendChild(sub);world.appendChild(dragon);world.appendChild(title);overlay.appendChild(world);document.body.appendChild(overlay);if(typeof opts.onSound==="function"){try{opts.onSound()}catch(_){}}const dragonDuration=Math.max(5000,Number(opts.duration)||6500);setTimeout(()=>{if(overlay.isConnected){overlay.style.transition="opacity .5s ease";overlay.style.opacity="0";setTimeout(()=>overlay.remove(),520)}},dragonDuration);return overlay;}return renderCinematicGift(gift,opts,overlay);const scene=worlds[gift.style];if(scene){const world=document.createElement("div");world.className="gift-world";world.dataset.world=scene[0];const halo=document.createElement("div");halo.className="world-halo";const ground=document.createElement("div");ground.className="world-ground";const beam=document.createElement("div");beam.className="world-beam";const hero=document.createElement("div");hero.className="world-hero";hero.textContent=scene[1];const left=document.createElement("div");left.className="world-side left";left.textContent=scene[2];const right=document.createElement("div");right.className="world-side right";right.textContent=scene[3];const title=document.createElement("div");title.className="world-title";title.textContent=gift.name||"TikNation Gift";const message=document.createElement("span");message.className="world-message";message.textContent=gift.message||"A gift has arrived.";title.appendChild(message);world.append(halo,ground,beam,left,right,hero);
 const motionStart=Date.now();let motionTimer=0;function animateWorld(){if(!overlay.isConnected){if(motionTimer)clearInterval(motionTimer);return;}const t=(Date.now()-motionStart)/1000;const entry=Math.min(1,(Date.now()-motionStart)/950);const ease=1-Math.pow(1-entry,3);hero.style.opacity=String(ease);hero.style.transform="translate(-50%,calc(-50% + "+((1-ease)*150+Math.sin(t*1.8)*10)+"px)) scale("+(0.25+ease*.82+Math.sin(t*2.1)*.07)+") rotate("+((1-ease)*-24+Math.sin(t*1.4)*5)+"deg)";halo.style.transform="rotate("+((t*42)%360)+"deg) scale("+(1+Math.sin(t*1.7)*.09)+")";ground.style.transform="scale("+(1.05+Math.sin(t*2.4)*.22)+")";ground.style.opacity=String(.58+Math.sin(t*2.4)*.2);beam.style.transform="rotate("+Math.sin(t*1.35)*27+"deg)";beam.style.opacity=String(.5+Math.sin(t*1.35)*.35);left.style.transform="translateY("+Math.sin(t*1.8)*38+"px) rotate("+Math.sin(t*1.5)*15+"deg) scale("+(1+Math.sin(t*1.8)*.12)+")";right.style.transform="translateY("+Math.sin(t*1.55+2)*42+"px) rotate("+Math.sin(t*1.3+2)*15+"deg) scale("+(1+Math.sin(t*1.55+2)*.12)+")";} for(let i=0;i<18;i++){const p=document.createElement("span");p.className="world-particle";p.textContent=[scene[4],"✦","•","✧"][i%4];p.style.setProperty("--x",((i%2?1:-1)*(70+(i%6)*34))+"px");p.style.setProperty("--delay",(i*.11)+"s");world.appendChild(p);try{p.animate([{opacity:0,transform:"translate(-50%,20vh) scale(.2)"},{opacity:1,offset:.18},{opacity:0,transform:"translate(calc(-50% + "+((i%2?1:-1)*(70+(i%6)*34))+"px),-65vh) scale(1.1)"}],{duration:2800,delay:i*110,iterations:Infinity,easing:"ease-out"});}catch(_){}}world.appendChild(title);overlay.appendChild(world);document.body.appendChild(overlay);animateWorld();motionTimer=setInterval(animateWorld,32);if(typeof opts.onSound==="function"){try{opts.onSound()}catch(_){}}const sceneDuration=Math.max(4000,Number(opts.duration)||6500);setTimeout(()=>{if(overlay.isConnected){overlay.style.transition="opacity .5s ease";overlay.style.opacity="0";setTimeout(()=>overlay.remove(),520)}},sceneDuration);return overlay;}const stage=document.createElement("div");stage.className="stage";const ring=document.createElement("div");ring.className="ring";const hero=document.createElement("div");hero.className="hero";hero.textContent=gift.emoji||"🎁";hero.setAttribute("aria-hidden","true");const title=document.createElement("div");title.className="title";title.textContent=gift.name||"TikNation Gift";const message=document.createElement("div");message.className="message";message.textContent=gift.message||"A gift has arrived.";const meta=document.createElement("div");meta.className="meta";meta.textContent=opts.meta||"TIKNATION LIVE · GIFT RECEIVED";stage.append(ring,hero,title,message,meta);if(!window.matchMedia||!window.matchMedia("(prefers-reduced-motion: reduce)").matches){const symbols=["✦","✧","✶","•","✷","⋆"];for(let i=0;i<28;i++){const p=document.createElement("span");const a=Math.PI*2*i/28,d=110+(i%5)*42;p.className="particle";p.textContent=symbols[i%symbols.length];p.style.setProperty("--dx",Math.cos(a)*d+"px");p.style.setProperty("--dy",Math.sin(a)*d+"px");p.style.setProperty("--delay",(i%7)*.035+"s");stage.appendChild(p)}}overlay.appendChild(stage);document.body.appendChild(overlay);if(typeof opts.onSound==="function"){try{opts.onSound()}catch(_){}}const duration=Math.max(1800,Number(opts.duration)||4300);setTimeout(()=>{if(overlay.isConnected){overlay.style.transition="opacity .35s ease";overlay.style.opacity="0";setTimeout(()=>overlay.remove(),380)}},duration);return overlay}
-const giftQueue=[];let giftPlaying=false;
-function playNextGift(){const item=giftQueue.shift();if(!item){giftPlaying=false;return;}giftPlaying=true;const duration=Math.max(4500,Number(item.opts&&item.opts.duration)||6500);try{renderGift(item.gift,item.opts);}catch(error){console.error("Gift animation failed:",error);}setTimeout(()=>{giftPlaying=false;playNextGift();},duration+600);}
-function show(gift,opts){if(!gift||!document.body)return null;giftQueue.push({gift,opts:opts||{}});if(!giftPlaying)playNextGift();return true;}
+const giftQueue=[];let giftPlaying=false;let activeGiftNotice=null;
+function ensureGiftNoticeStyle(){
+ if(document.getElementById("tiknation-gift-notice-style"))return;
+ const style=document.createElement("style");style.id="tiknation-gift-notice-style";
+ style.textContent="#tiknation-gift-notice{position:fixed;z-index:2147483647;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,520px);padding:13px 17px;border:1px solid #8eeaff99;border-radius:17px;background:linear-gradient(110deg,#101027f5,#211438f5);box-shadow:0 12px 44px #000b,0 0 28px #7b63ff55;color:#fff;text-align:center;font:600 14px/1.35 system-ui,sans-serif;pointer-events:none;backdrop-filter:blur(14px);animation:tnGiftNoticeIn .35s cubic-bezier(.2,1.3,.4,1) both}#tiknation-gift-notice strong{color:#9ceeff}#tiknation-gift-notice small{display:block;margin-top:4px;color:#d0c4ed;font-size:12px}#tiknation-gift-notice .tn-gift-combo{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:99px;background:linear-gradient(90deg,#ffb84d,#ff6d9a);color:#241126;font-weight:950;font-size:11px}@keyframes tnGiftNoticeIn{from{opacity:0;transform:translate(-50%,18px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}@media(prefers-reduced-motion:reduce){#tiknation-gift-notice{animation:none}}";
+ document.head.appendChild(style);
+}
+function updateGiftNotice(item){
+ ensureGiftNoticeStyle();
+ let node=document.getElementById("tiknation-gift-notice");
+ if(!node){node=document.createElement("div");node.id="tiknation-gift-notice";node.setAttribute("role","status");node.setAttribute("aria-live","polite");document.body.appendChild(node);}
+ const sender=String(item.opts.senderName||"A TikNation member").slice(0,48);
+ const recipient=String(item.opts.recipientName||"").slice(0,48);
+ const title=document.createElement("div");title.textContent=sender+" sent "+(item.count>1?item.count+" × ":"")+String(item.gift.name||"a gift");
+ if(item.count>1){const combo=document.createElement("span");combo.className="tn-gift-combo";combo.textContent="COMBO ×"+item.count;title.appendChild(combo);}
+ node.replaceChildren(title);
+ if(recipient){const small=document.createElement("small");small.textContent="To "+recipient;node.appendChild(small);}
+ if(item.opts.isPreview){const small=document.createElement("small");small.textContent="FREE PREVIEW · NO COINS SPENT";node.appendChild(small);}
+}
+function playNextGift(){
+ const item=giftQueue.shift();if(!item){giftPlaying=false;activeGiftNotice=null;return;}
+ giftPlaying=true;activeGiftNotice=item;item.lastAt=Date.now();
+ const duration=Math.max(4500,Number(item.opts&&item.opts.duration)||6500);
+ try{renderGift(item.gift,item.opts);updateGiftNotice(item);}catch(error){console.error("Gift animation failed:",error);}
+ setTimeout(()=>{
+  if(activeGiftNotice===item){const notice=document.getElementById("tiknation-gift-notice");if(notice)notice.remove();activeGiftNotice=null;}
+  giftPlaying=false;playNextGift();
+ },duration+600);
+}
+function show(gift,opts){
+ if(!gift||!document.body)return null;
+ opts=opts||{};
+ const now=Date.now(),sender=String(opts.senderName||"A TikNation member"),recipient=String(opts.recipientName||"");
+ if(activeGiftNotice&&activeGiftNotice.gift.name===gift.name&&activeGiftNotice.sender===sender&&activeGiftNotice.recipient===recipient&&now-activeGiftNotice.lastAt<=2600){
+  activeGiftNotice.count++;activeGiftNotice.lastAt=now;updateGiftNotice(activeGiftNotice);return true;
+ }
+ const queued=giftQueue.length?giftQueue[giftQueue.length-1]:null;
+ if(queued&&queued.gift.name===gift.name&&queued.sender===sender&&queued.recipient===recipient&&now-queued.lastAt<=2600){
+  queued.count++;queued.lastAt=now;return true;
+ }
+ giftQueue.push({gift,opts,sender,recipient,count:1,lastAt:now});
+ if(!giftPlaying)playNextGift();
+ return true;
+}
 window.TikNationGiftEngine=Object.freeze({show:show});
 })();
