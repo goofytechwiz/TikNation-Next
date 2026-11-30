@@ -233,3 +233,9 @@ The `next-rebuild/` directory is not safe to delete yet. Although its two old en
 ### Password reset interface — deployed in active app
 
 The sign-in modal now offers both username reminders and password reset. Password reset uses Supabase Auth's `resetPasswordForEmail` with a redirect back to the active app, handles the `PASSWORD_RECOVERY` auth event, validates the new password against the same 12-character complexity guidance as signup, and saves it through `updateUser({ password })`. The source is included in final revision `28d2149682314e9560acfe6445ba18c5ffb2374b`. Quality-gates run 46443826710 and GitHub Pages deployment run 46443826839 both completed successfully for that revision. Delivery, redirect allow-list behavior, and successful password change still require an actual inbox/account test; do not claim those email steps are verified yet.
+
+### Deployment reliability and link audit — 2026-11-30
+
+The Pages workflow now waits for the uploaded artifact to become visible through the GitHub Actions artifacts API before invoking the deployment action. This addresses the observed artifact-indexing race (upload succeeded while the immediate deploy lookup temporarily returned zero artifacts). The hardened workflow passed on commit `6d5e553ffafb003edc4795d2f32bc73372040b1f`: quality gates run 46444168589 — success; Pages deployment run 46444168370 — success.
+
+A repository-tree check of the active `next/index.html`, `next/live-worlds.html`, `next/beta-feedback.html`, and `next/beta-invitations.html` found no missing local `href` or `src` targets (59 local references checked). This is a static path check, not a substitute for browser interaction testing.
