@@ -75,7 +75,7 @@ form.addEventListener("submit",async e=>{
  if(!trainingFinished||score<2){say(status,"Complete the Academy quiz with at least 2 correct answers before applying.",true);return;}
  const {data:{session}}=await db.auth.getSession();
  if(!session){say(status,"Please sign in to TikNation first, then return here to submit.",true);return;}
- const payload={applicant_id:session.user.id,username:form.handle.value.trim().replace(/^@/,""),requested_role:form.role.value,motivation:form.why.value.trim(),experience:form.experience.value.trim(),applicant_is_adult:document.getElementById("age").checked,rules_acknowledged:document.getElementById("agree").checked,training_score:score,status:"pending"};
+ const payload={applicant_id:session.user.id,username:form.elements.namedItem("handle").value.trim().replace(/^@/,""),requested_role:form.elements.namedItem("role").value,motivation:form.elements.namedItem("why").value.trim(),experience:form.elements.namedItem("experience").value.trim(),applicant_is_adult:document.getElementById("age").checked,rules_acknowledged:document.getElementById("agree").checked,training_score:score,status:"pending"};
  if(!payload.applicant_is_adult||!payload.rules_acknowledged){say(status,"Confirm the age and responsibility statements to continue.",true);return;}
  const submit=form.querySelector("button[type=submit]");submit.disabled=true;say(status,"Sending your application securely…");
  try{const {error}=await db.from("moderator_applications").insert(payload);if(error)throw error;form.reset();say(status,"Application submitted! It is waiting for authorized review. No moderator permissions have been granted.");await loadMyApplication();}
