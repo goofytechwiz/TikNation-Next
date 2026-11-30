@@ -69,6 +69,54 @@ async function invokeTikNationGifts(payload) {
   return result.data;
 }
 
+async function loadTikNationCreatorGiftSettings() {
+  const toggle = document.getElementById("creatorGiftAcceptToggle");
+  const status = document.getElementById("creatorGiftSettingsStatus");
+  if (!toggle) return false;
+  if (!currentUser) {
+    toggle.checked = true;
+    toggle.disabled = true;
+    if (status) status.textContent = "Sign in to manage gift settings.";
+    return false;
+  }
+  toggle.disabled = true;
+  try {
+    const data = await invokeTikNationGifts({ action: "creator_settings" });
+    toggle.checked = data.accept_gifts !== false;
+    if (status) status.textContent = toggle.checked ? "Your profile and LIVE can receive gifts." : "Incoming gifts are paused on your profile and LIVE.";
+    return true;
+  } catch (error) {
+    if (status) status.textContent = error.message || "Gift settings could not be loaded.";
+    return false;
+  } finally {
+    toggle.disabled = false;
+  }
+}
+
+async function saveTikNationCreatorGiftSettings(acceptGifts) {
+  const toggle = document.getElementById("creatorGiftAcceptToggle");
+  const status = document.getElementById("creatorGiftSettingsStatus");
+  if (!toggle || !currentUser) {
+    if (status) status.textContent = "Please sign in to manage gift settings.";
+    return false;
+  }
+  toggle.disabled = true;
+  if (status) status.textContent = "Saving gift settings…";
+  try {
+    const data = await invokeTikNationGifts({ action: "creator_settings", accept_gifts: !!acceptGifts });
+    toggle.checked = data.accept_gifts !== false;
+    if (status) status.textContent = toggle.checked ? "Gift receiving is on." : "Gift receiving is paused. New profile and LIVE gifts will be blocked.";
+    return true;
+  } catch (error) {
+    toggle.checked = !acceptGifts;
+    if (status) status.textContent = error.message || "Gift settings could not be saved.";
+    return false;
+  } finally {
+    toggle.disabled = false;
+  }
+}
+
+window.saveTikNationCreatorGiftSettings = saveTikNationCreatorGiftSettings;
 async function refreshPublicGiftBalance() {
   const node = document.getElementById("publicCreatorGiftBalance");
   if (!node || !currentUser) return;
@@ -329,6 +377,7 @@ async function loadTikNationGiftDashboard() {
     ]);
     balance.textContent = "🪙 " + Number(values[0].balance || 0).toLocaleString() + " test coins";
     const data = values[1];
+    void loadTikNationCreatorGiftSettings();
     const receivedRows = (data.history || []).filter(item => item.direction === "received");
     const sentRows = (data.history || []).filter(item => item.direction === "sent");
     const receivedCoins = receivedRows.reduce((sum, item) => sum + Number(item.coin_cost || 0), 0);
