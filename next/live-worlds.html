@@ -94,6 +94,17 @@
 @media(max-width:600px){.live-gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.live-gift-choice{min-height:145px;padding:10px}.gift-filter-chip{padding:8px 10px}.live-gift-category{padding:10px}}
 @media(prefers-reduced-motion:reduce){.live-gift-choice,.live-gift-choice:before{transition:none}}
 
+
+/* Original vector artwork replaces emoji-only gift tiles. */
+.gift-card-art-wrap{display:grid;place-items:center;width:74px;height:70px;border:1px solid #ffffff25;border-radius:19px;background:radial-gradient(ellipse at 50% 45%,#a98bff35,transparent 72%),linear-gradient(145deg,#ffffff13,#ffffff03);box-shadow:inset 0 1px #ffffff22,0 8px 20px #0004;flex:none}
+.live-gift-art{display:grid;place-items:center;width:62px;height:62px;filter:drop-shadow(0 0 9px #9d8bff99);animation:giftArtFloat 3.8s ease-in-out infinite}
+.live-gift-art svg{width:100%;height:100%;overflow:visible}
+.live-gift-choice:hover .live-gift-art{filter:drop-shadow(0 0 14px #8ceaff);transform:scale(1.1) rotate(-3deg)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes giftArtFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.live-gift-art{animation:none}.live-gift-choice:hover .live-gift-art{transform:none}}
+@media(max-width:600px){.gift-card-art-wrap{width:66px;height:64px}.live-gift-art{width:56px;height:56px}}
+
 /* Gift spectacle polish: layered sparks, orbit rings and a soft stage flash. */
 .live-gift-celebration,.live-dragon-scene{animation:giftStageFlash .55s ease-out both}
 .live-gift-celebration:after,.live-dragon-scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.28),transparent 46%);animation:giftFlash .8s ease-out both}
@@ -781,6 +792,21 @@ function showOfflineCreatorGiftPreview() {
   $("liveGiftFeed").innerHTML='<div class="small">Your free creator previews appear here. They are local only and never notify viewers.</div>';
   renderLiveGiftCatalog();void refreshLiveGiftBalance();
 }
+function liveGiftArtwork(gift, code) {
+  const style=String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"");
+  const art={
+    pulse:'<path d="M8 29h10l5-12 8 25 6-13h7"/>',notes:'<path d="M23 13v27m0-27 19-5v27"/><ellipse cx="17" cy="42" rx="7" ry="5"/><ellipse cx="36" cy="36" rx="7" ry="5"/>',grand:'<path d="M10 42V22l14 9 14-9v20M7 42h34"/><path d="M24 8v8m-4-4h8"/>',portal:'<ellipse cx="26" cy="28" rx="17" ry="22"/><ellipse cx="26" cy="28" rx="10" ry="15"/><path d="M26 6v8m0 28v8M8 28h7m22 0h7"/>',
+    dragon:'<path d="M8 35c8-3 8-13 17-15 8-2 10 5 17 3l-5 8 7 7-12-2-8 9-3-11-13 1z"/><path d="M21 20 13 9l13 7 9-8-2 13"/>',galaxy:'<circle cx="26" cy="27" r="7"/><ellipse cx="26" cy="27" rx="22" ry="9" transform="rotate(-28 26 27)"/><ellipse cx="26" cy="27" rx="22" ry="9" transform="rotate(55 26 27)"/>',burst:'<path d="m26 4 5 16 15-9-8 15 15 6-17 2 3 17-13-12-12 12 3-17-17-2 15-6-8-15 15 9z"/>',prism:'<path d="m26 5 17 12-6 25H15L9 17z"/><path d="m9 17 17 10 17-10M26 27v15m-11-25 11 10 11-10"/>',
+    surprise:'<path d="M10 21h32v24H10zM7 15h38v8H7zM22 15c-12-1-11-12-3-10 5 1 7 10 7 10m0 0c0-9 9-13 12-7 2 5-5 7-12 7"/>',crown:'<path d="m8 18 11 10 7-17 8 17 10-10-4 25H12z"/><path d="M13 48h27"/>',infinity:'<path d="M26 27c-8-12-19-11-20 0-1 12 11 14 20 0 9-14 21-12 20 0-1 11-12 12-20 0z"/>',clouds:'<path d="M12 37h28a9 9 0 0 0 0-18 14 14 0 0 0-27-2 10 10 0 0 0-1 20z"/><path d="M17 43h18"/>',
+    meteor:'<path d="M13 39 39 13"/><circle cx="39" cy="13" r="8"/><path d="m8 44 16-16M5 34l9-9"/>',lightning:'<path d="M30 5 13 30h13l-3 19 18-27H28z"/>',storm:'<path d="M12 32h28a9 9 0 0 0 0-18 14 14 0 0 0-26-2"/><path d="m28 27-8 13h8l-2 10 12-17h-9z"/>',book:'<path d="M26 15c-8-6-16-5-19-3v31c6-3 13-3 19 3 6-6 13-6 19-3V12c-3-2-11-3-19 3z"/><path d="M26 15v31"/>',
+    dreammakers:'<path d="M26 10c-4 6-4 10 0 13 4-3 4-7 0-13z"/><path d="M23 26c-12-13-21-4-12 7 4 5 9 4 15-2m3-5c12-13 21-4 12 7-4 5-9 4-15-2"/><path d="M26 30v14m-7 5 7-5 7 5"/>',phoenix:'<path d="M26 47c-18-9-16-23-5-34 0 9 7 8 7 0 13 12 17 25-2 34z"/><path d="M23 31 7 19l5 17 14 8 14-8 5-17-16 12"/>',treasure:'<path d="M9 23h34v23H9zM7 17h38v9H7z"/><path d="M20 17c0-9 12-9 12 0M26 28v12m-5-6h10"/>',spark:'<path d="m26 5 5 15 15 6-15 5-5 15-5-15-15-5 15-6z"/>',
+    dragonrevenge:'<path d="M7 36c10-1 12-13 22-15 6-1 9 3 15 1l-6 8 8 8-13-2-9 10-3-12-14 2z"/><path d="m20 21-8-13 14 8 12-9-4 15M36 22l8-8"/>'
+  };
+  const drawing=art[style]||art.spark;
+  const label=String(gift.name||"Gift").replace(/[&<>"']/g,"");
+  return '<span class="live-gift-art" aria-hidden="true"><svg viewBox="0 0 52 54" focusable="false"><defs><linearGradient id="gift-'+code+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2bd"/><stop offset=".48" stop-color="#9cecff"/><stop offset="1" stop-color="#c49aff"/></linearGradient></defs><g fill="none" stroke="url(#gift-'+code+')" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">'+drawing+'</g><circle cx="7" cy="9" r="1.5" fill="#fff"/><circle cx="45" cy="46" r="1.5" fill="#8ceaff"/></svg><span class="sr-only">'+label+'</span></span>';
+}
+
 function renderLiveGiftCatalog() {
   const root=$("liveGiftCategories");if(!root)return;
   syncLiveGiftCatalog();
@@ -803,7 +829,7 @@ function renderLiveGiftCatalog() {
     if(!gifts.length)return '';
     return '<section class="live-gift-category" data-gift-category="'+category+'"><h4><span>'+category+'</span><small>'+gifts.length+' gifts</small></h4><div class="live-gift-grid">'+gifts.map(([code,gift])=>{
       const rarity=category==="Legendary"?"LEGENDARY":Number(gift.cost)>=100?"EPIC":Number(gift.cost)>=50?"RARE":"SPECIAL";
-      return '<button type="button" class="live-gift-choice gift-style-'+String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"")+'"'+(signInRequired?' disabled':'')+' data-gift-code="'+code+'" aria-label="'+gift.name+', '+(previewMode?'free preview':gift.cost+' test coins')+'"><span class="gift-card-top"><span class="live-gift-emoji">'+gift.emoji+'</span><span class="gift-rarity">'+rarity+'</span></span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?'✨ FREE PREVIEW':signInRequired?'SIGN IN TO SEND':'🪙 '+Number(gift.cost).toLocaleString()+' test coins')+'</span><span class="gift-card-action">'+(previewMode?'Preview animation':'Send gift ↗')+'</span></button>';
+      return '<button type="button" class="live-gift-choice gift-style-'+String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"")+'"'+(signInRequired?' disabled':'')+' data-gift-code="'+code+'" aria-label="'+gift.name+', '+(previewMode?'free preview':gift.cost+' test coins')+'"><span class="gift-card-top"><span class="gift-card-art-wrap">'+liveGiftArtwork(gift,code)+'</span><span class="gift-rarity">'+rarity+'</span></span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?'✨ FREE PREVIEW':signInRequired?'SIGN IN TO SEND':'🪙 '+Number(gift.cost).toLocaleString()+' test coins')+'</span><span class="gift-card-action">'+(previewMode?'Preview animation':'Send gift ↗')+'</span></button>';
     }).join('')+'</div></section>';
   }).join('');
   root.innerHTML=intro+'<div class="gift-shop-toolbar"><label class="gift-search-wrap"><span aria-hidden="true">⌕</span><input id="liveGiftSearch" type="search" placeholder="Find a gift…" autocomplete="off" aria-label="Search gifts"></label><div class="gift-filter-row" aria-label="Filter gifts by category">'+categoryButtons+'</div></div>'+sections;
