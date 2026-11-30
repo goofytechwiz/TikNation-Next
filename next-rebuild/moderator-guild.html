@@ -60,13 +60,13 @@ a{color:var(--cyan)}button,input,select,textarea{font:inherit}.wrap{max-width:11
 <section class="section-title"><div><h2>Assignment Control Room 🪄</h2><p>Grant only approved applicants, one explicit scope at a time.</p></div></section>
 <section class="panel" id="founderAssignments" style="display:none">
 <h2>✨ Create a scoped assignment</h2>
-<p class="muted">Every assignment starts with 30 days of probation. LIVE and community roles are restricted to the selected space; Safety Reviewers receive only the designated report queue.</p>
+<p class="muted">Every assignment starts with 30 days of probation. LIVE and community roles are restricted to the selected space; Safety Reviewers receive only the designated report queue.</p><div class="notice">Permission boundary: this control room records approved, scoped assignments and their audit history. Actual moderation actions remain blocked until each moderation endpoint is connected to validate these assignments server-side.</div>
 <div class="formgrid">
 <div><label for="assignmentCandidate">Approved applicant</label><select class="field" id="assignmentCandidate"><option value="">Loading approved applicants…</option></select></div>
 <div><label for="assignmentScope">Assignment scope</label><select class="field" id="assignmentScope"><option value="">Choose a scope</option></select></div>
 <div><label for="assignmentEnd">Optional expiration</label><input class="field" id="assignmentEnd" type="datetime-local"></div>
 </div>
-<div class="hero-actions"><button class="btn primary" id="createAssignment" type="button">Grant scoped role ✨</button></div>
+<div class="hero-actions"><button class="btn primary" id="createAssignment" type="button">Save scoped assignment ✨</button></div>
 <div class="feedback" id="assignmentStatus" aria-live="polite"></div>
 <h3 style="margin-top:26px">Current assignments</h3><div id="assignmentList"></div>
 </section>
@@ -142,7 +142,7 @@ document.getElementById("createAssignment").addEventListener("click",async()=>{
  try{
   const {error}=await db.rpc("founder_create_moderator_assignment",{p_application_id:applicationId,p_scope_type:scopeType,p_scope_id:scopeId||null,p_ends_at:endsAt});
   if(error)throw error;
-  say(assignmentStatus,"Scoped role granted. The 30-day probation period is now active.");
+  say(assignmentStatus,"Scoped assignment recorded with a 30-day probation period. Moderation tools remain blocked until their server-side permission checks are connected.");
   await loadAssignmentControls();
  }catch(err){say(assignmentStatus,err.message||"Could not create assignment.",true);}
  finally{button.disabled=false;}
