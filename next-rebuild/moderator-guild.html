@@ -56,6 +56,11 @@ a{color:var(--cyan)}button,input,select,textarea{font:inherit}.wrap{max-width:11
 </form>
 <div class="notice">Applications require a signed-in account at least 7 days old with a confirmed email and an active account standing. The 18+ checkbox is a self-declaration, not independent age verification. Training and application approval do not automatically grant moderator permissions.</div><div class="feedback" id="myApplication" aria-live="polite"></div>
 </section>
+<section class="section-title"><div><h2>Content Safety Review Queue 🛡️</h2><p>Restricted review of reported posts, comments, and profiles.</p></div></section>
+<section class="panel" id="contentReportPanel" style="display:none">
+<h2>✨ Report review desk</h2><p class="muted" id="contentReportStatus">Checking your report-review permissions…</p>
+<div id="contentReportQueue"></div>
+</section>
 <section class="section-title"><div><h2>Founder Review Sanctum 🔐</h2><p>Private application review, restricted to the authorized Founder account with two-step verification.</p></div></section><section class="panel" id="founderReview" style="display:none"><h2>✨ Guild applications</h2><p class="muted" id="reviewStatus">Checking Founder access…</p><div id="reviewQueue"></div></section>
 <section class="section-title"><div><h2>Assignment Control Room 🪄</h2><p>Grant only approved applicants, one explicit scope at a time.</p></div></section>
 <section class="panel" id="founderAssignments" style="display:none">
@@ -161,6 +166,35 @@ assignmentList.addEventListener("click",async e=>{
 
 async function loadReviewQueue(){const {data:{session}}=await db.auth.getSession();if(!session){reviewStatus.textContent="Sign in with the Founder account and complete two-step verification.";return;}let claims=null;try{const r=await db.auth.getClaims();claims=r.data?.claims;}catch(e){}const founder=(session.user.email||"").toLowerCase()==="tiknationstudio@gmail.com"&&claims?.aal==="aal2";if(!founder){reviewStatus.textContent="Founder access required. This queue is not available to applicants or moderators.";return;}founderPanel.style.display="block";reviewStatus.textContent="Secure Founder access confirmed. Loading…";await loadAssignmentControls();const {data,error}=await db.from("moderator_applications").select("*").order("created_at",{ascending:false}).limit(100);if(error){reviewStatus.textContent="Queue unavailable: "+error.message;return;}reviewStatus.textContent=data.length+" application(s) loaded.";reviewQueue.innerHTML=data.length?data.map(a=>'<article class="role" style="margin:12px 0;min-height:0"><h3>'+esc(a.username)+' · '+esc(a.requested_role)+'</h3><p>'+esc(a.motivation)+'</p><p class="muted">Experience: '+esc(a.experience||"Not provided")+'<br>Training score: '+a.training_score+'/3 · Age 18+ self-declared: '+(a.applicant_is_adult?"Yes":"No")+'<br>Status: '+esc(a.status)+' · '+new Date(a.created_at).toLocaleString()+'</p><label>Review note<textarea class="field review-note" maxlength="1200" rows="2">'+esc(a.reviewer_note||"")+'</textarea></label><div class="hero-actions"><button class="btn" data-id="'+a.id+'" data-status="under_review">Mark reviewing</button><button class="btn" data-id="'+a.id+'" data-status="needs_information">Request info</button><button class="btn primary" data-id="'+a.id+'" data-status="approved">Approve application</button><button class="btn" data-id="'+a.id+'" data-status="rejected">Reject</button></div></article>').join(""):'<p class="muted">No applications yet.</p>';}
 reviewQueue.addEventListener("click",async e=>{const b=e.target.closest("button[data-id]");if(!b)return;const note=b.closest("article").querySelector(".review-note").value.trim();if(["approved","rejected","needs_information"].includes(b.dataset.status)&&note.length<12){reviewStatus.textContent="Add a clear review note of at least 12 characters.";return;}b.disabled=true;try{const {data:{session}}=await db.auth.getSession();const {error}=await db.from("moderator_applications").update({status:b.dataset.status,reviewer_note:note||null,reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",b.dataset.id);if(error)throw error;reviewStatus.textContent="Decision saved. No platform permissions were automatically granted.";await loadReviewQueue();}catch(err){reviewStatus.textContent=err.message||"Could not save review decision.";}finally{b.disabled=false;}});
-await loadMyApplication();await loadReviewQueue();
-db.auth.onAuthStateChange(()=>{void loadMyApplication();void loadReviewQueue();});
+
+const contentReportPanel=document.getElementById("contentReportPanel");
+const contentReportStatus=document.getElementById("contentReportStatus");
+const contentReportQueue=document.getElementById("contentReportQueue");
+async function loadContentReports(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){contentReportPanel.style.display="none";return;}
+ const {data,error}=await db.rpc("tiknation_list_content_reports",{p_limit:100});
+ if(error){contentReportPanel.style.display="none";return;}
+ contentReportPanel.style.display="block";
+ const rows=data||[];
+ const readOnly=rows.some(r=>r.probation_read_only);
+ contentReportStatus.textContent=(rows.length+" report(s) loaded. ")+(readOnly?"Probation is active: read-only access until the probation period ends.":"Review decisions are available for eligible reviewers.");
+ if(!rows.length){contentReportQueue.innerHTML='<p class="muted">No content reports are waiting in the queue.</p>';return;}
+ contentReportQueue.innerHTML=rows.map(r=>'<article class="role" style="margin:12px 0;min-height:0"><h3>'+esc(r.target_type)+' report · '+esc(r.reason)+'</h3><p class="muted">Target ID: '+esc(r.target_id)+'<br>Submitted: '+esc(new Date(r.created_at).toLocaleString())+'<br>Status: '+esc(r.status)+'</p><p>'+esc(r.details||"No additional details supplied.")+'</p>'+(r.reviewer_note?'<p class="muted">Previous note: '+esc(r.reviewer_note)+'</p>':'')+(r.status==="pending"&&!r.probation_read_only?'<label>Review note<textarea class="field report-note" maxlength="2000" rows="2" placeholder="Document the reason for your decision."></textarea></label><div class="hero-actions"><button class="btn" data-report="'+r.id+'" data-decision="reviewed">Mark reviewed</button><button class="btn primary" data-report="'+r.id+'" data-decision="dismissed">Dismiss report</button></div>':'')+'</article>').join("");
+}
+contentReportQueue.addEventListener("click",async e=>{
+ const b=e.target.closest("button[data-report]");if(!b)return;
+ const note=b.closest("article").querySelector(".report-note")?.value.trim()||"";
+ if(note.length<12){contentReportStatus.textContent="Add a brief review note (at least 12 characters) before saving.";return;}
+ b.disabled=true;
+ try{
+  const {error}=await db.rpc("tiknation_review_content_report",{p_report_id:b.dataset.report,p_status:b.dataset.decision,p_reviewer_note:note});
+  if(error)throw error;
+  contentReportStatus.textContent="Decision saved and audit entry recorded.";
+  await loadContentReports();
+ }catch(err){contentReportStatus.textContent=err.message||"Could not save this report decision.";}
+ finally{b.disabled=false;}
+});
+await loadMyApplication();await loadReviewQueue();await loadContentReports();
+db.auth.onAuthStateChange(()=>{void loadMyApplication();void loadReviewQueue();void loadContentReports();});
 </script></body></html>
