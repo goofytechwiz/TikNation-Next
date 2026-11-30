@@ -302,6 +302,19 @@ async function sendTikNationGift(recipientId, giftCode) {
   }
 }
 
+function renderTikNationGiftCatalog() {
+  const node = document.getElementById("creatorGiftCatalog");
+  if (!node) return;
+  const entries = Object.entries(TIKNATION_GIFT_CATALOG);
+  node.innerHTML = entries.map(([code, gift]) =>
+    '<div class="gift-catalog-card" data-gift-code="' + escapeHtml(code) + '">' +
+      '<span class="gift-emoji" aria-hidden="true">' + escapeHtml(gift.emoji) + '</span>' +
+      '<strong>' + escapeHtml(gift.name) + '</strong>' +
+      '<small>🪙 ' + Number(gift.cost).toLocaleString() + ' test coins</small>' +
+      '<em>' + escapeHtml(gift.category) + '</em>' +
+    '</div>'
+  ).join("");
+}
 async function loadTikNationGiftDashboard() {
   const balance = document.getElementById("creatorGiftBalance");
   const summary = document.getElementById("creatorGiftSummary");
@@ -316,7 +329,21 @@ async function loadTikNationGiftDashboard() {
     ]);
     balance.textContent = "🪙 " + Number(values[0].balance || 0).toLocaleString() + " test coins";
     const data = values[1];
-    summary.textContent = "Received " + Number(data.received_count || 0) + " gifts · " + Number(data.received_test_coins || 0).toLocaleString() + " test-coin gift value. Not real earnings.";
+    const receivedRows = (data.history || []).filter(item => item.direction === "received");
+    const sentRows = (data.history || []).filter(item => item.direction === "sent");
+    const receivedCoins = receivedRows.reduce((sum, item) => sum + Number(item.coin_cost || 0), 0);
+    const sentCoins = sentRows.reduce((sum, item) => sum + Number(item.coin_cost || 0), 0);
+    summary.textContent = "Recent activity: " + receivedRows.length + " received (" + receivedCoins.toLocaleString() + " test coins) · " + sentRows.length + " sent (" + sentCoins.toLocaleString() + " test coins). Test values only — not earnings.";
+    const stats = document.getElementById("creatorGiftStats");
+    if (stats) {
+      const counts = {};
+      receivedRows.forEach(item => { counts[item.gift_code] = (counts[item.gift_code] || 0) + 1; });
+      const top = Object.entries(counts).sort((a,b) => b[1] - a[1])[0];
+      const topGift = top && TIKNATION_GIFT_CATALOG[top[0]] ? TIKNATION_GIFT_CATALOG[top[0]].name : "—";
+      const statValues = [receivedRows.length.toLocaleString(), sentRows.length.toLocaleString(), topGift];
+      const statNodes = stats.querySelectorAll(".gift-hub-stat strong");
+      statNodes.forEach((node,index) => { node.textContent = statValues[index] || "—"; });
+    }
     const rows = data.history || [];
     historyNode.innerHTML = rows.length ? rows.map(item => {
       const other = item.other_user || {};
@@ -413,4 +440,5 @@ function initTikNationGiftRealtime() {
   });
 }
 
+renderTikNationGiftCatalog();
 initTikNationGiftRealtime();
