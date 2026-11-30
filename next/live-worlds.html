@@ -558,7 +558,7 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
 <header class="live-topbar">
   <a class="live-brand" href="./index.html" aria-label="TikNation home"><span class="live-brand-mark">TN</span><span>TikNation<small>LIVE WORLDS</small></span></a>
   <div class="live-top-actions"><span class="pill" id="authBadge">Checking sign-in…</span><a class="live-nav-link" href="../next-rebuild/age-check.html">Age check</a><a class="live-nav-link" href="../next-rebuild/creator-wallet.html">Wallet</a><button class="ghost" id="backBtn" type="button">← Home</button></div>
-</header></header>
+</header>
 <div id="notice" class="status" role="status" aria-live="polite">Connecting to TikNation…</div>
 <section class="live-hub-hero" aria-label="TikNation LIVE hub">
   <div class="live-hub-copy"><div class="live-hub-eyebrow"><span class="live-hub-pulse"></span> YOUR WORLD. LIVE.</div>
@@ -1514,7 +1514,7 @@ $("startForm").addEventListener("submit",async e=>{e.preventDefault();if(!user){
 $("endBtn").addEventListener("click",endBroadcast);
 $("leaveBtn").addEventListener("click",async()=>{await leaveStream();$("viewTitle").textContent="Live now";});
 $("refreshBtn").addEventListener("click",loadStreams);
-$("backBtn").addEventListener("click",()=>location.href="../next-rebuild/index.html");
+$("backBtn").addEventListener("click",()=>location.href="./index.html");
 $("moderationAction").addEventListener("change",()=>{$("timeoutDurationField").classList.toggle("hide",$("moderationAction").value!=="timeout");});
 $("applyModeration").addEventListener("click",async()=>{if(!isHost||!activeSession)return;const targetUserId=$("moderationTarget").value;if(!targetUserId){$("moderationStatus").textContent="Choose a viewer who has chatted first.";return;}const button=$("applyModeration");button.disabled=true;$("moderationStatus").textContent="Applying safety action…";try{const result=await api("moderate",{session_id:activeSession.id,target_user_id:targetUserId,action_type:$("moderationAction").value,duration_minutes:Number($("timeoutDuration").value),reason:$("moderationReason").value});$("moderationStatus").textContent="Safety action applied.";notice("Live safety action saved.","ok");if($("moderationAction").value==="remove"||$("moderationAction").value==="creator_live_block")await loadChat();}catch(e){$("moderationStatus").textContent=e.message||"Could not apply the action.";notice($("moderationStatus").textContent,"error");}finally{button.disabled=false;}});
 $("chatForm").addEventListener("submit",async e=>{e.preventDefault();const message=$("chatInput").value.trim();if(!message||!activeSession||!user)return;const btn=$("sendChat");btn.disabled=true;try{await api("chat",{session_id:activeSession.id,message});$("chatInput").value="";await loadChat();}catch(err){notice(err.message,"error");}finally{btn.disabled=false;}});
