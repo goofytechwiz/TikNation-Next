@@ -877,7 +877,7 @@ async function startMusicRecording(){const status=document.getElementById('music
 
 
 let tikActiveConversation=null,tikMessageProfiles=new Map(),tikMessageRows=[];
-async async function loadTikMessages(){
+async function loadTikMessages(){
  const list=document.getElementById("tikConversationList"),status=document.getElementById("tikMessageStatus");
  if(!tikSupabase||!list)return;let session=tikSession;
  if(!session){const current=await tikSupabase.auth.getSession();session=current.data.session;tikSession=session;}
