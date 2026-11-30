@@ -142,7 +142,7 @@ document.getElementById("createAssignment").addEventListener("click",async()=>{
  try{
   const {error}=await db.rpc("founder_create_moderator_assignment",{p_application_id:applicationId,p_scope_type:scopeType,p_scope_id:scopeId||null,p_ends_at:endsAt});
   if(error)throw error;
-  say(assignmentStatus,"Scoped assignment recorded with a 30-day probation period. Moderation tools remain blocked until their server-side permission checks are connected.");
+  say(assignmentStatus,"Scoped assignment activated with a 30-day probation period. During probation, LIVE Mods may mute chat only, Safety Reviewers can view reports but cannot decide them, and Community Mods can review pending join requests. Additional permissions unlock after probation.");
   await loadAssignmentControls();
  }catch(err){say(assignmentStatus,err.message||"Could not create assignment.",true);}
  finally{button.disabled=false;}
