@@ -57,6 +57,19 @@ a{color:var(--cyan)}button,input,select,textarea{font:inherit}.wrap{max-width:11
 <div class="notice">Applications require a signed-in account at least 7 days old with a confirmed email and an active account standing. The 18+ checkbox is a self-declaration, not independent age verification. Training and application approval do not automatically grant moderator permissions.</div><div class="feedback" id="myApplication" aria-live="polite"></div>
 </section>
 <section class="section-title"><div><h2>Founder Review Sanctum 🔐</h2><p>Private application review, restricted to the authorized Founder account with two-step verification.</p></div></section><section class="panel" id="founderReview" style="display:none"><h2>✨ Guild applications</h2><p class="muted" id="reviewStatus">Checking Founder access…</p><div id="reviewQueue"></div></section>
+<section class="section-title"><div><h2>Assignment Control Room 🪄</h2><p>Grant only approved applicants, one explicit scope at a time.</p></div></section>
+<section class="panel" id="founderAssignments" style="display:none">
+<h2>✨ Create a scoped assignment</h2>
+<p class="muted">Every assignment starts with 30 days of probation. LIVE and community roles are restricted to the selected space; Safety Reviewers receive only the designated report queue.</p>
+<div class="formgrid">
+<div><label for="assignmentCandidate">Approved applicant</label><select class="field" id="assignmentCandidate"><option value="">Loading approved applicants…</option></select></div>
+<div><label for="assignmentScope">Assignment scope</label><select class="field" id="assignmentScope"><option value="">Choose a scope</option></select></div>
+<div><label for="assignmentEnd">Optional expiration</label><input class="field" id="assignmentEnd" type="datetime-local"></div>
+</div>
+<div class="hero-actions"><button class="btn primary" id="createAssignment" type="button">Grant scoped role ✨</button></div>
+<div class="feedback" id="assignmentStatus" aria-live="polite"></div>
+<h3 style="margin-top:26px">Current assignments</h3><div id="assignmentList"></div>
+</section>
 <div class="footer">TikNation Moderator Guild · Trust is earned. Safety comes first. ✦</div>
 </div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script><script>
@@ -86,7 +99,67 @@ document.getElementById("clearDraft").addEventListener("click",()=>{form.reset()
 async function loadMyApplication(){const out=document.getElementById("myApplication");const {data:{session}}=await db.auth.getSession();if(!session){say(out,"Sign in to submit an application and view its status.",true);return;}const {data,error}=await db.from("moderator_applications").select("requested_role,status,created_at,reviewer_note").eq("applicant_id",session.user.id).order("created_at",{ascending:false}).limit(1).maybeSingle();if(error){say(out,"Could not load status: "+error.message,true);return;}if(data){say(out,"Your latest application: "+data.requested_role+" · "+data.status.replaceAll("_"," ")+(data.reviewer_note?" · Reviewer note: "+data.reviewer_note:""));}else say(out,"No application has been submitted from this account yet.");}
 const founderPanel=document.getElementById("founderReview"),reviewStatus=document.getElementById("reviewStatus"),reviewQueue=document.getElementById("reviewQueue");
 const esc=s=>String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-async function loadReviewQueue(){const {data:{session}}=await db.auth.getSession();if(!session){reviewStatus.textContent="Sign in with the Founder account and complete two-step verification.";return;}let claims=null;try{const r=await db.auth.getClaims();claims=r.data?.claims;}catch(e){}const founder=(session.user.email||"").toLowerCase()==="tiknationstudio@gmail.com"&&claims?.aal==="aal2";if(!founder){reviewStatus.textContent="Founder access required. This queue is not available to applicants or moderators.";return;}founderPanel.style.display="block";reviewStatus.textContent="Secure Founder access confirmed. Loading…";const {data,error}=await db.from("moderator_applications").select("*").order("created_at",{ascending:false}).limit(100);if(error){reviewStatus.textContent="Queue unavailable: "+error.message;return;}reviewStatus.textContent=data.length+" application(s) loaded.";reviewQueue.innerHTML=data.length?data.map(a=>'<article class="role" style="margin:12px 0;min-height:0"><h3>'+esc(a.username)+' · '+esc(a.requested_role)+'</h3><p>'+esc(a.motivation)+'</p><p class="muted">Experience: '+esc(a.experience||"Not provided")+'<br>Training score: '+a.training_score+'/3 · Age 18+ self-declared: '+(a.applicant_is_adult?"Yes":"No")+'<br>Status: '+esc(a.status)+' · '+new Date(a.created_at).toLocaleString()+'</p><label>Review note<textarea class="field review-note" maxlength="1200" rows="2">'+esc(a.reviewer_note||"")+'</textarea></label><div class="hero-actions"><button class="btn" data-id="'+a.id+'" data-status="under_review">Mark reviewing</button><button class="btn" data-id="'+a.id+'" data-status="needs_information">Request info</button><button class="btn primary" data-id="'+a.id+'" data-status="approved">Approve application</button><button class="btn" data-id="'+a.id+'" data-status="rejected">Reject</button></div></article>').join(""):'<p class="muted">No applications yet.</p>';}
+
+const assignmentPanel=document.getElementById("founderAssignments");
+const candidateSelect=document.getElementById("assignmentCandidate");
+const scopeSelect=document.getElementById("assignmentScope");
+const assignmentStatus=document.getElementById("assignmentStatus");
+const assignmentList=document.getElementById("assignmentList");
+let approvedCandidates=[];
+async function loadAssignmentControls(){
+ assignmentPanel.style.display="block";
+ const [candidateResult,assignmentResult]=await Promise.all([
+  db.rpc("founder_list_approved_moderator_candidates"),
+  db.rpc("founder_list_moderator_assignments")
+ ]);
+ if(candidateResult.error){say(assignmentStatus,"Could not load approved applicants: "+candidateResult.error.message,true);return;}
+ approvedCandidates=candidateResult.data||[];
+ candidateSelect.innerHTML='<option value="">Choose an approved applicant</option>'+approvedCandidates.map(a=>'<option value="'+esc(a.application_id)+'" data-role="'+esc(a.requested_role)+'">'+esc(a.username)+' — '+esc(a.requested_role)+'</option>').join("");
+ if(assignmentResult.error){assignmentList.textContent="Could not load assignments: "+assignmentResult.error.message;return;}
+ renderAssignmentList(assignmentResult.data||[]);
+ if(candidateSelect.value) await loadAssignmentScopes();
+}
+async function loadAssignmentScopes(){
+ const opt=candidateSelect.selectedOptions[0],role=opt?.dataset.role;
+ scopeSelect.innerHTML='<option value="">Loading scopes…</option>';
+ if(!role){scopeSelect.innerHTML='<option value="">Choose an applicant first</option>';return;}
+ const {data,error}=await db.rpc("founder_list_moderator_scopes",{p_role:role});
+ if(error){scopeSelect.innerHTML='<option value="">Could not load scopes</option>';say(assignmentStatus,error.message,true);return;}
+ scopeSelect.innerHTML='<option value="">Choose a scope</option>'+(data||[]).map(s=>'<option value="'+esc(s.scope_type)+'|'+esc(s.scope_id||"")+'">'+esc(s.label)+'</option>').join("");
+}
+function renderAssignmentList(rows){
+ if(!rows.length){assignmentList.innerHTML='<p class="muted">No moderator assignments yet.</p>';return;}
+ assignmentList.innerHTML=rows.map(a=>'<article class="role" style="margin:10px 0;min-height:0"><h3>'+esc(a.role.replaceAll("_"," "))+' · '+esc(a.scope_type.replaceAll("_"," "))+'</h3><p class="muted">User: '+esc(a.user_id)+'<br>Status: '+esc(a.status)+' · Probation until: '+new Date(a.probation_until).toLocaleDateString()+'<br>Expires: '+(a.ends_at?new Date(a.ends_at).toLocaleString():"No scheduled expiry")+'</p><div class="hero-actions">'+(a.status!=="active"?'<button class="btn" data-assignment="'+a.id+'" data-next="active">Reactivate</button>':'<button class="btn" data-assignment="'+a.id+'" data-next="suspended">Suspend</button>')+'<button class="btn" data-assignment="'+a.id+'" data-next="revoked">Revoke</button></div></article>').join("");
+}
+candidateSelect.addEventListener("change",()=>{void loadAssignmentScopes();});
+document.getElementById("createAssignment").addEventListener("click",async()=>{
+ const applicationId=candidateSelect.value,scopeValue=scopeSelect.value;
+ if(!applicationId||!scopeValue){say(assignmentStatus,"Choose an approved applicant and an assignment scope.",true);return;}
+ const [scopeType,scopeId]=scopeValue.split("|");
+ const rawEnd=document.getElementById("assignmentEnd").value;
+ const endsAt=rawEnd?new Date(rawEnd).toISOString():null;
+ const button=document.getElementById("createAssignment");button.disabled=true;
+ try{
+  const {error}=await db.rpc("founder_create_moderator_assignment",{p_application_id:applicationId,p_scope_type:scopeType,p_scope_id:scopeId||null,p_ends_at:endsAt});
+  if(error)throw error;
+  say(assignmentStatus,"Scoped role granted. The 30-day probation period is now active.");
+  await loadAssignmentControls();
+ }catch(err){say(assignmentStatus,err.message||"Could not create assignment.",true);}
+ finally{button.disabled=false;}
+});
+assignmentList.addEventListener("click",async e=>{
+ const button=e.target.closest("button[data-assignment]");if(!button)return;
+ button.disabled=true;
+ try{
+  const {error}=await db.rpc("founder_update_moderator_assignment",{p_assignment_id:button.dataset.assignment,p_status:button.dataset.next,p_ends_at:null});
+  if(error)throw error;
+  say(assignmentStatus,"Assignment updated and audit entry recorded.");
+  await loadAssignmentControls();
+ }catch(err){say(assignmentStatus,err.message||"Could not update assignment.",true);}
+ finally{button.disabled=false;}
+});
+
+async function loadReviewQueue(){const {data:{session}}=await db.auth.getSession();if(!session){reviewStatus.textContent="Sign in with the Founder account and complete two-step verification.";return;}let claims=null;try{const r=await db.auth.getClaims();claims=r.data?.claims;}catch(e){}const founder=(session.user.email||"").toLowerCase()==="tiknationstudio@gmail.com"&&claims?.aal==="aal2";if(!founder){reviewStatus.textContent="Founder access required. This queue is not available to applicants or moderators.";return;}founderPanel.style.display="block";reviewStatus.textContent="Secure Founder access confirmed. Loading…";await loadAssignmentControls();const {data,error}=await db.from("moderator_applications").select("*").order("created_at",{ascending:false}).limit(100);if(error){reviewStatus.textContent="Queue unavailable: "+error.message;return;}reviewStatus.textContent=data.length+" application(s) loaded.";reviewQueue.innerHTML=data.length?data.map(a=>'<article class="role" style="margin:12px 0;min-height:0"><h3>'+esc(a.username)+' · '+esc(a.requested_role)+'</h3><p>'+esc(a.motivation)+'</p><p class="muted">Experience: '+esc(a.experience||"Not provided")+'<br>Training score: '+a.training_score+'/3 · Age 18+ self-declared: '+(a.applicant_is_adult?"Yes":"No")+'<br>Status: '+esc(a.status)+' · '+new Date(a.created_at).toLocaleString()+'</p><label>Review note<textarea class="field review-note" maxlength="1200" rows="2">'+esc(a.reviewer_note||"")+'</textarea></label><div class="hero-actions"><button class="btn" data-id="'+a.id+'" data-status="under_review">Mark reviewing</button><button class="btn" data-id="'+a.id+'" data-status="needs_information">Request info</button><button class="btn primary" data-id="'+a.id+'" data-status="approved">Approve application</button><button class="btn" data-id="'+a.id+'" data-status="rejected">Reject</button></div></article>').join(""):'<p class="muted">No applications yet.</p>';}
 reviewQueue.addEventListener("click",async e=>{const b=e.target.closest("button[data-id]");if(!b)return;const note=b.closest("article").querySelector(".review-note").value.trim();if(["approved","rejected","needs_information"].includes(b.dataset.status)&&note.length<12){reviewStatus.textContent="Add a clear review note of at least 12 characters.";return;}b.disabled=true;try{const {data:{session}}=await db.auth.getSession();const {error}=await db.from("moderator_applications").update({status:b.dataset.status,reviewer_note:note||null,reviewed_by:session.user.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",b.dataset.id);if(error)throw error;reviewStatus.textContent="Decision saved. No platform permissions were automatically granted.";await loadReviewQueue();}catch(err){reviewStatus.textContent=err.message||"Could not save review decision.";}finally{b.disabled=false;}});
 await loadMyApplication();await loadReviewQueue();
 db.auth.onAuthStateChange(()=>{void loadMyApplication();void loadReviewQueue();});
