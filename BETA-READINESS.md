@@ -202,3 +202,30 @@ A live read-only database inspection after deployment confirmed:
 - The LIVE chat viewer privacy filter and hidden-word helper were applied in the database in the preceding privacy migrations; own messages remain visible to their sender.
 
 These are configuration/database confirmations, not proof of end-to-end behavior across separate user accounts. The existing manual verification gates remain open: real account-based message tests, LIVE chat tests, Founder AAL2/invitation testing, and physical-device checks. Do not mark the platform ready for external beta invitations until those gates are completed.
+
+---
+
+## Final engineering pass — 2026-11-30
+
+Repository: `goofytechwiz/TikNation-Next`  
+Active app: `next/index.html`  
+Verified commit: `90f911a10c7c0822887182e6f5f183961a15e710`
+
+### Implemented and verified in this pass
+
+- Fixed the duplicate `async` keyword in the active message loader. The initial quality-gates run exposed the syntax error; the corrected commit passed the full quality-gates workflow (run 46443396323).
+- GitHub Pages deployment completed successfully for the same commit after a retry (run 46443396570). The first deployment attempt uploaded the Pages artifact but the deploy action's immediate artifact lookup returned zero; the artifact was present in the run and the retry completed all deployment steps successfully.
+- Added indexes for all eight previously unindexed foreign keys in the private moderator schema. A follow-up catalog query confirmed every foreign-key column in `moderator_private` now has a leading index.
+- Rechecked public-schema foreign keys: missing covering indexes = 0.
+- Rechecked the advisor's RLS-enabled/no-policy tables. All 11 flagged tables (five in `moderator_private` and six in `public`) have RLS enabled and no direct table privileges for either `anon` or `authenticated`. Keep these server-only/deny-by-default; do not add broad policies merely to clear the lint.
+- Rechecked the live advisor categories. Remaining security findings: 11 intentional RLS-enabled/no-policy tables; `pg_net` in `public`; six authenticated-callable SECURITY DEFINER community/follow RPCs; and leaked-password protection disabled. The six RPCs remain required by app workflows and are restricted to authenticated execution with pinned search paths and authorization checks. Do not revoke them without replacing their app functionality.
+- Remaining performance findings: 101 unused-index notices (informational; do not mass-drop indexes) and two multiple-permissive-policy notices on live chat settings and live session moderators. Those policies serve distinct read/manage access paths and should not be merged blindly.
+- Confirmed the legacy `next-rebuild/index.html` and `next-rebuild/live-worlds.html` entrypoints redirect to the active `next/` pages.
+
+### Legacy compatibility note
+
+The `next-rebuild/` directory is not safe to delete yet. Although its two old entrypoints redirect to the active app, the active `next/index.html` and `next/live-worlds.html` still load shared CSS, gift-engine assets, and several safety, community, privacy, and creator pages from `next-rebuild/`. Migrate those dependencies into a maintained shared-assets or active-pages location before removing that directory.
+
+### Release decision
+
+**NOT READY for external beta invitations.** The source quality gate and GitHub Pages deployment now pass for the verified commit, and database foreign-key index coverage is complete. The remaining release blockers are real-world verification: Founder AAL2 and invitation flow, invited-user signup/email confirmation, password/username recovery email delivery, two-account social/messaging/gift tests, creator media access tests, LIVE/guest/battle/moderation/reconnect tests, and physical Android/iPhone/desktop checks. Supabase leaked-password protection remains unavailable on the current Free plan; keep this disclosed rather than claiming it is enabled. Do not issue external beta invitations until the critical manual tests pass.
