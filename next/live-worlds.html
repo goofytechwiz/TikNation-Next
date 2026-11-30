@@ -58,6 +58,42 @@
 @media(max-width:650px){.live-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.live-report-columns{grid-template-columns:1fr}}
 
 .live-gift-feed{display:grid;gap:7px;margin-top:10px}.live-gift-feed-item{padding:9px 10px;border-radius:10px;background:#0a0a14;border:1px solid #29243d;font-size:.83rem;overflow-wrap:anywhere}.live-gift-feed-item strong{color:#d9c9ff}
+
+/* Gift boutique: searchable, filterable collection with luminous collectible cards. */
+#liveGiftPanel.live-gifts{border:1px solid #7358ad;background:radial-gradient(ellipse at 10% 0%,#44256b88,transparent 42%),radial-gradient(ellipse at 95% 12%,#0b789266,transparent 38%),linear-gradient(145deg,#171126,#090d1c 72%);box-shadow:0 18px 55px #0008,inset 0 1px #ffffff14}
+#liveGiftPanel>h3{font-size:1.35rem;letter-spacing:.01em;text-shadow:0 0 18px #bd8cff88}
+#liveGiftPanel .live-gift-note{max-width:850px;line-height:1.55}
+.gift-shop-note{padding:10px 12px;border:1px solid #ffffff19;border-radius:12px;background:#ffffff08;line-height:1.45}
+.gift-shop-toolbar{position:sticky;top:0;z-index:4;display:grid;gap:10px;padding:10px 0 13px;background:linear-gradient(#11101df5,#11101de8);backdrop-filter:blur(14px)}
+.gift-search-wrap{display:flex;align-items:center;gap:9px;padding:0 13px;border:1px solid #635087;border-radius:13px;background:#090b18;color:#cbb8ff}
+.gift-search-wrap>span{font-size:1.35rem}
+.gift-search-wrap input{width:100%;min-width:0;padding:12px 0;border:0;outline:0;background:transparent;color:#fff}
+.gift-search-wrap input::placeholder{color:#928aa9}
+.gift-filter-row{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 6px;scrollbar-width:thin}
+.gift-filter-chip{flex:none;padding:8px 12px;border:1px solid #4a3c69;border-radius:999px;background:#171329;color:#d8cdef;font-size:.77rem}
+.gift-filter-chip.is-active{border-color:#8eeaff;background:linear-gradient(110deg,#44306d,#14506a);color:#fff;box-shadow:0 0 18px #46dfff35}
+.live-gift-category{padding:12px;margin:0 0 12px;border:1px solid #ffffff15;border-radius:17px;background:linear-gradient(130deg,#ffffff08,#ffffff02)}
+.live-gift-category[hidden],[data-gift-code][hidden]{display:none!important}
+.live-gift-category h4{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 11px;padding:0 1px 9px;border-bottom:1px solid #ffffff17;color:#e8dfff;font-size:.86rem;letter-spacing:.07em}
+.live-gift-category h4 small{color:#9c91b8;font-size:.7rem;letter-spacing:0}
+.live-gift-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.live-gift-choice{position:relative;overflow:hidden;min-height:150px;justify-content:space-between;align-items:stretch;padding:12px;border:1px solid #5d4a83;border-radius:16px;background:radial-gradient(circle at 50% 8%,#8d63ff24,transparent 52%),linear-gradient(155deg,#211a38,#0b1020 78%);box-shadow:inset 0 1px #ffffff14,0 7px 17px #0003;text-align:left}
+.live-gift-choice:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 25%,#ffffff0c 48%,transparent 70%);transform:translateX(-120%);transition:transform .55s ease}
+.live-gift-choice:hover:not(:disabled):before{transform:translateX(120%)}
+.live-gift-choice:hover:not(:disabled){transform:translateY(-4px) scale(1.015);border-color:#9e8bff;box-shadow:0 12px 28px #5d36b855,inset 0 1px #ffffff2b}
+.gift-card-top{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.live-gift-emoji{display:grid;place-items:center;width:52px;height:52px;border:1px solid #ffffff20;border-radius:15px;background:radial-gradient(circle,#ffffff20,transparent 72%);font-size:2rem;filter:drop-shadow(0 4px 10px #b58cff77)}
+.gift-rarity{padding:4px 6px;border:1px solid #ffffff24;border-radius:999px;background:#ffffff0b;color:#cfc4e8;font-size:.55rem;font-weight:900;letter-spacing:.09em}
+.live-gift-name{min-height:2.4em;margin-top:7px;color:#fff;font-size:.84rem;font-weight:850;line-height:1.2;overflow-wrap:anywhere}
+.live-gift-cost{margin-top:4px;color:#8feaff;font-size:.72rem;font-weight:800}
+.gift-card-action{margin-top:5px;color:#bda8ff;font-size:.68rem;font-weight:800;letter-spacing:.02em}
+.gift-style-dragon,.gift-style-dragonrevenge{background:radial-gradient(circle at 70% 12%,#ff713d38,transparent 48%),linear-gradient(155deg,#39201f,#10101d 78%)}
+.gift-style-phoenix,.gift-style-storm,.gift-style-lightning,.gift-style-meteor{background:radial-gradient(circle at 70% 12%,#ffb34a32,transparent 48%),linear-gradient(155deg,#30202b,#10101d 78%)}
+.gift-style-galaxy,.gift-style-portal,.gift-style-portalparty,.gift-style-infinity{background:radial-gradient(circle at 70% 12%,#52dfff32,transparent 48%),linear-gradient(155deg,#1e2144,#0b1020 78%)}
+.gift-style-prism,.gift-style-dreammakers,.gift-style-spark{background:radial-gradient(circle at 70% 12%,#e88dff30,transparent 48%),linear-gradient(155deg,#302044,#0b1020 78%)}
+@media(max-width:600px){.live-gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.live-gift-choice{min-height:145px;padding:10px}.gift-filter-chip{padding:8px 10px}.live-gift-category{padding:10px}}
+@media(prefers-reduced-motion:reduce){.live-gift-choice,.live-gift-choice:before{transition:none}}
+
 /* Gift spectacle polish: layered sparks, orbit rings and a soft stage flash. */
 .live-gift-celebration,.live-dragon-scene{animation:giftStageFlash .55s ease-out both}
 .live-gift-celebration:after,.live-dragon-scene:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.28),transparent 46%);animation:giftFlash .8s ease-out both}
@@ -748,7 +784,8 @@ function showOfflineCreatorGiftPreview() {
 function renderLiveGiftCatalog() {
   const root=$("liveGiftCategories");if(!root)return;
   syncLiveGiftCatalog();
-  if (!Object.keys(LIVE_GIFT_CATALOG).length) {
+  const entries=Object.entries(LIVE_GIFT_CATALOG);
+  if (!entries.length) {
     root.innerHTML='<div class="live-gift-status error">Gift catalog is still loading. Please refresh TikNation LIVE in a moment.</div>';
     return;
   }
@@ -756,12 +793,48 @@ function renderLiveGiftCatalog() {
   const signInRequired=!user;
   const groups=["Musical","Magical","Special Effects","Visual Effects","Legendary","Surprises"];
   const intro=previewMode
-    ? '<p class="small">Free creator preview · Tap any gift to see its animation. This is a local preview only: no coins are spent and viewers are not notified.</p>'
+    ? '<p class="small gift-shop-note">✨ Creator preview is free. Choose any gift to watch its celebration; no coins are spent and viewers are not notified.</p>'
     : signInRequired
-      ? '<p class="small">Sign in to send gifts. You can still watch gift celebrations without an account.</p>'
-      : "";
-  root.innerHTML=intro+groups.map(category=>'<div class="live-gift-category"><h4>'+category+' Gifts</h4><div class="live-gift-grid">'+Object.entries(LIVE_GIFT_CATALOG).filter(([,gift])=>gift.category===category).map(([code,gift])=>'<button type="button" class="live-gift-choice"'+(signInRequired?" disabled":"")+' data-gift-code="'+code+'"><span class="live-gift-emoji">'+gift.emoji+'</span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?"✨ FREE PREVIEW":signInRequired?"SIGN IN TO SEND":"🪙 "+gift.cost+" test coins")+'</span></button>').join("")+'</div></div>').join("");
-  root.querySelectorAll("[data-gift-code]").forEach(button=>button.addEventListener("click",()=>{const code=button.dataset.giftCode;if(isFreeCreatorGiftPreview()){unlockLiveGiftAudio();const preview={id:"preview-"+Date.now(),gift_code:code,sender_name:"Creator preview"};renderLiveGiftEvent(preview);setLiveGiftStatus("✨ "+LIVE_GIFT_CATALOG[code].name+" preview · Free, no coins spent.","success");}else void sendLiveGift(code,button);}));
+      ? '<p class="small gift-shop-note">Sign in to send gifts. You can still watch gift celebrations without an account.</p>'
+      : '<p class="small gift-shop-note">Choose a gift to light up the LIVE stage. All displayed coins are test coins with no cash value.</p>';
+  const categoryButtons=groups.map((category,index)=>'<button type="button" class="gift-filter-chip'+(index===0?' is-active':'')+'" data-gift-filter="'+category+'">'+category+'</button>').join('');
+  const sections=groups.map((category,index)=>{
+    const gifts=entries.filter(([,gift])=>gift.category===category);
+    if(!gifts.length)return '';
+    return '<section class="live-gift-category" data-gift-category="'+category+'"><h4><span>'+category+'</span><small>'+gifts.length+' gifts</small></h4><div class="live-gift-grid">'+gifts.map(([code,gift])=>{
+      const rarity=category==="Legendary"?"LEGENDARY":Number(gift.cost)>=100?"EPIC":Number(gift.cost)>=50?"RARE":"SPECIAL";
+      return '<button type="button" class="live-gift-choice gift-style-'+String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"")+'"'+(signInRequired?' disabled':'')+' data-gift-code="'+code+'" aria-label="'+gift.name+', '+(previewMode?'free preview':gift.cost+' test coins')+'"><span class="gift-card-top"><span class="live-gift-emoji">'+gift.emoji+'</span><span class="gift-rarity">'+rarity+'</span></span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?'✨ FREE PREVIEW':signInRequired?'SIGN IN TO SEND':'🪙 '+Number(gift.cost).toLocaleString()+' test coins')+'</span><span class="gift-card-action">'+(previewMode?'Preview animation':'Send gift ↗')+'</span></button>';
+    }).join('')+'</div></section>';
+  }).join('');
+  root.innerHTML=intro+'<div class="gift-shop-toolbar"><label class="gift-search-wrap"><span aria-hidden="true">⌕</span><input id="liveGiftSearch" type="search" placeholder="Find a gift…" autocomplete="off" aria-label="Search gifts"></label><div class="gift-filter-row" aria-label="Filter gifts by category">'+categoryButtons+'</div></div>'+sections;
+  const search=root.querySelector("#liveGiftSearch");
+  const chips=[...root.querySelectorAll("[data-gift-filter]")];
+  const applyFilter=(category,query)=>{
+    root.querySelectorAll("[data-gift-category]").forEach(section=>{
+      const categoryMatch=!category||section.dataset.giftCategory===category;
+      let visible=0;
+      section.querySelectorAll("[data-gift-code]").forEach(card=>{
+        const match=card.textContent.toLowerCase().includes(query);
+        card.hidden=!(categoryMatch&&match);
+        if(!card.hidden)visible++;
+      });
+      section.hidden=!categoryMatch||visible===0;
+    });
+  };
+  chips.forEach(chip=>chip.addEventListener("click",()=>{
+    chips.forEach(item=>item.classList.toggle("is-active",item===chip));
+    applyFilter(chip.dataset.giftFilter,search.value.trim().toLowerCase());
+  }));
+  search.addEventListener("input",()=>applyFilter("",search.value.trim().toLowerCase()));
+  root.querySelectorAll("[data-gift-code]").forEach(button=>button.addEventListener("click",()=>{
+    const code=button.dataset.giftCode;
+    if(isFreeCreatorGiftPreview()){
+      unlockLiveGiftAudio();
+      const preview={id:"preview-"+Date.now(),gift_code:code,sender_name:"Creator preview"};
+      renderLiveGiftEvent(preview);
+      setLiveGiftStatus("✨ "+LIVE_GIFT_CATALOG[code].name+" preview · Free, no coins spent.","success");
+    }else void sendLiveGift(code,button);
+  }));
 }
 async function refreshLiveGiftBalance() {
   const node=$("liveGiftBalance");if(!node)return;
