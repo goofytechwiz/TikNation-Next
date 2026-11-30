@@ -60,6 +60,7 @@ a{color:var(--cyan)}button,input,select,textarea{font:inherit}.wrap{max-width:11
 <section class="panel" id="contentReportPanel" style="display:none">
 <h2>✨ Report review desk</h2><p class="muted" id="contentReportStatus">Checking your report-review permissions…</p>
 <div id="contentReportQueue"></div>
+<section class="section-title"><div><h2>Member Appeals Review 🔎</h2><p>Founder-only decisions. Accepted appeals reverse only the latest applicable action.</p></div></section><section class="panel" id="appealReviewPanel" style="display:none"><h2>✨ Appeals Sanctum</h2><p class="muted" id="appealReviewStatus">Checking Founder access…</p><div id="appealReviewQueue"></div></section>
 </section>
 <section class="section-title"><div><h2>Founder Review Sanctum 🔐</h2><p>Private application review, restricted to the authorized Founder account with two-step verification.</p></div></section><section class="panel" id="founderReview" style="display:none"><h2>✨ Guild applications</h2><p class="muted" id="reviewStatus">Checking Founder access…</p><div id="reviewQueue"></div></section>
 <section class="section-title"><div><h2>Assignment Control Room 🪄</h2><p>Grant only approved applicants, one explicit scope at a time.</p></div></section>
@@ -205,6 +206,28 @@ contentReportQueue.addEventListener("click",async e=>{
  }catch(err){contentReportStatus.textContent=err.message||"Could not save this moderation action.";}
  finally{b.disabled=false;}
 });
-await loadMyApplication();await loadReviewQueue();await loadContentReports();
-db.auth.onAuthStateChange(()=>{void loadMyApplication();void loadReviewQueue();void loadContentReports();});
+
+ const appealPanel=document.getElementById("appealReviewPanel"),appealStatus=document.getElementById("appealReviewStatus"),appealQueue=document.getElementById("appealReviewQueue");
+ async function loadModerationAppeals(){
+  const {data:{session}}=await db.auth.getSession();if(!session){appealPanel.style.display="none";return;}
+  const {data:claimsData}=await db.auth.getClaims();const claims=claimsData?.claims||{};
+  const founder=String(claims.email||"").toLowerCase()==="tiknationstudio@gmail.com"&&claims.aal==="aal2";
+  if(!founder){appealPanel.style.display="none";return;}
+  const {data,error}=await db.rpc("tiknation_list_moderation_appeals_for_founder");
+  if(error){appealPanel.style.display="none";return;}
+  appealPanel.style.display="block";const rows=data||[];
+  appealStatus.textContent=rows.length+" pending appeal(s). Founder review requires a note of at least 12 characters.";
+  if(!rows.length){appealQueue.innerHTML='<p class="muted">No pending appeals.</p>';return;}
+  appealQueue.innerHTML=rows.map(a=>'<article class="role" style="margin:12px 0;min-height:0"><h3>'+esc(a.action.replaceAll("_"," "))+' · '+esc(a.target_type)+'</h3><p class="muted">Submitted: '+esc(new Date(a.created_at).toLocaleString())+'<br>Member ID: '+esc(a.appellant_id)+'<br>Target: '+esc(a.target_id)+'</p><p>'+esc(a.appeal_text)+'</p><p class="muted">Original moderation note: '+esc(a.action_note||"—")+'</p><label>Founder decision note<textarea class="field appeal-review-note" maxlength="2000" rows="3" placeholder="Explain the decision (minimum 12 characters)."></textarea></label><div class="hero-actions"><button class="btn primary" data-appeal="'+a.id+'" data-decision="accepted">Accept appeal &amp; reverse action</button><button class="btn" data-appeal="'+a.id+'" data-decision="rejected">Reject appeal</button></div></article>').join("");
+ }
+ appealQueue.addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-appeal]");if(!b)return;
+  const note=b.closest("article").querySelector(".appeal-review-note").value.trim();
+  if(note.length<12){appealReviewStatus.textContent="Add a decision note of at least 12 characters.";return;}
+  if(!window.confirm(b.dataset.decision==="accepted"?"Accept this appeal? The system will reverse the action only if it is still the latest action.":"Reject this appeal? The existing action will remain in place."))return;
+  b.disabled=true;const {error}=await db.rpc("tiknation_review_moderation_appeal",{p_appeal_id:b.dataset.appeal,p_decision:b.dataset.decision,p_note:note});
+  appealReviewStatus.textContent=error?error.message:"Appeal decision saved and recorded.";await loadModerationAppeals();
+ });
+\nawait loadMyApplication();await loadReviewQueue();await loadContentReports();await loadModerationAppeals();
+db.auth.onAuthStateChange(()=>{void loadMyApplication();void loadReviewQueue();void loadContentReports();void loadModerationAppeals();});
 </script></body></html>
