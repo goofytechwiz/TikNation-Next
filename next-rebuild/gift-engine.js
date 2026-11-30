@@ -143,6 +143,55 @@ css += String.raw`
 `;
 
 
+/* Distinct cinematic choreography for the refreshed LIVE gift collection. */
+css += String.raw\`
+#tiknation-gift-engine .cinema-stage:before,#tiknation-gift-engine .cinema-stage:after{content:"";position:absolute;left:50%;top:43%;width:min(72vw,560px);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.45);border:2px solid var(--gift-glow,#9feaff);box-shadow:0 0 28px var(--gift-glow,#9feaff),inset 0 0 30px color-mix(in srgb,var(--gift-glow,#9feaff),transparent 65%)}
+#tiknation-gift-engine .cinema-stage:before{animation:gift-aura-open 3.8s ease-out infinite}
+#tiknation-gift-engine .cinema-stage:after{animation:gift-aura-open 3.8s 1.2s ease-out infinite}
+#tiknation-gift-engine .cinema-object{will-change:transform,filter}
+#tiknation-gift-engine .cinema-title{z-index:4}
+#tiknation-gift-engine[data-style=portal],#tiknation-gift-engine[data-style=portalparty]{--gift-glow:#9c8cff}
+#tiknation-gift-engine[data-style=galaxy],#tiknation-gift-engine[data-style=infinity]{--gift-glow:#bca4ff}
+#tiknation-gift-engine[data-style=burst],#tiknation-gift-engine[data-style=lightning],#tiknation-gift-engine[data-style=meteor]{--gift-glow:#ffe27b}
+#tiknation-gift-engine[data-style=prism]{--gift-glow:#8ff5ff}
+#tiknation-gift-engine[data-style=surprise],#tiknation-gift-engine[data-style=dreammakers]{--gift-glow:#ffb5ed}
+#tiknation-gift-engine[data-style=crown],#tiknation-gift-engine[data-style=treasure]{--gift-glow:#ffd77d}
+#tiknation-gift-engine[data-style=clouds]{--gift-glow:#a9eaff}
+#tiknation-gift-engine[data-style=book]{--gift-glow:#b5dc9a}
+#tiknation-gift-engine[data-style=phoenix]{--gift-glow:#ff925b}
+#tiknation-gift-engine[data-style=portal] .cinema-object,#tiknation-gift-engine[data-style=portalparty] .cinema-object{animation:gift-portal-spin 5s ease-in-out infinite}
+#tiknation-gift-engine[data-style=galaxy] .cinema-object,#tiknation-gift-engine[data-style=infinity] .cinema-object{animation:gift-cosmic-drift 6s ease-in-out infinite}
+#tiknation-gift-engine[data-style=burst] .cinema-object,#tiknation-gift-engine[data-style=lightning] .cinema-object{animation:gift-electric-strike 2.8s steps(1,end) infinite}
+#tiknation-gift-engine[data-style=prism] .cinema-object{animation:gift-prism-turn 5.5s ease-in-out infinite}
+#tiknation-gift-engine[data-style=surprise] .cinema-object,#tiknation-gift-engine[data-style=dreammakers] .cinema-object{animation:gift-wonder-pop 3.6s cubic-bezier(.2,.8,.2,1) infinite}
+#tiknation-gift-engine[data-style=crown] .cinema-object,#tiknation-gift-engine[data-style=treasure] .cinema-object{animation:gift-royal-rise 4.2s cubic-bezier(.2,.8,.2,1) infinite}
+#tiknation-gift-engine[data-style=clouds] .cinema-object{animation:gift-cloud-float 7s ease-in-out infinite}
+#tiknation-gift-engine[data-style=book] .cinema-object{animation:gift-codex-open 4.5s ease-in-out infinite}
+#tiknation-gift-engine[data-style=phoenix] .cinema-object{animation:gift-phoenix-rise 4s ease-in-out infinite}
+#tiknation-gift-engine[data-style=meteor] .cinema-object{animation:gift-meteor-pass 3.2s cubic-bezier(.2,.7,.2,1) infinite}
+#tiknation-gift-engine[data-style=storm] .cinema-object{animation:gift-storm-pulse 2.2s ease-in-out infinite}
+#tiknation-gift-engine[data-style=portal] .cinema-stage:before,#tiknation-gift-engine[data-style=portalparty] .cinema-stage:before{border-style:dashed;animation:gift-portal-gate 5s linear infinite}
+#tiknation-gift-engine[data-style=galaxy] .cinema-stage:after,#tiknation-gift-engine[data-style=infinity] .cinema-stage:after{border-style:dotted;animation:gift-orbit-ring 12s linear infinite}
+#tiknation-gift-engine[data-style=phoenix] .cinema-stage:before{border-width:5px;border-color:#ff9a47;filter:blur(2px)}
+#tiknation-gift-engine[data-style=meteor] .cinema-stage:before{width:min(95vw,760px);border:0;border-radius:50%;background:radial-gradient(ellipse,rgba(255,190,70,.24),transparent 65%);box-shadow:none}
+@keyframes gift-aura-open{0%{opacity:0;transform:translate(-50%,-50%) scale(.38)}18%{opacity:.72}100%{opacity:0;transform:translate(-50%,-50%) scale(1.28)}}
+@keyframes gift-portal-spin{0%,100%{transform:translateY(7px) rotate(-8deg) scale(.92)}50%{transform:translateY(-13px) rotate(8deg) scale(1.08)}}
+@keyframes gift-cosmic-drift{0%,100%{transform:translate(-9px,8px) rotate(-7deg) scale(.94);filter:drop-shadow(0 18px 30px #8d70ff88)}50%{transform:translate(12px,-15px) rotate(8deg) scale(1.09);filter:drop-shadow(0 0 38px #a98cff)}}
+@keyframes gift-electric-strike{0%,82%,100%{transform:translate(0,0) scale(1)}84%{transform:translate(-9px,4px) scale(1.12)}86%{transform:translate(8px,-5px) scale(.96)}88%{transform:translate(-3px,1px) scale(1.06)}}
+@keyframes gift-prism-turn{0%,100%{transform:rotateY(-18deg) rotate(-5deg) scale(.96);filter:drop-shadow(0 0 15px #71eaff)}50%{transform:rotateY(18deg) rotate(5deg) scale(1.08);filter:drop-shadow(0 0 40px #e5aaff)}}
+@keyframes gift-wonder-pop{0%,100%{transform:translateY(8px) scale(.92) rotate(-4deg)}38%{transform:translateY(-18px) scale(1.12) rotate(5deg)}58%{transform:translateY(-8px) scale(1.02) rotate(-2deg)}}
+@keyframes gift-royal-rise{0%,100%{transform:translateY(12px) scale(.94)}45%{transform:translateY(-20px) scale(1.08)}62%{transform:translateY(-9px) scale(1.02)}}
+@keyframes gift-cloud-float{0%,100%{transform:translate(-10px,10px) rotate(-3deg) scale(.97);filter:drop-shadow(0 18px 26px #8edfff66)}50%{transform:translate(12px,-18px) rotate(4deg) scale(1.06);filter:drop-shadow(0 0 35px #a9eaff)}}
+@keyframes gift-codex-open{0%,100%{transform:perspective(700px) rotateY(-12deg) rotate(-2deg) scale(.96)}50%{transform:perspective(700px) rotateY(12deg) rotate(2deg) scale(1.06)}}
+@keyframes gift-phoenix-rise{0%,100%{transform:translateY(16px) scale(.9);filter:drop-shadow(0 15px 20px #f45b2a88)}48%{transform:translateY(-24px) scale(1.1);filter:drop-shadow(0 0 48px #ffb04d)}}
+@keyframes gift-meteor-pass{0%,100%{transform:translate(-10px,8px) rotate(-8deg) scale(.93)}40%{transform:translate(16px,-14px) rotate(7deg) scale(1.1)}55%{transform:translate(5px,-4px) rotate(2deg) scale(1.02)}}
+@keyframes gift-storm-pulse{0%,100%{transform:scale(.97);filter:drop-shadow(0 0 16px #a8dfff)}50%{transform:scale(1.08);filter:drop-shadow(0 0 42px #d8f5ff)}}
+@keyframes gift-portal-gate{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.55)}35%{opacity:.75}100%{opacity:0;transform:translate(-50%,-50%) rotate(360deg) scale(1.18)}}
+@keyframes gift-orbit-ring{to{opacity:.45;transform:translate(-50%,-50%) rotate(360deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){#tiknation-gift-engine .cinema-stage:before,#tiknation-gift-engine .cinema-stage:after,#tiknation-gift-engine .cinema-object{animation:none!important}}
+\`;
+
+
 function install(){if(document.getElementById("tiknation-gift-engine-style"))return;const s=document.createElement("style");s.id="tiknation-gift-engine-style";s.textContent=css;document.head.appendChild(s)}
 
 
