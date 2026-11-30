@@ -1608,57 +1608,6 @@ boot();
 
 })();
 </script>
-<script>
-/* Independent gift controls: do not wait for the LIVE module's network imports. */
-(function(){
-  const button=document.getElementById("liveGiftToggleBtn");
-  const panel=document.getElementById("liveGiftPanel");
-  const root=document.getElementById("liveGiftCategories");
-  if(!button||!panel||!root)return;
-  const status=document.getElementById("liveGiftStatus");
-  const feedback=document.getElementById("liveActionFeedback");
-  function say(message){if(status)status.textContent=message;if(feedback)feedback.textContent=message;}
-  function buildCatalog(){
-    const catalog=window.TIKNATION_GIFT_CATALOG||{};
-    if(!Object.keys(catalog).length){say("Gift catalog did not load. Please refresh LIVE.");return;}
-    root.replaceChildren();
-    const categories=["Musical","Magical","Special Effects","Visual Effects","Legendary","Surprises"];
-    for(const category of categories){
-      const entries=Object.entries(catalog).filter(([,gift])=>gift.category===category);
-      if(!entries.length)continue;
-      const section=document.createElement("div");section.className="live-gift-category";
-      const heading=document.createElement("h4");heading.textContent=category+" Gifts";section.appendChild(heading);
-      const grid=document.createElement("div");grid.className="live-gift-grid";
-      for(const [code,gift] of entries){
-        const choice=document.createElement("button");choice.type="button";choice.className="live-gift-choice";choice.dataset.giftCode=code;
-        const emoji=document.createElement("span");emoji.className="live-gift-emoji";emoji.textContent=gift.emoji||"🎁";
-        const name=document.createElement("span");name.className="live-gift-name";name.textContent=gift.name||code;
-        const cost=document.createElement("span");cost.className="live-gift-cost";cost.textContent="FREE LOCAL PREVIEW";
-        choice.append(emoji,name,cost);grid.appendChild(choice);
-      }
-      section.appendChild(grid);root.appendChild(section);
-    }
-  }
-  button.addEventListener("click",function(){
-    button.setAttribute("aria-expanded","true");
-    if(!root.children.length)buildCatalog();
-    say("Gift panel opened. Choose a gift for a free local preview; no coins are spent.");
-  });
-  document.getElementById("liveGiftClose")?.addEventListener("click",function(){
-    button.setAttribute("aria-expanded","false");
-    say("Gift panel closed.");
-  });
-  root.addEventListener("click",function(event){
-    const choice=event.target.closest("[data-gift-code]");if(!choice)return;
-    const code=choice.dataset.giftCode;const gift=(window.TIKNATION_GIFT_CATALOG||{})[code];if(!gift)return;
-    if(typeof window.__tikNationSendLiveGift==="function" && document.getElementById("liveGiftFeed")?.dataset.liveSessionActive==="true"){
-      window.__tikNationSendLiveGift(code,choice);return;
-    }
-    if(!window.TikNationGiftEngine){say("Gift animation engine did not load.");return;}
-    window.TikNationGiftEngine.show(gift,{meta:"FREE LOCAL PREVIEW · NO COINS SPENT",duration:4300});
-    say("Preview started: "+(gift.name||code)+" · Free, no coins spent.");
-  });
-})();
-</script>
+
 </body>
 </html>
