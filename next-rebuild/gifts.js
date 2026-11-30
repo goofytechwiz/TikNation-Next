@@ -289,7 +289,7 @@ function ensureTikNationGiftEngine() {
   if (window.tikNationGiftEnginePromise) return window.tikNationGiftEnginePromise;
   window.tikNationGiftEnginePromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "./gift-engine.js?v=20261105-skeleton-disco-svg-v12";
+    script.src = "../next-rebuild/gift-engine.js?v=20261129-preview-v1";
     script.onload = () => window.TikNationGiftEngine ? resolve(window.TikNationGiftEngine) : reject(new Error("Gift engine did not initialize."));
     script.onerror = () => reject(new Error("Gift animation engine could not load."));
     document.head.appendChild(script);
@@ -350,18 +350,54 @@ async function sendTikNationGift(recipientId, giftCode) {
   }
 }
 
+function previewTikNationGift(giftCode) {
+  const gift = TIKNATION_GIFT_CATALOG[giftCode];
+  if (!gift) return false;
+  ensureTikNationGiftEngine().then(engine => {
+    engine.show(gift, {
+      meta: "TIKNATION GIFT · FREE PREVIEW · NO COINS SPENT",
+      onSound: () => playTikNationGiftSound(gift),
+      duration: gift.style === "grand" ? 7600 : 4300
+    });
+  }).catch(error => {
+    const toast = document.getElementById("toast");
+    if (toast) { toast.textContent = "Gift preview could not load. Please try again."; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2800); }
+    console.error("TikNation gift preview unavailable:", error);
+  });
+  return true;
+}
+
 function renderTikNationGiftCatalog() {
   const node = document.getElementById("creatorGiftCatalog");
   if (!node) return;
   const entries = Object.entries(TIKNATION_GIFT_CATALOG);
-  node.innerHTML = entries.map(([code, gift]) =>
-    '<div class="gift-catalog-card" data-gift-code="' + escapeHtml(code) + '">' +
+  const categories = ["All", ...new Set(entries.map(([, gift]) => gift.category))];
+  const toolbar = '<div class="gift-catalog-tools"><label class="gift-catalog-search-label">Find a gift<input id="giftCatalogSearch" type="search" placeholder="Search gifts…" autocomplete="off"></label><label class="gift-catalog-filter-label">Category<select id="giftCatalogCategory">' + categories.map(category => '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + '</option>').join("") + '</select></label></div>';
+  const cards = entries.map(([code, gift]) =>
+    '<article class="gift-catalog-card" data-gift-code="' + escapeHtml(code) + '" data-gift-category="' + escapeHtml(gift.category) + '" data-gift-search="' + escapeHtml((gift.name + " " + gift.category).toLowerCase()) + '">' +
       '<span class="gift-emoji" aria-hidden="true">' + escapeHtml(gift.emoji) + '</span>' +
       '<strong>' + escapeHtml(gift.name) + '</strong>' +
       '<small>🪙 ' + Number(gift.cost).toLocaleString() + ' test coins</small>' +
       '<em>' + escapeHtml(gift.category) + '</em>' +
-    '</div>'
+      '<button type="button" class="gift-preview-button" data-preview-gift="' + escapeHtml(code) + '">▶ Preview effect</button>' +
+    '</article>'
   ).join("");
+  node.innerHTML = toolbar + '<div class="gift-catalog-grid">' + cards + '</div>';
+  const search = document.getElementById("giftCatalogSearch");
+  const filter = document.getElementById("giftCatalogCategory");
+  const applyFilters = () => {
+    const query = (search && search.value || "").trim().toLowerCase();
+    const category = filter && filter.value || "All";
+    node.querySelectorAll(".gift-catalog-card").forEach(card => {
+      card.hidden = (category !== "All" && card.dataset.giftCategory !== category) ||
+        (query && !card.dataset.giftSearch.includes(query));
+    });
+  };
+  if (search) search.addEventListener("input", applyFilters);
+  if (filter) filter.addEventListener("change", applyFilters);
+  node.querySelectorAll("[data-preview-gift]").forEach(button => {
+    button.addEventListener("click", () => previewTikNationGift(button.dataset.previewGift));
+  });
 }
 async function loadTikNationGiftDashboard() {
   const balance = document.getElementById("creatorGiftBalance");
