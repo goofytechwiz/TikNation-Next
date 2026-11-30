@@ -173,6 +173,8 @@ const contentReportQueue=document.getElementById("contentReportQueue");
 async function loadContentReports(){
  const {data:{session}}=await db.auth.getSession();
  if(!session){contentReportPanel.style.display="none";return;}
+ let isFounder=false;
+ try{const claimResult=await db.auth.getClaims();isFounder=(session.user.email||"").toLowerCase()==="tiknationstudio@gmail.com"&&claimResult.data?.claims?.aal==="aal2";}catch(e){}
  const {data,error}=await db.rpc("tiknation_list_content_reports",{p_limit:100});
  if(error){contentReportPanel.style.display="none";return;}
  contentReportPanel.style.display="block";
@@ -180,19 +182,27 @@ async function loadContentReports(){
  const readOnly=rows.some(r=>r.probation_read_only);
  contentReportStatus.textContent=(rows.length+" report(s) loaded. ")+(readOnly?"Probation is active: read-only access until the probation period ends.":"Review decisions are available for eligible reviewers.");
  if(!rows.length){contentReportQueue.innerHTML='<p class="muted">No content reports are waiting in the queue.</p>';return;}
- contentReportQueue.innerHTML=rows.map(r=>'<article class="role" style="margin:12px 0;min-height:0"><h3>'+esc(r.target_type)+' report · '+esc(r.reason)+'</h3><p class="muted">Target ID: '+esc(r.target_id)+'<br>Submitted: '+esc(new Date(r.created_at).toLocaleString())+'<br>Status: '+esc(r.status)+'</p><p>'+esc(r.details||"No additional details supplied.")+'</p>'+(r.reviewer_note?'<p class="muted">Previous note: '+esc(r.reviewer_note)+'</p>':'')+(r.status==="pending"&&!r.probation_read_only?'<label>Review note<textarea class="field report-note" maxlength="2000" rows="2" placeholder="Document the reason for your decision."></textarea></label><div class="hero-actions"><button class="btn" data-report="'+r.id+'" data-decision="reviewed">Mark reviewed</button><button class="btn primary" data-report="'+r.id+'" data-decision="dismissed">Dismiss report</button></div>':'')+'</article>').join("");
+ contentReportQueue.innerHTML=rows.map(r=>'<article class="role" style="margin:12px 0;min-height:0"><h3>'+esc(r.target_type)+' report · '+esc(r.reason)+'</h3><p class="muted">Target ID: '+esc(r.target_id)+'<br>Submitted: '+esc(new Date(r.created_at).toLocaleString())+'<br>Status: '+esc(r.status)+'</p><p>'+esc(r.details||"No additional details supplied.")+'</p>'+(r.reviewer_note?'<p class="muted">Previous note: '+esc(r.reviewer_note)+'</p>':'')+(r.status==="pending"&&!r.probation_read_only?'<label>Review note<textarea class="field report-note" maxlength="2000" rows="2" placeholder="Document the reason for your decision."></textarea></label><div class="hero-actions"><button class="btn" data-report="'+r.id+'" data-decision="reviewed">Mark reviewed</button><button class="btn primary" data-report="'+r.id+'" data-decision="dismissed">Dismiss report</button></div>':'')+(isFounder&&r.status!=="dismissed"?'<label>Founder enforcement note<textarea class="field report-note" maxlength="2000" rows="2" placeholder="Explain the safety action."></textarea></label><div class="hero-actions">'+(r.target_type==="profile"?'<button class="btn primary" data-report="'+r.id+'" data-enforce="suspend_account">Suspend account</button>':'<button class="btn primary" data-report="'+r.id+'" data-enforce="hide_content">Hide reported content</button>')+'</div>':'')+'</article>').join("");
 }
 contentReportQueue.addEventListener("click",async e=>{
  const b=e.target.closest("button[data-report]");if(!b)return;
  const note=b.closest("article").querySelector(".report-note")?.value.trim()||"";
- if(note.length<12){contentReportStatus.textContent="Add a brief review note (at least 12 characters) before saving.";return;}
+ if(note.length<12){contentReportStatus.textContent="Add a brief note of at least 12 characters before saving.";return;}
  b.disabled=true;
  try{
-  const {error}=await db.rpc("tiknation_review_content_report",{p_report_id:b.dataset.report,p_status:b.dataset.decision,p_reviewer_note:note});
-  if(error)throw error;
-  contentReportStatus.textContent="Decision saved and audit entry recorded.";
+  if(b.dataset.enforce){
+   const confirmed=window.confirm(b.dataset.enforce==="suspend_account"?"Suspend this account? The action will be recorded and can be appealed.":"Hide this reported content? The creator can still see their own item.");
+   if(!confirmed){b.disabled=false;return;}
+   const {error}=await db.rpc("tiknation_apply_content_moderation_action",{p_report_id:b.dataset.report,p_action:b.dataset.enforce,p_note:note});
+   if(error)throw error;
+   contentReportStatus.textContent="Safety action applied and recorded in the moderation audit.";
+  }else{
+   const {error}=await db.rpc("tiknation_review_content_report",{p_report_id:b.dataset.report,p_status:b.dataset.decision,p_reviewer_note:note});
+   if(error)throw error;
+   contentReportStatus.textContent="Decision saved and audit entry recorded.";
+  }
   await loadContentReports();
- }catch(err){contentReportStatus.textContent=err.message||"Could not save this report decision.";}
+ }catch(err){contentReportStatus.textContent=err.message||"Could not save this moderation action.";}
  finally{b.disabled=false;}
 });
 await loadMyApplication();await loadReviewQueue();await loadContentReports();
