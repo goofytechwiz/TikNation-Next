@@ -38,6 +38,25 @@
 .live-gift-rank-count{display:block;color:#a9a6bd;font-size:.7rem;font-weight:500}
 .live-gift-rank-value{color:#ffe39b;font-size:.78rem;font-weight:900;white-space:nowrap}
 .live-gift-leaderboard-note{margin:9px 0 0;color:#89859c;font-size:.7rem}
+.live-report-panel{margin-top:18px;padding:17px;border:1px solid #4b4272;border-radius:18px;background:linear-gradient(145deg,#17142b,#0b1724);display:grid;gap:13px}
+.live-report-panel h3{margin:0}.live-report-intro{margin:0;color:#aaa6bd;font-size:.82rem}
+.live-report-latest{padding:14px;border:1px solid #5a4c83;border-radius:14px;background:#0b0b18}
+.live-report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.live-report-metric{padding:11px;border-radius:11px;background:#ffffff09;border:1px solid #ffffff13;min-width:0}
+.live-report-metric b{display:block;color:#fff;font-size:1.15rem;overflow-wrap:anywhere}
+.live-report-metric small{color:#aaa6bd;font-size:.72rem}
+.live-report-columns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.live-report-list{display:grid;gap:7px}
+.live-report-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 10px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff08;font-size:.82rem}
+.live-report-row span:first-child{min-width:0;overflow-wrap:anywhere}
+.live-report-row strong{white-space:nowrap;color:#ffe39b}
+.live-report-history{display:grid;gap:8px}
+.live-report-history-item{padding:11px;border:1px solid #ffffff17;border-radius:11px;background:#ffffff07}
+.live-report-history-item strong{display:block}.live-report-history-item small{color:#aaa6bd}
+.live-report-actions{display:flex;gap:8px;flex-wrap:wrap}
+.live-report-footnote{margin:0;color:#89859c;font-size:.72rem}
+@media(max-width:650px){.live-report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.live-report-columns{grid-template-columns:1fr}}
+
 .live-gift-feed{display:grid;gap:7px;margin-top:10px}.live-gift-feed-item{padding:9px 10px;border-radius:10px;background:#0a0a14;border:1px solid #29243d;font-size:.83rem;overflow-wrap:anywhere}.live-gift-feed-item strong{color:#d9c9ff}
 /* Gift spectacle polish: layered sparks, orbit rings and a soft stage flash. */
 .live-gift-celebration,.live-dragon-scene{animation:giftStageFlash .55s ease-out both}
@@ -574,6 +593,13 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
       <p class="live-gift-leaderboard-note">Ranked by test-coin gift value in this broadcast only. Test coins have no cash value.</p>
     </div>
   </section>
+  <section id="creatorLiveReports" class="live-report-panel hide" aria-labelledby="creatorLiveReportsTitle">
+    <div><h3 id="creatorLiveReportsTitle">📊 Creator LIVE reports</h3><p class="live-report-intro">A recap of your completed broadcasts, including gifts, supporters, and the most popular gifts.</p></div>
+    <div id="liveReportLatest" class="live-report-latest"><div class="small">Your first LIVE report will appear here after you end a broadcast.</div></div>
+    <div class="live-report-actions"><button type="button" class="primary" id="shareLatestLiveReport" disabled>Share latest report</button><button type="button" class="ghost" id="refreshLiveReports">Refresh reports</button></div>
+    <div><h4>Previous broadcasts</h4><div id="liveReportHistory" class="live-report-history"><div class="small">No saved LIVE reports on this device yet.</div></div></div>
+    <p class="live-report-footnote">Reports are saved privately in this browser on this device, not synced to your account or other devices. Only gifts received while this page was open and events successfully loaded are included. Test coins have no cash value, purchases, withdrawals, or payouts.</p>
+  </section>
   <section id="battleResultsPanel" class="live-power-card" style="margin-top:14px" aria-label="Live Battle results">
     <h3>🏆 Live Battle results</h3>
     <div class="battle-timer-track" role="progressbar" aria-label="Live Battle round progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="battleTimerFill"></span></div>
@@ -972,6 +998,34 @@ function showLiveGiftCelebration(event) {
   }
 }
 const liveGiftSupporters = new Map();
+const liveGiftTotals = new Map();
+let latestLiveGiftReport = null;
+function liveReportStorageKey(){return user?.id?"tiknation_live_gift_reports_v1_"+user.id:null;}
+function readLiveGiftReports(){const key=liveReportStorageKey();if(!key)return [];try{const parsed=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(parsed)?parsed.filter(x=>x&&typeof x==="object"&&typeof x.id==="string").slice(0,20):[];}catch{return [];}}
+function formatLiveDuration(startedAt,endedAt){const start=Date.parse(startedAt||"");const end=Date.parse(endedAt||"");if(!Number.isFinite(start)||!Number.isFinite(end)||end<start)return "—";const minutes=Math.max(1,Math.round((end-start)/60000));return minutes>=60?Math.floor(minutes/60)+"h "+(minutes%60)+"m":minutes+" min";}
+function buildLiveGiftReport(){
+  const endedAt=new Date().toISOString();
+  const supporters=Array.from(liveGiftSupporters.values()).sort((a,b)=>b.value-a.value||b.count-a.count||a.name.localeCompare(b.name));
+  const gifts=Array.from(liveGiftTotals.values()).sort((a,b)=>b.count-a.count||b.value-a.value||a.name.localeCompare(b.name));
+  const totalGifts=gifts.reduce((sum,item)=>sum+item.count,0),totalCoins=gifts.reduce((sum,item)=>sum+item.value,0);
+  return {id:String(activeSession?.id||"live-"+Date.now()),title:String(activeSession?.title||"TikNation LIVE").slice(0,120),startedAt:activeSession?.started_at||null,endedAt,duration:formatLiveDuration(activeSession?.started_at,endedAt),totalGifts,totalCoins,supporterCount:supporters.length,supporters:supporters.slice(0,10),gifts:gifts.slice(0,10),savedAt:endedAt};
+}
+function reportSummaryText(r){const top=(r.supporters||[]).slice(0,3).map((x,i)=>(i+1)+". "+x.name+" — "+x.count+" gifts / "+Number(x.value||0).toLocaleString()+" test coins").join("\n");const popular=(r.gifts||[]).slice(0,3).map(x=>x.emoji+" "+x.name+" × "+x.count).join("\n");return ["TikNation LIVE Report",r.title,"Duration: "+(r.duration||"—"),"Gifts received: "+Number(r.totalGifts||0).toLocaleString(),"Supporters: "+Number(r.supporterCount||0).toLocaleString(),"Test-coin value: "+Number(r.totalCoins||0).toLocaleString(),"","Top supporters:",top||"No gifts received.","","Most popular gifts:",popular||"No gifts received.","","Test coins have no cash value or payouts."].join("\n");}
+function renderLiveGiftReports(){
+ const panel=$("creatorLiveReports");if(!panel)return;if(!user){panel.classList.add("hide");return;}panel.classList.remove("hide");
+ const reports=readLiveGiftReports();latestLiveGiftReport=reports[0]||null;
+ const latest=$("liveReportLatest"),share=$("shareLatestLiveReport"),history=$("liveReportHistory");if(!latest||!history||!share)return;share.disabled=!latestLiveGiftReport;
+ if(!latestLiveGiftReport)latest.innerHTML='<div class="small">Your first LIVE report will appear here after you end a broadcast.</div>';
+ else{const r=latestLiveGiftReport;const metrics=[["🎁 "+Number(r.totalGifts||0).toLocaleString(),"Gifts received"],["🪙 "+Number(r.totalCoins||0).toLocaleString(),"Test-coin value"],["👥 "+Number(r.supporterCount||0).toLocaleString(),"Supporters"],["⏱️ "+esc(r.duration||"—"),"LIVE duration"]];
+ latest.innerHTML='<strong>'+esc(r.title||"TikNation LIVE")+'</strong><div class="small">Ended '+new Date(r.endedAt||r.savedAt).toLocaleString()+'</div><div class="live-report-metrics">'+metrics.map(x=>'<div class="live-report-metric"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join("")+'</div><div class="live-report-columns"><div><h4>🏆 Top supporters</h4><div class="live-report-list">'+(r.supporters||[]).slice(0,5).map((x,i)=>'<div class="live-report-row"><span>'+["🥇","🥈","🥉","④","⑤"][i]+' '+esc(x.name)+'</span><strong>'+Number(x.value||0).toLocaleString()+' coins</strong></div>').join("")+'</div></div><div><h4>✨ Most popular gifts</h4><div class="live-report-list">'+(r.gifts||[]).slice(0,5).map(x=>'<div class="live-report-row"><span>'+esc(x.emoji||"🎁")+' '+esc(x.name)+' × '+Number(x.count||0)+'</span><strong>'+Number(x.value||0).toLocaleString()+'</strong></div>').join("")+'</div></div></div>';}
+ history.replaceChildren();if(!reports.length){history.innerHTML='<div class="small">No saved LIVE reports on this device yet.</div>';return;}
+ reports.slice(1,10).forEach(r=>{const item=document.createElement("div");item.className="live-report-history-item";const title=document.createElement("strong");title.textContent=r.title||"TikNation LIVE";const detail=document.createElement("small");detail.textContent=new Date(r.endedAt||r.savedAt).toLocaleString()+" · "+Number(r.totalGifts||0)+" gifts · "+Number(r.totalCoins||0).toLocaleString()+" test coins";item.append(title,detail);history.appendChild(item);});
+ if(reports.length===1)history.innerHTML='<div class="small">This is your first saved report.</div>';
+}
+function saveLiveGiftReport(report){const key=liveReportStorageKey();if(!key||!report)return false;try{const reports=readLiveGiftReports().filter(x=>x.id!==report.id);localStorage.setItem(key,JSON.stringify([report,...reports].slice(0,20)));renderLiveGiftReports();return true;}catch(error){console.warn("Could not save LIVE report locally:",error);return false;}}
+async function shareLiveGiftReport(){if(!latestLiveGiftReport)return;const value=reportSummaryText(latestLiveGiftReport);try{if(navigator.share){await navigator.share({title:"TikNation LIVE Report",text:value});return;}if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);notice("LIVE report copied. You can paste and share it.","ok");return;}const field=document.createElement("textarea");field.value=value;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();notice(copied?"LIVE report copied. You can paste and share it.":"Your browser could not copy the report. You can select the report details manually.",copied?"ok":"error");}catch(error){if(error?.name!=="AbortError")notice("Could not open the share sheet. Try copying the report instead.","error");}}
+$("shareLatestLiveReport")?.addEventListener("click",()=>void shareLiveGiftReport());
+$("refreshLiveReports")?.addEventListener("click",renderLiveGiftReports);
 function renderLiveGiftLeaderboard() {
   const root=$("liveGiftLeaderboard");if(!root)return;
   const leaders=Array.from(liveGiftSupporters.values()).sort((a,b)=>b.value-a.value||b.count-a.count||a.name.localeCompare(b.name)).slice(0,5);
@@ -999,6 +1053,8 @@ function renderLiveGiftEvent(event) {
     const name=String(event.sender_name||"TikNation member").slice(0,80);
     const current=liveGiftSupporters.get(name)||{name,count:0,value:0};
     current.count+=1;current.value+=Number(gift.cost)||0;liveGiftSupporters.set(name,current);
+    const giftTotal=liveGiftTotals.get(event.gift_code)||{code:event.gift_code,name:gift.name,emoji:gift.emoji,count:0,value:0};
+    giftTotal.count+=1;giftTotal.value+=Number(gift.cost)||0;liveGiftTotals.set(event.gift_code,giftTotal);
     renderLiveGiftLeaderboard();
   }
 }
@@ -1008,7 +1064,7 @@ async function pollLiveGiftEvents() {
   catch(error){if(!/ended or is unavailable/i.test(error.message))console.warn("Live gift feed:",error.message);}
 }
 function startLiveGiftPolling() {
-  liveGiftSupporters.clear();renderLiveGiftLeaderboard();
+  liveGiftSupporters.clear();liveGiftTotals.clear();renderLiveGiftLeaderboard();
   stopLiveGiftPolling();const giftFeed=$("liveGiftFeed");if(giftFeed)giftFeed.dataset.liveSessionActive="true";const giftPanel=$("liveGiftPanel");if(giftPanel){giftPanel.classList.add("hide");giftPanel.classList.remove("is-open");}liveGiftCursor="1970-01-01T00:00:00.000Z";liveGiftCursorId=null;seenLiveGiftIds=new Set();
   $("liveGiftFeed").innerHTML='<div class="small">Gifts sent during this live will appear here.</div>';renderLiveGiftCatalog();void refreshLiveGiftBalance();void pollLiveGiftEvents();liveGiftTimer=window.setInterval(()=>void pollLiveGiftEvents(),3000);
 }
@@ -1222,7 +1278,23 @@ async function startBroadcast(title, followerOnlyChat=false){
     throw error;
   }
 }
-async function endBroadcast(){if(!activeSession||!isHost)return;const id=activeSession.id;$("endBtn").disabled=true;const endRequest=api("end",{session_id:id});try{await leaveStream(false);await endRequest;await loadStreams();notice("Your broadcast has ended.","ok");}catch(e){try{await loadStreams();}catch{}notice(e.message||"TikNation could not confirm that the broadcast ended. Please check Live Now.","error");}finally{$("endBtn").disabled=false;}}
+async function endBroadcast(){
+  if(!activeSession||!isHost)return;
+  const id=activeSession.id;$("endBtn").disabled=true;
+  try{
+    await pollLiveGiftEvents();
+    const report=buildLiveGiftReport();
+    await api("end",{session_id:id});
+    const saved=saveLiveGiftReport(report);
+    await leaveStream(false);
+    await loadStreams();
+    notice(saved?"Your broadcast ended. Its gift report was saved on this device.":"Your broadcast ended, but this browser could not save the report.",saved?"ok":"error");
+  }catch(e){
+    await leaveStream(false);
+    try{await loadStreams();}catch{}
+    notice(e.message||"TikNation could not confirm that the broadcast ended. Please check Live Now.","error");
+  }finally{$("endBtn").disabled=false;}
+}
 $("startForm").addEventListener("submit",async e=>{e.preventDefault();if(!user){notice("Please sign in on TikNation before going live.","error");return;}const title=$("streamTitle").value.trim();if(!title)return;$("startBtn").disabled=true;try{await startBroadcast(title,$("followerOnlyChat").checked);}catch(err){const failedSession=activeSession?.id;if(failedSession&&isHost){try{await api("end",{session_id:failedSession});}catch(cleanupError){console.warn("Could not clean up failed broadcast:",cleanupError.message);}}await leaveStream(false);if(user)$("creator").classList.remove("hide");notice(err.message,"error");}finally{$("startBtn").disabled=false;}});
 $("endBtn").addEventListener("click",endBroadcast);
 $("leaveBtn").addEventListener("click",async()=>{await leaveStream();$("viewTitle").textContent="Live now";});
@@ -1332,8 +1404,8 @@ $("liveMoreBtn")?.addEventListener("click",()=>{const menu=$("liveMoreMenu");con
 $("liveMoreReportBtn")?.addEventListener("click",()=>{$("liveMoreMenu").classList.add("hide");const form=$("reportForm");if(form){form.classList.remove("hide");$("unexpectedExplicitGuidance")?.classList.toggle("hide",$("reportReason").value!=="unexpected_explicit_content");form.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"nearest"});}});
 $("liveMoreCopyBtn")?.addEventListener("click",()=>void shareTikNationLive());
 
-async function boot(){try{let session=null;let authCheckTimedOut=false;const authCheck=await Promise.race([supabase.auth.getSession(),new Promise(resolve=>window.setTimeout(()=>resolve({data:{session:null},error:new Error("Sign-in check timed out")}),7000))]);if(authCheck.error){console.warn("TikNation LIVE sign-in check:",authCheck.error);authCheckTimedOut=true;}session=authCheck.data?.session||null;user=session?.user||null;$("authBadge").textContent=user?"Signed in":authCheckTimedOut?"Sign-in check delayed":"Viewer mode";if(user){$("creator").classList.remove("hide");$("chatInput").placeholder="Write a message…";$("creatorHint").textContent="Broadcasting, guest stages, and LIVE Battles are 18+ and require an account at least 7 days old. Broadcasting also requires a completed age check, verified email, username, profile picture, good account standing, and founder approval during the invite-only beta. There is no follower minimum or payment requirement. Complete your age check at Age Check.";showOfflineCreatorGiftPreview();}else{$("creatorHint").textContent=authCheckTimedOut?"Sign-in is taking longer than expected. Keep this page open; LIVE will update if your session is detected.":"Sign in and complete the age check to watch LIVE (13+). Broadcasting is 18+ and requires creator approval during beta. Open Age Check from the top menu.";}await loadStreams();try{const liveKit=await import("https://esm.sh/livekit-client@2");({Room,RoomEvent,Track,createLocalTracks}=liveKit);const requestedSession=new URLSearchParams(window.location.search).get("session");if(requestedSession){const selected=listedSessions.find(s=>s.id===requestedSession);if(selected)await joinStream(selected);else notice("That broadcast is no longer live. Choose another room from Live Worlds.","error");}}catch(liveKitError){console.error("TikNation LiveKit module could not load:",liveKitError);notice(user?"You’re signed in. Live video components could not load; please try again later.":"Sign in to TikNation to use Live.","error");}}catch(error){console.error("TikNation LIVE startup:",error);$("authBadge").textContent="Sign-in unavailable";notice("TikNation could not check your sign-in. Refresh the page; if this continues, sign in on TikNation and reopen LIVE.","error");}}
-supabase.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("authBadge").textContent=user?"Signed in":"Viewer mode";if(user){$("creator").classList.remove("hide");$("chatInput").placeholder="Write a message…";$("creatorHint").textContent="Broadcasting, guest stages, and LIVE Battles are 18+ and require an account at least 7 days old. Broadcasting also requires a completed age check, verified email, username, profile picture, good account standing, and founder approval during the invite-only beta. There is no follower minimum or payment requirement. Complete your age check at Age Check.";showOfflineCreatorGiftPreview();setTimeout(()=>{void loadStreams();},0);}else{if(!isHost)$("creator").classList.add("hide");$("chatInput").placeholder="Sign in and join a stream to chat…";$("chatInput").disabled=true;$("sendChat").disabled=true;if(!activeSession)notice("Sign in to view streams, join, chat, report, or broadcast.");}});
+async function boot(){try{let session=null;let authCheckTimedOut=false;const authCheck=await Promise.race([supabase.auth.getSession(),new Promise(resolve=>window.setTimeout(()=>resolve({data:{session:null},error:new Error("Sign-in check timed out")}),7000))]);if(authCheck.error){console.warn("TikNation LIVE sign-in check:",authCheck.error);authCheckTimedOut=true;}session=authCheck.data?.session||null;user=session?.user||null;$("authBadge").textContent=user?"Signed in":authCheckTimedOut?"Sign-in check delayed":"Viewer mode";if(user){$("creator").classList.remove("hide");renderLiveGiftReports();$("chatInput").placeholder="Write a message…";$("creatorHint").textContent="Broadcasting, guest stages, and LIVE Battles are 18+ and require an account at least 7 days old. Broadcasting also requires a completed age check, verified email, username, profile picture, good account standing, and founder approval during the invite-only beta. There is no follower minimum or payment requirement. Complete your age check at Age Check.";showOfflineCreatorGiftPreview();}else{$("creatorHint").textContent=authCheckTimedOut?"Sign-in is taking longer than expected. Keep this page open; LIVE will update if your session is detected.":"Sign in and complete the age check to watch LIVE (13+). Broadcasting is 18+ and requires creator approval during beta. Open Age Check from the top menu.";}await loadStreams();try{const liveKit=await import("https://esm.sh/livekit-client@2");({Room,RoomEvent,Track,createLocalTracks}=liveKit);const requestedSession=new URLSearchParams(window.location.search).get("session");if(requestedSession){const selected=listedSessions.find(s=>s.id===requestedSession);if(selected)await joinStream(selected);else notice("That broadcast is no longer live. Choose another room from Live Worlds.","error");}}catch(liveKitError){console.error("TikNation LiveKit module could not load:",liveKitError);notice(user?"You’re signed in. Live video components could not load; please try again later.":"Sign in to TikNation to use Live.","error");}}catch(error){console.error("TikNation LIVE startup:",error);$("authBadge").textContent="Sign-in unavailable";notice("TikNation could not check your sign-in. Refresh the page; if this continues, sign in on TikNation and reopen LIVE.","error");}}
+supabase.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;$("authBadge").textContent=user?"Signed in":"Viewer mode";if(user){$("creator").classList.remove("hide");renderLiveGiftReports();$("chatInput").placeholder="Write a message…";$("creatorHint").textContent="Broadcasting, guest stages, and LIVE Battles are 18+ and require an account at least 7 days old. Broadcasting also requires a completed age check, verified email, username, profile picture, good account standing, and founder approval during the invite-only beta. There is no follower minimum or payment requirement. Complete your age check at Age Check.";showOfflineCreatorGiftPreview();setTimeout(()=>{void loadStreams();},0);}else{if(!isHost)$("creator").classList.add("hide");$("chatInput").placeholder="Sign in and join a stream to chat…";$("chatInput").disabled=true;$("sendChat").disabled=true;if(!activeSession)notice("Sign in to view streams, join, chat, report, or broadcast.");}});
 boot();
 </script>
 <script>
