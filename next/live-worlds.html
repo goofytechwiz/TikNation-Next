@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="../next-rebuild/icons/tiknation.svg">
 <title>TikNation Live</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../next-rebuild/gift-engine.js?v=20261130-live-gift-mobile-audio-v4"></script>
+<script src="../next-rebuild/gift-engine.js?v=20261130-cinematic-gifts-v5"></script>
 <script src="../next-rebuild/gifts.js?v=20261130-new-live-gift-collection"></script>
 <style>
 :root{color-scheme:dark;--bg:#05050b;--panel:#10101d;--line:#29243d;--purple:#8d63ff;--cyan:#00c8ff;--muted:#a9a6bd;--red:#ff5277}
@@ -986,8 +986,76 @@ function playLiveGiftSound(event, gift) {
       return;
     }
     const notes = Array.isArray(gift.sound) && gift.sound.length ? gift.sound : [523,659,784,1047];
+    const style = String(gift.style || "");
+    const chimeRun = (base, count, spacing, volume) => {
+      const scale = [1,1.25,1.5,2,2.5,3];
+      for (let i=0;i<count;i++) {
+        const hz = Math.min(1760,base*scale[i%scale.length]);
+        softTone(now+i*spacing,hz,0.48,volume,"sine");
+        softTone(now+i*spacing,hz*2,0.32,volume*0.22,"triangle");
+      }
+    };
+    const lowImpact = (at, strength=0.13) => {
+      softTone(at,58,0.72,strength,"sine");
+      softTone(at+0.025,92,0.42,strength*0.62,"triangle");
+      playNoiseSweep(at,0.72,strength*0.7,520,72);
+    };
+    if (style === "dragon" || style === "dragonrevenge") {
+      // Layered breath rush, low creature-like growl and a fiery tail.
+      playNoiseSweep(now,1.25,0.13,1250,180);
+      playNoiseSweep(now+0.22,1.55,0.10,420,85);
+      softTone(now+0.08,92,1.35,0.12,"sawtooth");
+      softTone(now+0.34,69,1.05,0.10,"triangle");
+      chimeRun(392,3,0.19,0.045);
+      return;
+    }
+    if (style === "phoenix") {
+      playNoiseSweep(now,1.8,0.12,260,1650);
+      playNoiseSweep(now+0.48,1.1,0.07,900,280);
+      chimeRun(440,5,0.16,0.055);
+      return;
+    }
+    if (style === "meteor" || style === "hammer" || style === "cheese") {
+      playNoiseSweep(now,1.15,0.16,1500,65);
+      lowImpact(now+0.78,0.17);
+      softTone(now+0.92,48,0.9,0.11,"sawtooth");
+      return;
+    }
+    if (style === "storm" || style === "lightning" || style === "burst" || style === "thunderass") {
+      playNoiseSweep(now,1.65,0.15,210,48);
+      playNoiseSweep(now+0.48,0.85,0.11,1200,95);
+      softTone(now+0.42,52,1.25,0.12,"sawtooth");
+      lowImpact(now+0.62,0.12);
+      return;
+    }
+    if (style === "portal" || style === "portalparty" || style === "galaxy" || style === "infinity") {
+      playNoiseSweep(now,1.65,0.075,180,1450);
+      chimeRun(330,6,0.17,0.052);
+      softTone(now+0.65,110,1.2,0.055,"sine");
+      return;
+    }
+    if (style === "treasure" || style === "crown" || style === "throne") {
+      chimeRun(392,6,0.2,0.07);
+      softTone(now+0.03,98,0.65,0.055,"triangle");
+      return;
+    }
+    if (style === "clouds" || style === "stinkdeath" || style === "toxiccloud") {
+      playNoiseSweep(now,1.8,0.075,330,1050);
+      softTone(now+0.2,196,0.8,0.045,"sine");
+      chimeRun(523,3,0.28,0.035);
+      return;
+    }
+    if (style === "book" || style === "deathass" || style === "rattlebone" || style === "bonebreaker" || style === "knockout") {
+      playNoiseSweep(now,1.15,0.09,170,58);
+      softTone(now+0.12,73,0.95,0.085,"sawtooth");
+      softTone(now+0.5,55,0.8,0.065,"triangle");
+      return;
+    }
+    if (style === "prism" || style === "dreammakers" || style === "spark" || style === "surprise" || style === "notes") {
+      chimeRun(523,5,0.15,0.052);
+      return;
+    }
     if (gift.category === "Musical") {
-      // Restore a clearly audible, longer melody with a soft harmonic backing.
       const beat = 0.34;
       notes.forEach((frequency,index)=>{
         const hz=Math.max(110,Math.min(1760,Number(frequency)||523));
@@ -1033,7 +1101,7 @@ function showLiveGiftCelebration(event) {
         senderName:sender,
         recipientName:recipient,
         isPreview:isPreview,
-        duration:4300,
+        duration:gift.cost>=150?9000:gift.cost>=100?7600:gift.cost>=50?6200:5200,
         onSound:startGiftSound
       });
       if(!effect || (effect !== true && !effect.isConnected)) throw new Error("The gift animation did not appear on the LIVE stage.");
