@@ -25,6 +25,19 @@
 .live-gift-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.live-gift-choice{border:1px solid #3a3157;background:linear-gradient(155deg,#17142a,#0c1020);border-radius:14px;padding:13px 9px;text-align:center;min-width:0;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;transition:border-color .18s ease,background .18s ease,transform .18s ease}.live-gift-choice:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px #00c8ff18}.live-gift-choice:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}.live-gift-category h4{margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid #302746}.live-gift-emoji{font-size:1.8rem}.live-gift-name{font-size:.82rem;line-height:1.25}.live-gift-cost{font-size:.76rem} @media(max-width:900px){.live-gift-grid{grid-template-columns:repeat(3,minmax(0,1fr))}} @media(max-width:560px){.live-gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.live-gift-choice{min-height:104px;padding:11px 7px}.live-gifts{padding:13px}}
 .live-gift-choice:hover:not(:disabled){border-color:#00c8ff;background:#17162b}.live-gift-choice:disabled{opacity:.45}.live-gift-emoji{display:block;font-size:1.6rem}.live-gift-name{display:block;font-size:.78rem;overflow-wrap:anywhere}.live-gift-cost{display:block;color:#83eaff;font-size:.75rem;margin-top:3px}
 .live-gift-status{min-height:24px;margin:10px 0;color:#cfc9e4;font-size:.85rem}.live-gift-status.error{color:#ffb9c9}.live-gift-status.success{color:#a9ffdc}
+
+.live-gift-leaderboard{margin-top:15px;padding:13px;border:1px solid #3b3158;border-radius:14px;background:linear-gradient(145deg,#141126,#0a101d)}
+.live-gift-leaderboard-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.live-gift-leaderboard-head h4{margin:0;color:#f5e7ad;font-size:.9rem}
+.live-gift-leaderboard-head>span{font-size:.62rem;letter-spacing:.12em;color:#8ceaff;font-weight:900}
+.live-gift-leaderboard-list{display:grid;gap:7px;margin-top:10px}
+.live-gift-rank{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 10px;border:1px solid #ffffff12;border-radius:10px;background:#ffffff08}
+.live-gift-rank:first-child{border-color:#e8c96d66;background:linear-gradient(100deg,#b98a291c,#ffffff08)}
+.live-gift-rank-medal{font-size:1.05rem;text-align:center}
+.live-gift-rank-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.83rem;font-weight:800}
+.live-gift-rank-count{display:block;color:#a9a6bd;font-size:.7rem;font-weight:500}
+.live-gift-rank-value{color:#ffe39b;font-size:.78rem;font-weight:900;white-space:nowrap}
+.live-gift-leaderboard-note{margin:9px 0 0;color:#89859c;font-size:.7rem}
 .live-gift-feed{display:grid;gap:7px;margin-top:10px}.live-gift-feed-item{padding:9px 10px;border-radius:10px;background:#0a0a14;border:1px solid #29243d;font-size:.83rem;overflow-wrap:anywhere}.live-gift-feed-item strong{color:#d9c9ff}
 /* Gift spectacle polish: layered sparks, orbit rings and a soft stage flash. */
 .live-gift-celebration,.live-dragon-scene{animation:giftStageFlash .55s ease-out both}
@@ -555,6 +568,11 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
     <div id="liveGiftStatus" class="live-gift-status" role="status" aria-live="polite"></div>
     <h4>✨ Live gift celebrations</h4>
     <div id="liveGiftFeed" class="live-gift-feed"><div class="small">Gifts sent during this live will appear here.</div></div>
+    <div class="live-gift-leaderboard" aria-labelledby="liveGiftLeaderboardTitle">
+      <div class="live-gift-leaderboard-head"><h4 id="liveGiftLeaderboardTitle">🏆 Top supporters this LIVE</h4><span>LIVE SESSION</span></div>
+      <div id="liveGiftLeaderboard" class="live-gift-leaderboard-list" aria-live="polite"><div class="small">Supporter rankings will appear as gifts arrive.</div></div>
+      <p class="live-gift-leaderboard-note">Ranked by test-coin gift value in this broadcast only. Test coins have no cash value.</p>
+    </div>
   </section>
   <section id="battleResultsPanel" class="live-power-card" style="margin-top:14px" aria-label="Live Battle results">
     <h3>🏆 Live Battle results</h3>
@@ -953,6 +971,22 @@ function showLiveGiftCelebration(event) {
     window.setTimeout(()=>overlay.remove(),5000);
   }
 }
+const liveGiftSupporters = new Map();
+function renderLiveGiftLeaderboard() {
+  const root=$("liveGiftLeaderboard");if(!root)return;
+  const leaders=Array.from(liveGiftSupporters.values()).sort((a,b)=>b.value-a.value||b.count-a.count||a.name.localeCompare(b.name)).slice(0,5);
+  if(!leaders.length){root.innerHTML='<div class="small">Supporter rankings will appear as gifts arrive.</div>';return;}
+  const medals=["🥇","🥈","🥉","④","⑤"];
+  root.replaceChildren();
+  leaders.forEach((leader,index)=>{
+    const row=document.createElement("div");row.className="live-gift-rank";
+    const medal=document.createElement("span");medal.className="live-gift-rank-medal";medal.textContent=medals[index];
+    const name=document.createElement("span");name.className="live-gift-rank-name";name.textContent=leader.name;
+    const count=document.createElement("small");count.className="live-gift-rank-count";count.textContent=leader.count+" gift"+(leader.count===1?"":"s");name.appendChild(count);
+    const value=document.createElement("strong");value.className="live-gift-rank-value";value.textContent="🪙 "+leader.value.toLocaleString();
+    row.append(medal,name,value);root.appendChild(row);
+  });
+}
 function renderLiveGiftEvent(event) {
   const gift=LIVE_GIFT_CATALOG[event.gift_code];if(!gift)return;
   showLiveGiftCelebration(event);
@@ -961,6 +995,12 @@ function renderLiveGiftEvent(event) {
   const row=document.createElement("div");row.className="live-gift-feed-item";const strong=document.createElement("strong");strong.textContent=event.sender_name||"TikNation member";
   const isPreview=String(event.id||"").startsWith("preview-");
   row.append(strong,document.createTextNode(isPreview?" previewed "+gift.emoji+" "+gift.name+" · FREE PREVIEW":" sent "+gift.emoji+" "+gift.name+(event.recipient_name?" to "+event.recipient_name:"")+" · "+gift.cost+" test coins"));feed.prepend(row);while(feed.children.length>8)feed.lastElementChild.remove();
+  if(!isPreview){
+    const name=String(event.sender_name||"TikNation member").slice(0,80);
+    const current=liveGiftSupporters.get(name)||{name,count:0,value:0};
+    current.count+=1;current.value+=Number(gift.cost)||0;liveGiftSupporters.set(name,current);
+    renderLiveGiftLeaderboard();
+  }
 }
 async function pollLiveGiftEvents() {
   if(!activeSession)return;
@@ -968,6 +1008,7 @@ async function pollLiveGiftEvents() {
   catch(error){if(!/ended or is unavailable/i.test(error.message))console.warn("Live gift feed:",error.message);}
 }
 function startLiveGiftPolling() {
+  liveGiftSupporters.clear();renderLiveGiftLeaderboard();
   stopLiveGiftPolling();const giftFeed=$("liveGiftFeed");if(giftFeed)giftFeed.dataset.liveSessionActive="true";const giftPanel=$("liveGiftPanel");if(giftPanel){giftPanel.classList.add("hide");giftPanel.classList.remove("is-open");}liveGiftCursor="1970-01-01T00:00:00.000Z";liveGiftCursorId=null;seenLiveGiftIds=new Set();
   $("liveGiftFeed").innerHTML='<div class="small">Gifts sent during this live will appear here.</div>';renderLiveGiftCatalog();void refreshLiveGiftBalance();void pollLiveGiftEvents();liveGiftTimer=window.setInterval(()=>void pollLiveGiftEvents(),3000);
 }
