@@ -987,90 +987,78 @@ function playLiveGiftSound(event, gift) {
     }
     const notes = Array.isArray(gift.sound) && gift.sound.length ? gift.sound : [523,659,784,1047];
     const style = String(gift.style || "");
-    const chimeRun = (base, count, spacing, volume) => {
-      const scale = [1,1.25,1.5,2,2.5,3];
-      for (let i=0;i<count;i++) {
-        const hz = Math.min(1760,base*scale[i%scale.length]);
+    const chimeRun = (base,count,spacing,volume) => {
+      const scale=[1,1.25,1.5,2,2.5,3];
+      for(let i=0;i<count;i++){
+        const hz=Math.min(1760,base*scale[i%scale.length]);
         softTone(now+i*spacing,hz,0.48,volume,"sine");
         softTone(now+i*spacing,hz*2,0.32,volume*0.22,"triangle");
       }
     };
-    const lowImpact = (at, strength=0.13) => {
+    const lowImpact = (at,strength=0.13) => {
       softTone(at,58,0.72,strength,"sine");
       softTone(at+0.025,92,0.42,strength*0.62,"triangle");
       playNoiseSweep(at,0.72,strength*0.7,520,72);
     };
-    if (style === "dragon" || style === "dragonrevenge") {
-      // Layered breath rush, low creature-like growl and a fiery tail.
+    if(style==="dragon"||style==="dragonrevenge"){
       playNoiseSweep(now,1.25,0.13,1250,180);
       playNoiseSweep(now+0.22,1.55,0.10,420,85);
       softTone(now+0.08,92,1.35,0.12,"sawtooth");
       softTone(now+0.34,69,1.05,0.10,"triangle");
-      chimeRun(392,3,0.19,0.045);
-      return;
+      chimeRun(392,3,0.19,0.045);return;
     }
-    if (style === "phoenix") {
+    if(style==="phoenix"){
       playNoiseSweep(now,1.8,0.12,260,1650);
       playNoiseSweep(now+0.48,1.1,0.07,900,280);
-      chimeRun(440,5,0.16,0.055);
-      return;
+      chimeRun(440,5,0.16,0.055);return;
     }
-    if (style === "meteor" || style === "hammer" || style === "cheese") {
+    if(style==="meteor"||style==="hammer"||style==="cheese"){
       playNoiseSweep(now,1.15,0.16,1500,65);
       lowImpact(now+0.78,0.17);
-      softTone(now+0.92,48,0.9,0.11,"sawtooth");
-      return;
+      softTone(now+0.92,48,0.9,0.11,"sawtooth");return;
     }
-    if (style === "storm" || style === "lightning" || style === "burst" || style === "thunderass") {
+    if(style==="storm"||style==="lightning"||style==="burst"||style==="thunderass"){
       playNoiseSweep(now,1.65,0.15,210,48);
       playNoiseSweep(now+0.48,0.85,0.11,1200,95);
       softTone(now+0.42,52,1.25,0.12,"sawtooth");
-      lowImpact(now+0.62,0.12);
-      return;
+      lowImpact(now+0.62,0.12);return;
     }
-    if (style === "portal" || style === "portalparty" || style === "galaxy" || style === "infinity") {
+    if(style==="portal"||style==="portalparty"||style==="galaxy"||style==="infinity"){
       playNoiseSweep(now,1.65,0.075,180,1450);
       chimeRun(330,6,0.17,0.052);
-      softTone(now+0.65,110,1.2,0.055,"sine");
-      return;
+      softTone(now+0.65,110,1.2,0.055,"sine");return;
     }
-    if (style === "treasure" || style === "crown" || style === "throne") {
+    if(style==="treasure"||style==="crown"||style==="throne"){
       chimeRun(392,6,0.2,0.07);
-      softTone(now+0.03,98,0.65,0.055,"triangle");
-      return;
+      softTone(now+0.03,98,0.65,0.055,"triangle");return;
     }
-    if (style === "clouds" || style === "stinkdeath" || style === "toxiccloud") {
+    if(style==="clouds"||style==="stinkdeath"||style==="toxiccloud"){
       playNoiseSweep(now,1.8,0.075,330,1050);
       softTone(now+0.2,196,0.8,0.045,"sine");
-      chimeRun(523,3,0.28,0.035);
-      return;
+      chimeRun(523,3,0.28,0.035);return;
     }
-    if (style === "book" || style === "deathass" || style === "rattlebone" || style === "bonebreaker" || style === "knockout") {
+    if(style==="book"||style==="deathass"||style==="rattlebone"||style==="bonebreaker"||style==="knockout"){
       playNoiseSweep(now,1.15,0.09,170,58);
       softTone(now+0.12,73,0.95,0.085,"sawtooth");
-      softTone(now+0.5,55,0.8,0.065,"triangle");
-      return;
+      softTone(now+0.5,55,0.8,0.065,"triangle");return;
     }
-    if (style === "prism" || style === "dreammakers" || style === "spark" || style === "surprise" || style === "notes") {
-      chimeRun(523,5,0.15,0.052);
-      return;
+    if(style==="prism"||style==="dreammakers"||style==="spark"||style==="surprise"||style==="notes"){
+      chimeRun(523,5,0.15,0.052);return;
     }
-    if (gift.category === "Musical") {
-      const beat = 0.34;
+    if(gift.category==="Musical"){
+      const beat=0.34;
       notes.forEach((frequency,index)=>{
         const hz=Math.max(110,Math.min(1760,Number(frequency)||523));
         softTone(now+index*beat,hz,0.52,0.14,"triangle");
         softTone(now+index*beat,hz*0.5,0.48,0.045,"sine");
-      });
-      return;
+      });return;
     }
-    const step = 0.18;
-    const duration = gift.category === "Special Effects" ? 0.42 : 0.34;
-    const wave = gift.category === "Special Effects" ? "sawtooth" : "sine";
+    const step=0.18,duration=gift.category==="Special Effects"?0.42:0.34;
+    const wave=gift.category==="Special Effects"?"sawtooth":"sine";
     notes.forEach((frequency,index)=>{
       const hz=Math.max(65,Math.min(1760,Number(frequency)||523));
       softTone(now+index*step,hz,duration,gift.category==="Special Effects"?0.105:0.085,wave);
-      if(gift.category==="Special Effects") softTone(now+index*step,hz*0.5,duration*0.9,0.035,"triangle");
+      if(gift.category==="Special Effects")softTone(now+index*step,hz*0.5,duration*0.9,0.035,"triangle");
     });
   } catch (error) { console.warn("TikNation gift sound could not play:", error); }
 }
