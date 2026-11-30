@@ -1,4 +1,4 @@
-const CACHE_NAME = "tiknation-active-shell-v1";
+const CACHE_NAME = "tiknation-active-shell-v2";
 const APP_SCOPE = new URL("./", self.location.href);
 const APP_HOME = new URL("./index.html", self.location.href).href;
 const APP_ICON = new URL("../next-rebuild/icon-192.svg", self.location.href).href;
@@ -99,7 +99,8 @@ self.addEventListener("notificationclick", event => {
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const client of windows) {
-      if (new URL(client.url).origin === self.location.origin) {
+      const clientUrl = new URL(client.url);
+      if (clientUrl.origin === self.location.origin && clientUrl.pathname.startsWith(APP_SCOPE.pathname)) {
         if ("navigate" in client) await client.navigate(target);
         return client.focus();
       }
