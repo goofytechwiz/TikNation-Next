@@ -997,7 +997,8 @@ function showLiveGiftCelebration(event) {
         giftSoundStarted=true;
         playLiveGiftSound(event,gift);
       };
-      startGiftSound();
+      // The engine invokes onSound when this queued gift actually begins,
+      // keeping audio aligned with the visual celebration instead of playing early.
       const effect=engine.show(gift,{
         meta:(isPreview?"FREE CREATOR PREVIEW · NO COINS SPENT":"TIKNATION LIVE · "+gift.cost+" TEST COINS"),
         senderName:sender,
