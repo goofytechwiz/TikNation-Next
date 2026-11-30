@@ -554,6 +554,47 @@ if(gift.style==="dragon"||gift.style==="dragonrevenge"){const world=document.cre
  <path d="M979 287Q1030 270 1074 282Q1042 292 1080 297Q1025 303 979 292Z" fill="#fff2ad" opacity=".9"/>
 </g>
 </svg>`;;const title=document.createElement("div");title.className="dragon-title-v2";title.textContent=gift.name||"DRAGON SPIRIT";const sub=document.createElement("small");sub.textContent="THE FIRE AWAKENS";title.appendChild(sub);world.appendChild(dragon);world.appendChild(title);overlay.appendChild(world);document.body.appendChild(overlay);if(typeof opts.onSound==="function"){try{opts.onSound()}catch(_){}}const dragonDuration=Math.max(5000,Number(opts.duration)||6500);setTimeout(()=>{if(overlay.isConnected){overlay.style.transition="opacity .5s ease";overlay.style.opacity="0";setTimeout(()=>overlay.remove(),520)}},dragonDuration);return overlay;}
+ overlay.dataset.style=style;
+ const fxStyleId="tiknation-cinematic-atmosphere-v1";
+ if(!document.getElementById(fxStyleId)){
+  const fxStyle=document.createElement("style");fxStyle.id=fxStyleId;
+  fxStyle.textContent=`
+  #tiknation-gift-engine .cinema-atmosphere{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(92,112,255,.22),transparent 58%)}
+  #tiknation-gift-engine .cinema-atmosphere:before,#tiknation-gift-engine .cinema-atmosphere:after{content:"";position:absolute;inset:-35%;opacity:.5;pointer-events:none}
+  #tiknation-gift-engine .cinema-atmosphere:before{background:conic-gradient(from 0deg at 50% 50%,transparent 0 12%,rgba(130,210,255,.18) 14%,transparent 19% 37%,rgba(255,255,255,.12) 39%,transparent 44% 70%,rgba(177,110,255,.16) 73%,transparent 78%);animation:cinema-atmo-turn 18s linear infinite}
+  #tiknation-gift-engine .cinema-atmosphere:after{background:radial-gradient(ellipse at 50% 105%,rgba(255,255,255,.16),transparent 54%);animation:cinema-atmo-breathe 3.2s ease-in-out infinite}
+  #tiknation-gift-engine .cinema-ground{position:absolute;z-index:1;left:50%;bottom:9%;width:min(88vw,760px);height:22%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.28),rgba(95,120,255,.13) 34%,transparent 72%);filter:blur(14px);animation:cinema-ground-pulse 2.8s ease-in-out infinite}
+  #tiknation-gift-engine .cinema-shockwave{position:absolute;z-index:1;left:50%;top:50%;width:min(58vw,390px);aspect-ratio:1;border:2px solid rgba(255,255,255,.7);border-radius:50%;box-shadow:0 0 22px currentColor,inset 0 0 20px currentColor;transform:translate(-50%,-50%) scale(.3);opacity:0;animation:cinema-shock 2.4s ease-out infinite}
+  #tiknation-gift-engine .cinema-shockwave:nth-of-type(2){animation-delay:.8s}
+  #tiknation-gift-engine .cinema-shockwave:nth-of-type(3){animation-delay:1.6s}
+  #tiknation-gift-engine .cinema-flare{position:absolute;z-index:1;left:50%;top:50%;width:3px;height:34vh;border-radius:50%;background:linear-gradient(transparent,currentColor,transparent);filter:blur(4px);opacity:0;transform-origin:center;animation:cinema-flare 1.8s ease-out infinite}
+  #tiknation-gift-engine .cinema-art{z-index:2}
+  #tiknation-gift-engine .cinema-title{z-index:4}
+  #tiknation-gift-engine[data-style=dragon] .cinema-atmosphere,#tiknation-gift-engine[data-style=dragonrevenge] .cinema-atmosphere,#tiknation-gift-engine[data-style=phoenix] .cinema-atmosphere{background:radial-gradient(ellipse at 50% 78%,rgba(255,76,12,.45),transparent 55%),linear-gradient(180deg,#080611 0%,#1c0908 70%,#08030a 100%)}
+  #tiknation-gift-engine[data-style=dragon] .cinema-atmosphere:before,#tiknation-gift-engine[data-style=dragonrevenge] .cinema-atmosphere:before,#tiknation-gift-engine[data-style=phoenix] .cinema-atmosphere:before{background:repeating-linear-gradient(112deg,transparent 0 22px,rgba(255,110,25,.13) 24px 27px,transparent 31px 58px);animation:cinema-fire-rise 2.8s linear infinite}
+  #tiknation-gift-engine[data-style=storm] .cinema-atmosphere,#tiknation-gift-engine[data-style=lightning] .cinema-atmosphere,#tiknation-gift-engine[data-style=thunderass] .cinema-atmosphere{background:radial-gradient(ellipse at 50% 25%,rgba(120,190,255,.28),transparent 55%),linear-gradient(#061020,#101a36 70%,#020712)}
+  #tiknation-gift-engine[data-style=storm] .cinema-atmosphere:before,#tiknation-gift-engine[data-style=lightning] .cinema-atmosphere:before,#tiknation-gift-engine[data-style=thunderass] .cinema-atmosphere:before{background:repeating-linear-gradient(105deg,transparent 0 45px,rgba(180,225,255,.15) 47px 49px,transparent 53px 90px);animation:cinema-rain 1s linear infinite}
+  #tiknation-gift-engine[data-style=meteor] .cinema-atmosphere,#tiknation-gift-engine[data-style=hammer] .cinema-atmosphere,#tiknation-gift-engine[data-style=burst] .cinema-atmosphere{background:radial-gradient(ellipse at 50% 65%,rgba(255,93,24,.36),transparent 48%),linear-gradient(160deg,#050813,#21100d 62%,#050813)}
+  #tiknation-gift-engine[data-style=portal] .cinema-atmosphere,#tiknation-gift-engine[data-style=portalparty] .cinema-atmosphere,#tiknation-gift-engine[data-style=galaxy] .cinema-atmosphere,#tiknation-gift-engine[data-style=infinity] .cinema-atmosphere{background:radial-gradient(ellipse at 50% 50%,rgba(116,60,255,.38),transparent 52%),radial-gradient(ellipse at 50% 100%,rgba(40,195,255,.18),transparent 65%),#060716}
+  #tiknation-gift-engine[data-style=treasure] .cinema-atmosphere,#tiknation-gift-engine[data-style=crown] .cinema-atmosphere,#tiknation-gift-engine[data-style=throne] .cinema-atmosphere{background:radial-gradient(ellipse at 50% 65%,rgba(255,190,55,.34),transparent 54%),linear-gradient(#090914,#25180b 68%,#090914)}
+  #tiknation-gift-engine[data-style=clouds] .cinema-atmosphere,#tiknation-gift-engine[data-style=toxiccloud] .cinema-atmosphere,#tiknation-gift-engine[data-style=stinkdeath] .cinema-atmosphere{background:radial-gradient(ellipse at 50% 45%,rgba(112,255,175,.22),transparent 58%),linear-gradient(#07131a,#0c282b 65%,#03090d)}
+  @keyframes cinema-atmo-turn{to{transform:rotate(360deg)}}@keyframes cinema-atmo-breathe{0%,100%{opacity:.25;transform:scale(.9)}50%{opacity:.75;transform:scale(1.12)}}
+  @keyframes cinema-ground-pulse{0%,100%{opacity:.35;transform:translateX(-50%) scale(.82)}50%{opacity:.9;transform:translateX(-50%) scale(1.12)}}
+  @keyframes cinema-shock{0%{opacity:0;transform:translate(-50%,-50%) scale(.28)}12%{opacity:.72}100%{opacity:0;transform:translate(-50%,-50%) scale(1.75)}}
+  @keyframes cinema-flare{0%{opacity:0;transform:rotate(var(--flare-angle,0deg)) scaleY(.1)}20%{opacity:.7}100%{opacity:0;transform:rotate(var(--flare-angle,0deg)) scaleY(1.8)}}
+  @keyframes cinema-fire-rise{to{background-position:0 -180px}}
+  @keyframes cinema-rain{to{background-position:0 120px}}
+  @media(prefers-reduced-motion:reduce){#tiknation-gift-engine .cinema-atmosphere:before,#tiknation-gift-engine .cinema-atmosphere:after,#tiknation-gift-engine .cinema-ground,#tiknation-gift-engine .cinema-shockwave,#tiknation-gift-engine .cinema-flare{animation:none!important}}
+  `;
+  document.head.appendChild(fxStyle);
+ }
+ const atmosphere=document.createElement("div");atmosphere.className="cinema-atmosphere";atmosphere.setAttribute("aria-hidden","true");
+ const groundGlow=document.createElement("div");groundGlow.className="cinema-ground";groundGlow.setAttribute("aria-hidden","true");
+ world.prepend(atmosphere);world.appendChild(groundGlow);
+ if(!["pulse","heartbeat","notes","grand","spark","dreammakers","prism"].includes(style)){
+  for(let i=0;i<3;i++){const ring=document.createElement("div");ring.className="cinema-shockwave";ring.setAttribute("aria-hidden","true");world.appendChild(ring);}
+  for(let i=0;i<5;i++){const flare=document.createElement("div");flare.className="cinema-flare";flare.style.setProperty("--flare-angle",(i*72)+"deg");flare.style.color=col[1];flare.style.animationDelay=(i*.23)+"s";world.appendChild(flare);}
+ }
  const reducedMotion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(!reducedMotion){
   for(let i=0;i<16;i++){
