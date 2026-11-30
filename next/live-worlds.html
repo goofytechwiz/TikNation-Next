@@ -797,7 +797,7 @@ function renderLiveGiftCatalog() {
     : signInRequired
       ? '<p class="small gift-shop-note">Sign in to send gifts. You can still watch gift celebrations without an account.</p>'
       : '<p class="small gift-shop-note">Choose a gift to light up the LIVE stage. All displayed coins are test coins with no cash value.</p>';
-  const categoryButtons=groups.map((category,index)=>'<button type="button" class="gift-filter-chip'+(index===0?' is-active':'')+'" data-gift-filter="'+category+'">'+category+'</button>').join('');
+  const categoryButtons='<button type="button" class="gift-filter-chip is-active" data-gift-filter="">All gifts</button>'+groups.map(category=>'<button type="button" class="gift-filter-chip" data-gift-filter="'+category+'">'+category+'</button>').join('');
   const sections=groups.map((category,index)=>{
     const gifts=entries.filter(([,gift])=>gift.category===category);
     if(!gifts.length)return '';
@@ -809,6 +809,7 @@ function renderLiveGiftCatalog() {
   root.innerHTML=intro+'<div class="gift-shop-toolbar"><label class="gift-search-wrap"><span aria-hidden="true">⌕</span><input id="liveGiftSearch" type="search" placeholder="Find a gift…" autocomplete="off" aria-label="Search gifts"></label><div class="gift-filter-row" aria-label="Filter gifts by category">'+categoryButtons+'</div></div>'+sections;
   const search=root.querySelector("#liveGiftSearch");
   const chips=[...root.querySelectorAll("[data-gift-filter]")];
+  let selectedCategory="";
   const applyFilter=(category,query)=>{
     root.querySelectorAll("[data-gift-category]").forEach(section=>{
       const categoryMatch=!category||section.dataset.giftCategory===category;
@@ -823,9 +824,10 @@ function renderLiveGiftCatalog() {
   };
   chips.forEach(chip=>chip.addEventListener("click",()=>{
     chips.forEach(item=>item.classList.toggle("is-active",item===chip));
-    applyFilter(chip.dataset.giftFilter,search.value.trim().toLowerCase());
+    selectedCategory=chip.dataset.giftFilter;
+    applyFilter(selectedCategory,search.value.trim().toLowerCase());
   }));
-  search.addEventListener("input",()=>applyFilter("",search.value.trim().toLowerCase()));
+  search.addEventListener("input",()=>applyFilter(selectedCategory,search.value.trim().toLowerCase()));
   root.querySelectorAll("[data-gift-code]").forEach(button=>button.addEventListener("click",()=>{
     const code=button.dataset.giftCode;
     if(isFreeCreatorGiftPreview()){
