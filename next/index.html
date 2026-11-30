@@ -691,7 +691,14 @@ button:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.55)}
 <section class="view tn-world-view" id="view-gifts">
 <div class="section-head"><div><div class="eyebrow">GIVE A LITTLE WONDER</div><h2>🎁 Gifts &amp; Creator Wallet</h2><p class="muted">Celebrate creators with animated gifts, keep track of what you send and receive, and see your test-coin activity.</p></div></div>
 <div class="gift-hub-hero"><div class="gift-hub-orb" aria-hidden="true">🎁</div><div class="gift-hub-copy"><span class="gift-hub-kicker">TIKNATION GIFT CENTER</span><h3>Make someone’s day.</h3><p>Send a little appreciation, a big celebration, or a full-screen surprise. Gifts can be sent from a creator’s profile and during supported LIVE experiences.</p><div class="gift-hub-actions"><button class="action primary" onclick="navigate('discover')">Find creators to gift ↗</button><a class="action" href="./live-worlds.html" style="text-decoration:none">Explore LIVE Worlds ↗</a></div></div></div>
-<div class="gift-hub-wallet tile"><div class="gift-hub-wallet-top"><div><span class="tag">YOUR WALLET</span><h3>Test coin balance</h3><p class="muted">These coins are for testing the gifting experience only.</p></div><div class="gift-hub-coin" aria-hidden="true">🪙</div></div><div class="gift-hub-balance" id="creatorGiftBalance" aria-live="polite">Sign in to view your test coin balance.</div><div class="gift-hub-summary" id="creatorGiftSummary">Your sent and received gift activity will appear here.</div><div class="gift-hub-wallet-actions"><button class="action" id="refreshGiftHistoryButton" onclick="loadTikNationGiftDashboard()">↻ Refresh wallet</button><span class="gift-hub-disclaimer">Test coins have no cash value. No purchases, withdrawals, or creator payouts are enabled.</span></div></div>
+<div class="gift-hub-wallet tile" id="creatorGiftDashboard"><div class="gift-hub-wallet-top"><div><span class="tag">YOUR WALLET</span><h3>Test coin balance</h3><p class="muted">These coins are for testing the gifting experience only.</p></div><div class="gift-hub-coin" aria-hidden="true">🪙</div></div><div class="gift-hub-balance" id="creatorGiftBalance" aria-live="polite">Sign in to view your test coin balance.</div><div class="gift-hub-summary" id="creatorGiftSummary">Your sent and received gift activity will appear here.</div><div class="gift-hub-wallet-actions"><button class="action" id="refreshGiftHistoryButton" onclick="loadTikNationGiftDashboard()">↻ Refresh wallet</button><span class="gift-hub-disclaimer">Test coins have no cash value. No purchases, withdrawals, or creator payouts are enabled.</span></div></div>
+<div class="section-head gift-hub-history-head"><div><div class="eyebrow">THE GIFT COLLECTION</div><h2>Explore the gifts</h2><p class="muted">From tiny thank-yous to legendary celebrations. Prices are shown in test coins.</p></div></div>
+<div class="gift-hub-catalog tile" id="creatorGiftCatalog" aria-live="polite"><p class="muted">Loading the gift collection…</p></div>
+<div class="gift-hub-stats" id="creatorGiftStats" aria-live="polite">
+<div class="gift-hub-stat tile"><span>🎁</span><strong>—</strong><small>Received in recent history</small></div>
+<div class="gift-hub-stat tile"><span>💌</span><strong>—</strong><small>Sent in recent history</small></div>
+<div class="gift-hub-stat tile"><span>✨</span><strong>—</strong><small>Most received gift</small></div>
+</div>
 <div class="section-head gift-hub-history-head"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Gift history</h2><p class="muted">A record of gifts you have sent and received.</p></div></div>
 <div class="gift-hub-history tile" id="creatorGiftHistory" aria-live="polite"><p class="muted">Sign in to load your gift history.</p></div>
 <div class="gift-hub-note"><span>✨</span><div><strong>How to send a gift</strong><p>Open Discover, choose a creator, and select a gift in their profile. During a supported LIVE, use the gift control in the broadcast. You’ll see the coin cost before the gift is sent.</p></div></div>
@@ -1110,7 +1117,20 @@ loadTikSettings();
 .tn-main-nav .navbtn:focus-visible,.top-actions .tn-utility:focus-visible,.tn-world-card:focus-visible,.home-interest:focus-visible,.action:focus-visible,.discover-chip:focus-visible{outline:2px solid #8dfaf0!important;outline-offset:4px!important}
 @media(prefers-reduced-motion:reduce){.tn-main-nav .navbtn,.top-actions .tn-utility,.top-actions .tn-account,.tn-world-card,.home-interest,.quick-card,.action,.pill,.discover-chip,.tn-home-primary,.tn-home-secondary,.tn-launch-card{transition:none!important}}
 </style>
-<style id="tn-gifts-hub-20261129">
+<style id="tn-gifts-catalog-enhancements">
+#view-gifts .gift-hub-catalog{padding:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+#view-gifts .gift-catalog-card{min-width:0;padding:13px 10px;border:1px solid #ffffff20;border-radius:16px;background:linear-gradient(145deg,#ffffff0d,#ffffff04);text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px}
+#view-gifts .gift-catalog-card .gift-emoji{font-size:32px;line-height:1.3;filter:drop-shadow(0 4px 8px #0005)}
+#view-gifts .gift-catalog-card strong{font-size:12px;line-height:1.3}
+#view-gifts .gift-catalog-card small{font-size:11px;color:#ffe0a0}
+#view-gifts .gift-catalog-card em{font-size:10px;color:#aaa2c2;font-style:normal}
+#view-gifts .gift-hub-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#view-gifts .gift-hub-stat{padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+#view-gifts .gift-hub-stat>span{font-size:22px}
+#view-gifts .gift-hub-stat strong{font-size:20px;color:#ffe0a0;overflow-wrap:anywhere}
+#view-gifts .gift-hub-stat small{font-size:11px;color:#bdb5d3}
+@media(max-width:520px){#view-gifts .gift-hub-catalog{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}#view-gifts .gift-hub-stats{grid-template-columns:1fr}#view-gifts .gift-hub-stat{display:grid;grid-template-columns:30px 1fr;align-items:center;padding:12px}#view-gifts .gift-hub-stat small{grid-column:2}}
+</style><style id="tn-gifts-hub-20261129">
 #view-gifts .gift-hub-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:clamp(18px,4vw,42px);padding:clamp(22px,4vw,42px);min-height:245px;border:1px solid #ffd98c66;border-radius:25px;background:radial-gradient(ellipse at 78% 25%,#ffce6c38,transparent 38%),radial-gradient(ellipse at 95% 100%,#ff76c833,transparent 35%),linear-gradient(120deg,#211638,#302044 55%,#14283a);box-shadow:0 18px 50px #0004}
 #view-gifts .gift-hub-orb{flex:0 0 clamp(82px,13vw,145px);width:clamp(82px,13vw,145px);aspect-ratio:1;display:grid;place-items:center;border:1px solid #ffe4a888;border-radius:35%;font-size:clamp(42px,7vw,78px);background:radial-gradient(circle,#ffe8ad44,transparent 68%),linear-gradient(145deg,#6b4b2b88,#30224b);box-shadow:0 0 38px #ffd98c35,inset 0 0 28px #fff2;animation:giftHubFloat 4s ease-in-out infinite}
 #view-gifts .gift-hub-copy{max-width:680px;position:relative;z-index:1}
@@ -1136,7 +1156,7 @@ loadTikSettings();
 #view-gifts .gift-hub-note>span{font-size:26px}
 #view-gifts .gift-hub-note p{margin:4px 0 0;color:#c8c1dc;font-size:13px}
 @keyframes giftHubFloat{50%{transform:translateY(-7px) rotate(3deg)}}
-@media(max-width:800px){.tn-main-nav.mobilebar{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:2px!important}.tn-main-nav .navbtn b{font-size:clamp(9px,2.7vw,11px)!important}#view-gifts .gift-hub-hero{align-items:flex-start;gap:13px;padding:20px;min-height:0}#view-gifts .gift-hub-orb{flex-basis:66px;width:66px;font-size:34px;border-radius:20px}#view-gifts .gift-hub-copy h3{font-size:29px}#view-gifts .gift-hub-copy p{font-size:13px}#view-gifts .gift-hub-actions{gap:7px}#view-gifts .gift-hub-actions .action{font-size:12px;padding:10px 12px}#view-gifts .gift-history-item{align-items:flex-start;font-size:12px}}
+@media(max-width:800px){.tn-main-nav.mobilebar{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important}.tn-main-nav .navbtn b{font-size:clamp(9px,2.7vw,11px)!important}#view-gifts .gift-hub-hero{align-items:flex-start;gap:13px;padding:20px;min-height:0}#view-gifts .gift-hub-orb{flex-basis:66px;width:66px;font-size:34px;border-radius:20px}#view-gifts .gift-hub-copy h3{font-size:29px}#view-gifts .gift-hub-copy p{font-size:13px}#view-gifts .gift-hub-actions{gap:7px}#view-gifts .gift-hub-actions .action{font-size:12px;padding:10px 12px}#view-gifts .gift-history-item{align-items:flex-start;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#view-gifts .gift-hub-orb{animation:none}}
 </style>
 <script src="../next-rebuild/gifts.js?v=20261129-profile-gifts"></script><script src="./profile-gifts.js?v=20261129-profile-gifts"></script>
