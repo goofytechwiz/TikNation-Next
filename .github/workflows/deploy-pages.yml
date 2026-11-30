@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -30,6 +31,21 @@ jobs:
         with:
           path: .
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for Pages artifact indexing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          for attempt in $(seq 1 15); do
+            if gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq ".artifacts[] | select(.name == \"${ARTIFACT_NAME}\" and .expired == false) | .id" | grep -q .; then
+              echo "Pages artifact is visible and ready to deploy."
+              exit 0
+            fi
+            echo "Pages artifact not indexed yet (attempt ${attempt}/15); retrying."
+            sleep 2
+          done
+          echo "::error::Pages artifact did not become visible within 30 seconds."
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
