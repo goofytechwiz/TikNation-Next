@@ -144,7 +144,7 @@ css += String.raw`
 
 
 /* Distinct cinematic choreography for the refreshed LIVE gift collection. */
-css += String.raw\`
+css += String.raw`
 #tiknation-gift-engine .cinema-stage:before,#tiknation-gift-engine .cinema-stage:after{content:"";position:absolute;left:50%;top:43%;width:min(72vw,560px);aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.45);border:2px solid var(--gift-glow,#9feaff);box-shadow:0 0 28px var(--gift-glow,#9feaff),inset 0 0 30px color-mix(in srgb,var(--gift-glow,#9feaff),transparent 65%)}
 #tiknation-gift-engine .cinema-stage:before{animation:gift-aura-open 3.8s ease-out infinite}
 #tiknation-gift-engine .cinema-stage:after{animation:gift-aura-open 3.8s 1.2s ease-out infinite}
@@ -189,7 +189,7 @@ css += String.raw\`
 @keyframes gift-portal-gate{0%{opacity:0;transform:translate(-50%,-50%) rotate(0) scale(.55)}35%{opacity:.75}100%{opacity:0;transform:translate(-50%,-50%) rotate(360deg) scale(1.18)}}
 @keyframes gift-orbit-ring{to{opacity:.45;transform:translate(-50%,-50%) rotate(360deg) scale(1.08)}}
 @media(prefers-reduced-motion:reduce){#tiknation-gift-engine .cinema-stage:before,#tiknation-gift-engine .cinema-stage:after,#tiknation-gift-engine .cinema-object{animation:none!important}}
-\`;
+`;
 
 
 function install(){if(document.getElementById("tiknation-gift-engine-style"))return;const s=document.createElement("style");s.id="tiknation-gift-engine-style";s.textContent=css;document.head.appendChild(s)}
