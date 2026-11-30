@@ -186,3 +186,19 @@ The latest live advisor check still reports four categories:
 - pg_net extension-in-public warning. Do not move it blindly: public.tiknation_queue_push() explicitly calls net.http_post() to deliver push notifications. Migrate and test that dependency before relocating the extension.
 - Leaked-password protection warning. The connected Supabase organization is on the Free plan; the HaveIBeenPwned leaked-password feature requires Pro or above. Signup UI validation is not backend enforcement and does not clear this warning.
 
+
+
+## Latest privacy enforcement and deployment verification — 2026-11-29
+
+The latest active app/privacy update is commit `dc1b38057c99375983e55949a1fbbd80ec90c9ba` (`Clarify complete privacy filtering coverage`). Both GitHub Actions workflows completed successfully for this exact commit:
+- Quality gates: run 46331364294 — success.
+- GitHub Pages deployment: run 46331364239 — success.
+
+The Privacy Center copy now accurately describes hidden-word filtering across comments, incoming direct messages, and LIVE chat, and explains the viewer-specific effect of restricting an account.
+
+A live read-only database inspection after deployment confirmed:
+- `direct_messages` has the restrictive INSERT policy `Respect recipient message preferences`, whose check calls `private.tiknation_can_receive_message(recipient_id)`. It is combined with the permissive sender-ownership policy, so a signed-in user can only send as themselves and only when the recipient's message preferences, block state, and restriction state permit it.
+- The direct-message table has server-side BEFORE INSERT safety triggers, including `direct_messages_safety_guard` and the direct-message age-assurance guard.
+- The LIVE chat viewer privacy filter and hidden-word helper were applied in the database in the preceding privacy migrations; own messages remain visible to their sender.
+
+These are configuration/database confirmations, not proof of end-to-end behavior across separate user accounts. The existing manual verification gates remain open: real account-based message tests, LIVE chat tests, Founder AAL2/invitation testing, and physical-device checks. Do not mark the platform ready for external beta invitations until those gates are completed.
