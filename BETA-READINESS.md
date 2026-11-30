@@ -209,7 +209,7 @@ These are configuration/database confirmations, not proof of end-to-end behavior
 
 Repository: `goofytechwiz/TikNation-Next`  
 Active app: `next/index.html`  
-Verified commit: `90f911a10c7c0822887182e6f5f183961a15e710`
+Verified final revision: `28d2149682314e9560acfe6445ba18c5ffb2374b`
 
 ### Implemented and verified in this pass
 
@@ -232,4 +232,4 @@ The `next-rebuild/` directory is not safe to delete yet. Although its two old en
 
 ### Password reset interface — deployed in active app
 
-The sign-in modal now offers both username reminders and password reset. Password reset uses Supabase Auth's `resetPasswordForEmail` with a redirect back to the active app, handles the `PASSWORD_RECOVERY` auth event, validates the new password against the same 12-character complexity guidance as signup, and saves it through `updateUser({ password })`. The source is included in the verified commit above and passed the automated JavaScript syntax gate. Delivery, redirect allow-list behavior, and successful password change still require an actual inbox/account test; do not claim those email steps are verified yet.
+The sign-in modal now offers both username reminders and password reset. Password reset uses Supabase Auth's `resetPasswordForEmail` with a redirect back to the active app, handles the `PASSWORD_RECOVERY` auth event, validates the new password against the same 12-character complexity guidance as signup, and saves it through `updateUser({ password })`. The source is included in final revision `28d2149682314e9560acfe6445ba18c5ffb2374b`. Quality-gates run 46443826710 and GitHub Pages deployment run 46443826839 both completed successfully for that revision. Delivery, redirect allow-list behavior, and successful password change still require an actual inbox/account test; do not claim those email steps are verified yet.
