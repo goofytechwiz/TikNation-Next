@@ -1,0 +1,27 @@
+{
+  "id": "./index.html",
+  "name": "TikNation — Your Voice. Your World.",
+  "short_name": "TikNation",
+  "description": "Discover creators, share what you make, and find your people.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080716",
+  "theme_color": "#090719",
+  "categories": ["social", "entertainment"],
+  "icons": [
+    {
+      "src": "../next-rebuild/icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "../next-rebuild/icon-512.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
