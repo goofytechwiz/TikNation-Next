@@ -229,3 +229,7 @@ The `next-rebuild/` directory is not safe to delete yet. Although its two old en
 ### Release decision
 
 **NOT READY for external beta invitations.** The source quality gate and GitHub Pages deployment now pass for the verified commit, and database foreign-key index coverage is complete. The remaining release blockers are real-world verification: Founder AAL2 and invitation flow, invited-user signup/email confirmation, password/username recovery email delivery, two-account social/messaging/gift tests, creator media access tests, LIVE/guest/battle/moderation/reconnect tests, and physical Android/iPhone/desktop checks. Supabase leaked-password protection remains unavailable on the current Free plan; keep this disclosed rather than claiming it is enabled. Do not issue external beta invitations until the critical manual tests pass.
+
+### Password reset interface — deployed in active app
+
+The sign-in modal now offers both username reminders and password reset. Password reset uses Supabase Auth's `resetPasswordForEmail` with a redirect back to the active app, handles the `PASSWORD_RECOVERY` auth event, validates the new password against the same 12-character complexity guidance as signup, and saves it through `updateUser({ password })`. The source is included in the verified commit above and passed the automated JavaScript syntax gate. Delivery, redirect allow-list behavior, and successful password change still require an actual inbox/account test; do not claim those email steps are verified yet.
