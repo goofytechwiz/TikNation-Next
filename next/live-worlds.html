@@ -1054,7 +1054,8 @@ function renderLiveGiftEvent(event) {
   const row=document.createElement("div");row.className="live-gift-feed-item";const strong=document.createElement("strong");strong.textContent=event.sender_name||"TikNation member";
   const isPreview=String(event.id||"").startsWith("preview-");
   row.append(strong,document.createTextNode(isPreview?" previewed "+gift.emoji+" "+gift.name+" · FREE PREVIEW":" sent "+gift.emoji+" "+gift.name+(event.recipient_name?" to "+event.recipient_name:"")+" · "+gift.cost+" test coins"));feed.prepend(row);while(feed.children.length>8)feed.lastElementChild.remove();
-  if(!isPreview){
+  const reportRecipientId=isHost?user?.id:activeSession?.creator_id;
+  if(!isPreview&&reportRecipientId&&event.recipient_id===reportRecipientId){
     const name=String(event.sender_name||"TikNation member").slice(0,80);
     const current=liveGiftSupporters.get(name)||{name,count:0,value:0};
     current.count+=1;current.value+=Number(gift.cost)||0;liveGiftSupporters.set(name,current);
