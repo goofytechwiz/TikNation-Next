@@ -361,3 +361,18 @@ The following expansion areas are implemented in the active repository and conne
 7. **Founder Command Center:** `founder-command-center.html` reviews content/LIVE reports, verification applications, beta feedback, and moderator access. Its Edge Function is ACTIVE and validates the signed-in user, requires AAL2, and checks Founder/moderator authorization server-side. A Founder-only link is shown from the beta invitation portal only after the Founder email and AAL2 claims are confirmed; UI hiding is not the security boundary.
 
 The automated JavaScript syntax gate now includes all seven expansion pages, the Community Hub, and the account-security page. This source-level validation and successful deployment do not replace two-account testing, physical-device testing, or a Founder AAL2 session test. The platform remains **NOT READY** for external beta until the release gates below are completed.
+
+
+## Seven-area product completion pass — 2026-12-01
+
+This pass builds on the existing product surfaces rather than duplicating navigation or creating a second app.
+
+- **Creator identity & profiles:** the existing Profile Studio now supports a private, authenticated profile update and profile-photo upload into the user's own folder in the existing public profile-pictures bucket. Username uniqueness remains enforced by the database. Banner images continue to use a validated HTTPS image URL.
+- **Explore & discovery:** the active app continues to load creators from published posts and filter by creative realm/search; added sort options for most active, recently active, and name A–Z. Explore-all-creations remains a separate full-discovery destination.
+- **Short-form video:** the vertical short-video feed now requests signed URLs through the existing `tiknation-media-access` server function for private creator-media objects. That function enforces publication, moderation, active-account, private-account, follow, and block checks. Videos pause when off-screen; autoplay is best-effort and sound remains user-controlled.
+- **Account protection:** authenticator-based two-step verification, session review/revocation, password reset and account recovery surfaces are present. Passkeys, backup recovery codes, trusted-device management, and new-device push alerts remain planned—not active.
+- **Creator analytics:** added average likes-plus-comments per published post, video-post counts, and the most-used creative realm using tracked data. Views, reach, watch time and demographics are not collected, so they are not reported.
+- **Community activities:** group challenges and events remain member-scoped; only group owners/admins are offered the challenge-publishing form. A missing creator foreign-key index was added.
+- **Founder Command Center:** the active app now shows its entry point only to the Founder account; the Command Center's Edge Function independently verifies the signed-in user, requires AAL2, and checks the server-side Founder/moderator role. Founder-only controls are hidden from moderators in the page UI and still enforced by the server.
+
+Automated source checks and deployment are required after this commit. This pass does not replace two-account testing, email/invitation testing, Android/desktop device QA, or the remaining Auth configuration decision. The beta remains **NOT READY for external invitations** until those gates are completed.
