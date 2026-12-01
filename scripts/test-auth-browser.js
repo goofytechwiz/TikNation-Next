@@ -11,7 +11,7 @@ const { spawn } = require("node:child_process");
       window.__mockSignups = [];
       window.__mockMfaRequired = false;
       window.__mockAal2 = false;
-      window.__mockSignedOut = false;
+      window.__mockSession = null;
       const session = { access_token: "mock-access", refresh_token: "mock-refresh", user: { id: "browser-test-user", email: "browser-test@example.invalid", user_metadata: { username: "BrowserTester" } } };
       const builder = () => {
         const result = { data: [], error: null, count: 0 };
@@ -29,11 +29,11 @@ const { spawn } = require("node:child_process");
         });
       };
       const auth = {
-        getSession: async () => ({ data: { session: window.__mockSignedOut ? null : null }, error: null }),
+        getSession: async () => ({ data: { session: window.__mockSession }, error: null }),
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
         signUp: async payload => { window.__mockSignups.push(payload); return { data: { user: { id: "mock-user", email: payload.email }, session: null }, error: null }; },
-        signInWithPassword: async () => { window.__mockSignedOut = false; return { data: { session }, error: null }; },
-        signOut: async () => { window.__mockSignedOut = true; return { error: null }; },
+        signInWithPassword: async () => { window.__mockSession = session; return { data: { session }, error: null }; },
+        signOut: async () => { window.__mockSession = null; return { error: null }; },
         resetPasswordForEmail: async () => ({ error: null }),
         updateUser: async () => ({ data: { user: session.user }, error: null }),
         mfa: {
