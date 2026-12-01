@@ -346,3 +346,18 @@ The main app now links to Explore and Short Videos from Discover, Profile Studio
 - New multi-account flows still require real-account/device tests; no test user data was inserted.
 
 **Beta remains NOT READY** until end-to-end account, privacy, moderation, media, and Android/desktop testing is completed.
+
+
+## 2026-12-01 — Seven additional product areas
+
+The following expansion areas are implemented in the active repository and connected to the existing TikNation experience:
+
+1. **Creator identity:** `profile-studio.html` edits display name, username, bio, avatar, and banner on the signed-in profile. Existing privacy controls remain authoritative.
+2. **Explore and discovery:** `explore.html` searches published creations and creator profiles across video, image, audio, and creator categories. The active app links to Explore.
+3. **Short-form video:** `short-videos.html` provides a vertical, mobile-friendly feed of published video posts with native playback controls. It does not claim to provide editing, transcoding, or recording tools.
+4. **Account protection:** the security page supports authenticator-app TOTP enrollment/removal, and the latest session update adds one-tap sign-out of other sessions. Passkeys, recovery codes, and trusted-device management remain unimplemented and are clearly marked planned/not available.
+5. **Creator analytics:** `creator-analytics.html` reports actual published-post, likes, comments, and follower counts, plus daily engagement and recent-post performance. Views, reach, and watch-time are not represented as measured metrics.
+6. **Community activities:** `community-activities.html` supports group challenges, participant join/leave, upcoming group events, and links to community polls. The `community_challenges` and `community_challenge_participants` tables are deployed with RLS enabled and membership/admin policies.
+7. **Founder Command Center:** `founder-command-center.html` reviews content/LIVE reports, verification applications, beta feedback, and moderator access. Its Edge Function is ACTIVE and validates the signed-in user, requires AAL2, and checks Founder/moderator authorization server-side. A Founder-only link is shown from the beta invitation portal only after the Founder email and AAL2 claims are confirmed; UI hiding is not the security boundary.
+
+The automated JavaScript syntax gate now includes all seven expansion pages, the Community Hub, and the account-security page. This source-level validation and successful deployment do not replace two-account testing, physical-device testing, or a Founder AAL2 session test. The platform remains **NOT READY** for external beta until the release gates below are completed.
