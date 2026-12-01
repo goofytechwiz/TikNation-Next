@@ -414,3 +414,6 @@ The latest project security checks show:
 - Eleven RLS-enabled/no-policy notices include private-schema audit tables and server-managed tables. These are not automatically vulnerabilities; confirm grants and schema exposure before changing them.
 
 **External beta remains NOT READY** until the manual matrix is completed and leaked-password protection is enabled.
+
+### Challenge start-time enforcement
+The community challenge participant INSERT policy was tightened in the live database and recorded in `20261201160000_enforce_community_challenge_join_window.sql`. Joining now requires an active group membership, an active challenge, `starts_at <= now()`, and `ends_at > now()` at the database layer. The Activities page now labels Upcoming, In progress, and Completed challenges and disables joining outside the allowed window. The owner may still leave a challenge they already joined.
