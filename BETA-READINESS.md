@@ -312,3 +312,37 @@ Latest expansion revision: `375db45f979ff305a0b29c74badaa7371e898c8c`.
 - Paid subscriptions and creator payouts remain unintegrated.
 
 **Release decision remains NOT READY for external beta** until real-account/device testing and the Auth security configuration decision are completed.
+
+
+## Second expansion delivery — 2026-12-01
+
+### Additional product areas implemented
+
+- **Creator identity:** `next-rebuild/profile-studio.html` lets a signed-in user update their own display name, username, bio, avatar URL, and banner URL. Existing profile privacy settings remain authoritative.
+- **Explore:** `next-rebuild/explore.html` searches visible published creations and creator profiles, with category/media filters.
+- **Short-form video:** `next-rebuild/short-videos.html` provides a vertical, mobile-friendly video feed with native playback controls and pauses off-screen videos. It displays published videos already stored in creator posts; it is not a full in-app editor.
+- **Account protection:** Existing authenticator-app TOTP enrollment remains in place; added a sign-out-other-sessions action and links to existing session activity.
+- **Creator analytics:** Added new-follower counts for the selected reporting period. Current analytics are limited to data the platform actually collects (published posts, likes, comments, follows); views, watch time, reach, and audience demographics are not fabricated.
+- **Community activities:** Added group challenges with member-only participation, owner/admin-only creation, date validation, and RLS on both challenge and participant tables. The activities hub also displays scheduled group events and links to polls.
+- **Founder Command Center:** Added a UI over the existing protected `tiknation-command-center` Edge Function. It uses the signed-in access token and the backend's AAL2 requirement; report reviews and verification decisions are still checked server-side. The shortcut is hidden in the normal app UI and shown only for the Founder email, while the backend remains the actual authorization boundary.
+
+### New pages and navigation
+
+- `next-rebuild/profile-studio.html`
+- `next-rebuild/explore.html`
+- `next-rebuild/short-videos.html`
+- `next-rebuild/community-activities.html`
+- `next-rebuild/founder-command-center.html`
+
+The main app now links to Explore and Short Videos from Discover, Profile Studio from My Profile/Creator Workspace, Security Settings from My Profile, and Community Activities from Groups & Events.
+
+### Safeguards and known limits
+
+- Community challenge and participant tables have RLS enabled, group-member read policies, owner/admin creation, and self-only participation controls. A creator foreign-key index was added after the performance advisor identified it.
+- The two existing SECURITY DEFINER RPC warnings for group-conversation creation and saved LIVE history remain under review; they require signed-in identity checks and constrained caller-owned access.
+- Authenticator TOTP is available. Passkeys, backup codes, and sign-in alerts are not enabled in this app yet; the existing Supabase Auth passkey support is beta and must not be presented as deployed without implementing and testing its client flow.
+- Short Videos is a playback/discovery feed. A dedicated timeline editor, trims, effects, captions editor, and audio remix workflow are not included.
+- The Founder console requires an AAL2 session. If the account has not completed authenticator verification, the backend denies access.
+- New multi-account flows still require real-account/device tests; no test user data was inserted.
+
+**Beta remains NOT READY** until end-to-end account, privacy, moderation, media, and Android/desktop testing is completed.
