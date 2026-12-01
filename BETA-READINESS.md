@@ -428,3 +428,11 @@ A direct PostgreSQL privilege check was performed for all eleven tables in the c
 The two SECURITY DEFINER RPCs were also inspected directly. Both deny anonymous execution, are executable by `authenticated` because the app calls them, set an empty search path, and require `auth.uid()`. The group-conversation creator validates the title, requires at least one other participant, caps groups at 25, and checks each invitee's block/message eligibility before inserting. The saved-LIVE function returns only rows bookmarked by the caller and caps results at 100. These functions remain flagged by the generic advisor because they are SECURITY DEFINER; do not revoke their authenticated execution without replacing the app call paths and re-testing.
 
 This is a database privilege and function-definition review, not a substitute for live API penetration testing or two-account authorization tests. Leaked-password protection is still disabled and remains a release blocker.
+
+
+### Sign-in MFA challenge hardening — 2026-12-01
+The primary TikNation sign-in flow now checks Supabase Auth's authenticator assurance level after password sign-in and when restoring a saved session. If the account has a verified TOTP factor and the session is only `aal1` while `aal2` is required, the app withholds its signed-in UI and requests the six-digit authenticator code. The challenge is created and verified through Supabase Auth; the app confirms the resulting session is `aal2` before activating the signed-in profile. Users can cancel the pending sign-in, which signs out the local session. The password-reset completion path also passes through the same session activation check.
+
+The automated regression suite now checks for the MFA assurance-level gate, TOTP challenge and verification calls, pending-factor state, and sign-out handling. These are source-level safeguards only. A real enrolled-account test is still required to verify first-factor login, correct/incorrect TOTP codes, reload while pending, cancellation, password reset with MFA, and successful access after `aal2`.
+
+**Important scope:** this adds the missing MFA challenge step to the main email/password sign-in UI. It does not replace backend authorization checks; privileged database and Edge Function operations must continue to enforce their own AAL2 and role requirements.
