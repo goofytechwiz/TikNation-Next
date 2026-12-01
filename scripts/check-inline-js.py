@@ -32,6 +32,10 @@ core_pages = {
     "next-rebuild/content-preferences.html",
     "next-rebuild/live-worlds.html",
     "next-rebuild/saved-posts.html",
+    "next-rebuild/group-messages.html",
+    "next-rebuild/community-polls.html",
+    "next-rebuild/creator-achievements.html",
+    "next-rebuild/saved-live.html",
 }
 files = sorted(set(Path("next").rglob("*.html")) | {Path(p) for p in core_pages if Path(p).exists()})
 checked = 0
