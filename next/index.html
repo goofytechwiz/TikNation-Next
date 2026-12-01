@@ -1077,7 +1077,7 @@ async function toggleFreeCreatorSubscription(){
 async function updateCreatorSubscriptionPreference(creatorId,key,value){
  if(!tikSession?.user?.id||!TIK_UUID_RE.test(String(creatorId||""))||!["notify_creator_updates","notify_live"].includes(key))return;
  try{
-  const {error}=await tikSupabase.from("creator_subscription_preferences").upsert({subscriber_id:tikSession.user.id,creator_id:creatorId,[key]:!!value},{onConflict:"subscriber_id,creator_id"});
+  const {error}=await tikSupabase.from("creator_subscription_preferences").update({[key]:!!value}).eq("subscriber_id",tikSession.user.id).eq("creator_id",creatorId);
   if(error)throw error;toast("Notification preference saved.");
  }catch(error){toast(error?.message||"Preference could not be saved.");void loadMyCreatorSubscriptions();}
 }
