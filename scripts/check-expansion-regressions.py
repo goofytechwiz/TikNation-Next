@@ -8,12 +8,15 @@ checks = {
     "next-rebuild/short-videos.html": ["data-like", "data-save", "tiknation-media-access", "post_likes", "saved_creator_posts"],
     "next-rebuild/security.html": ["securitySummary"],
     "next-rebuild/creator-analytics.html": ["categoryBreakdown", "renderCategories"],
-    "next-rebuild/community-activities.html": ["Upcoming", "Completed", "community_challenge_participants"],
+    "next-rebuild/community-activities.html": ["Upcoming", "Completed", "canJoin", "community_challenge_participants"],
     "next-rebuild/founder-command-center.html": ["platformSnapshot", "loadSnapshot"],
     "supabase/migrations/20261201153000_add_profile_featured_posts.sql": [
-        "enable row level security", "revoke all", "grant select, insert, update, delete to authenticated",
+        "enable row level security", "revoke all", "grant select, insert, update, delete on public.profile_featured_posts to authenticated",
         "profile_featured_posts_owner_insert", "profile_featured_posts_owner_update",
         "profile_featured_posts_owner_delete", "auth.uid()",
+    ],
+    "supabase/migrations/20261201160000_enforce_community_challenge_join_window.sql": [
+        "community_challenge_participants_join", "starts_at <= now()", "ends_at > now()", "auth.uid()",
     ],
 }
 failed = []
