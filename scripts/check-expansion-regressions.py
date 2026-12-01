@@ -3,7 +3,7 @@ import sys
 
 checks = {
     "next-rebuild/profile-studio.html": ["profile_featured_posts", "Featured creations"],
-    "next/index.html": ["profile_featured_posts", "FEATURED CREATION"],
+    "next/index.html": ["profile_featured_posts", "FEATURED CREATION", "getAuthenticatorAssuranceLevel", "mfa.challenge", "mfa.verify", "tikPendingMfaFactors", "cancelTikMfa", "SIGNED_OUT"],
     "next-rebuild/explore.html": ["data-sort", "popular"],
     "next-rebuild/short-videos.html": ["data-like", "data-save", "tiknation-media-access", "post_likes", "saved_creator_posts"],
     "next-rebuild/security.html": ["securitySummary"],
