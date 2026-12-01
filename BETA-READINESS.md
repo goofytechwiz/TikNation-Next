@@ -239,3 +239,31 @@ The sign-in modal now offers both username reminders and password reset. Passwor
 The Pages workflow now waits for the uploaded artifact to become visible through the GitHub Actions artifacts API before invoking the deployment action. This addresses the observed artifact-indexing race (upload succeeded while the immediate deploy lookup temporarily returned zero artifacts). The hardened workflow passed on commit `6d5e553ffafb003edc4795d2f32bc73372040b1f`: quality gates run 46444168589 — success; Pages deployment run 46444168370 — success.
 
 A repository-tree check of the active `next/index.html`, `next/live-worlds.html`, `next/beta-feedback.html`, and `next/beta-invitations.html` found no missing local `href` or `src` targets (59 local references checked). This is a static path check, not a substitute for browser interaction testing.
+
+
+## Engineering verification update — 2026-11-30
+
+Latest reviewed source revision: `8a44a185e2127ecae5abd73b6bd33e9a26d5d9fa`.
+
+### Automated and repository checks
+
+- GitHub Actions `source-checks`: **success** for the reviewed revision. The workflow checks inline JavaScript syntax, standalone gift scripts, and common exposed-secret formats.
+- GitHub Pages `deploy`: **success** for the reviewed revision. All deployment job steps, including artifact indexing and Pages deployment, completed successfully.
+- Static local-reference scan: the active home page had 20 local `href`/`src` targets and the LIVE page had 9; all 29 targets exist in the repository tree.
+- Community Hub source is present at `next-rebuild/community-hub.html`; its local reference also resolves.
+- The latest LIVE/community notification migration files are present in the repository and the corresponding database function/triggers were confirmed in the connected project.
+
+### Database policy spot-check
+
+- Creator subscriptions remain protected by subscriber/creator ownership policies.
+- LIVE guest request reads and inserts are limited to the requester, inviter, or host and to pending requests for active LIVE sessions.
+- Notifications are recipient-readable; client-created interaction notifications are restricted to validated follow/like/comment events. Server-generated LIVE/community event notifications use the reviewed private trigger path.
+- Community group membership changes use authorization-checking RPCs rather than direct client table writes. Group/event visibility is constrained by membership and host/owner checks.
+
+### Still not verified; do not mark beta-ready
+
+Static source checks and a successful deployment do not prove end-to-end operation. The following still require real authenticated accounts, email inbox access, and physical devices: Founder AAL2 invitation management; invited-user signup and email confirmation; password recovery delivery and completion; two-account follow, messaging, notifications, gifts and private-media access; LIVE broadcast/viewing, guest stage, battles, moderation and reconnect; background push delivery; and Android/iPhone/desktop/PWA interaction and accessibility checks.
+
+The Supabase Auth leaked-password protection warning remains open. The current organization plan is Free; enabling HaveIBeenPwned leaked-password protection requires Pro or above. The 11 RLS-enabled/no-policy notices are intentional server-only tables with no direct anon/authenticated table grants; do not add permissive policies just to silence the notices.
+
+**Release decision remains NOT READY for external beta invitations until the manual verification gates and Auth configuration decision are completed.**
