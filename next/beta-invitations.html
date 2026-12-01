@@ -14,7 +14,7 @@ table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.9rem}th,td{
 </head>
 <body>
 <main>
-  <div class="top"><div class="brand">✦ TIKNATION <span>NEXT</span></div><a href="https://goofytechwiz.github.io/TikNation-Next/next/">Return to TikNation ↗</a></div>
+  <div class="top"><div class="brand">✦ TIKNATION <span>NEXT</span></div><div class="actions" style="margin:0"><a id="commandCenterLink" class="hidden" href="../next-rebuild/founder-command-center.html">Founder Command Center ↗</a><a href="https://goofytechwiz.github.io/TikNation-Next/next/">Return to TikNation ↗</a></div></div>
   <section class="panel">
     <div class="eyebrow">FOUNDER CONTROL • PRIVATE BETA</div>
     <h1>Beta invitations</h1>
@@ -54,8 +54,10 @@ async function refreshSession(){
   const email=currentSession.user?.email||"";
   const {data:claimsData}=await supabase.auth.getClaims(currentSession.access_token);
   const aal=claimsData?.claims?.aal||"unknown";
-  $("sessionState").textContent="Signed in: "+email+" • MFA assurance: "+aal+(email.toLowerCase()==="tiknationstudio@gmail.com"&&aal==="aal2"?" • Founder access ready":" • Founder account with completed authenticator MFA is required.");
-  if(email.toLowerCase()==="tiknationstudio@gmail.com"&&aal==="aal2") await loadInvitations();
+  const founderReady=email.toLowerCase()==="tiknationstudio@gmail.com"&&aal==="aal2";
+  $("commandCenterLink").classList.toggle("hidden",!founderReady);
+  $("sessionState").textContent="Signed in: "+email+" • MFA assurance: "+aal+(founderReady?" • Founder access ready":" • Founder account with completed authenticator MFA is required.");
+  if(founderReady) await loadInvitations();
 }
 async function invoke(action,extra={}){
   if(!currentSession)throw new Error("Sign in to the Founder account first.");
