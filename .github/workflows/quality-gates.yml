@@ -24,6 +24,8 @@ jobs:
           python-version: "3.x"
       - name: Check inline JavaScript syntax
         run: python scripts/check-inline-js.py
+      - name: Check expansion feature and security regression markers
+        run: python scripts/check-expansion-regressions.py
       - name: Check standalone gift JavaScript syntax
         run: |
           node --check next/profile-gifts.js
