@@ -31,6 +31,12 @@ jobs:
           node --check next/profile-gifts.js
           node --check next-rebuild/gifts.js
           node --check next-rebuild/gift-engine.js
+      - name: Install browser test runner
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Exercise signup and MFA flows in a mocked browser
+        run: node scripts/test-auth-browser.js
       - name: Scan tracked source for common secret formats
         shell: bash
         run: |
