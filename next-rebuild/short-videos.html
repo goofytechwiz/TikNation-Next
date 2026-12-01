@@ -7,6 +7,7 @@
 .feed{max-width:560px;margin:auto;padding:10px 12px 30px}.item{position:relative;min-height:calc(100svh - 82px);display:flex;flex-direction:column;justify-content:center;margin:8px 0 18px;border:1px solid #ffffff20;border-radius:22px;overflow:hidden;background:#090817;scroll-snap-align:start;scroll-snap-stop:always;box-shadow:0 16px 48px #0005}.player{display:block;width:100%;height:min(76svh,760px);min-height:300px;object-fit:contain;background:#03030a}.info{padding:15px;background:linear-gradient(180deg,#111026,#17132b)}.creator{font-weight:850;color:#fff}.title{margin:5px 0;font-size:19px}.muted{color:var(--muted)}.meta{font-size:11px;color:var(--muted)}.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:15px;margin:30px 0;color:var(--muted);background:#ffffff05}.status{font-size:12px;color:var(--muted);min-height:20px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 @media(max-width:520px){.feed{padding:8px 8px 20px}.item{min-height:calc(100svh - 76px);margin:4px 0 12px;border-radius:16px}.player{height:72svh;min-height:260px}.info{padding:12px}.top{padding:10px 11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;scroll-snap-type:y proximity}}
+.video-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.video-actions button[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}.video-actions button:disabled{opacity:.55;cursor:wait}:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
 </style></head><body>
 <header class="top"><div class="brand">Tik<span>Nation</span> · Short Videos</div><div class="top-actions"><button class="btn" id="muteToggle" type="button" aria-pressed="true">Sound off</button><a class="btn" href="../next/index.html#discover">← Discover</a></div></header>
 <main class="feed" id="feed" aria-label="Short video feed"><div class="empty">Loading creator videos…</div></main><div class="status" id="status" role="status" aria-live="polite" style="text-align:center;padding:0 12px 18px"></div>
@@ -26,17 +27,44 @@
   if(!media.error)signed=new Map((media.data?.items||[]).filter(x=>x?.post_id&&x?.signed_url).map(x=>[x.post_id,x.signed_url]));
  }
  const ids=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
- const profiles=ids.length?await db.from("profiles").select("id,display_name,username").in("id",ids):{data:[]};
+ const [profiles,likes,saves]=await Promise.all([
+  ids.length?db.from("profiles").select("id,display_name,username").in("id",ids):Promise.resolve({data:[]}),
+  db.from("post_likes").select("post_id,user_id").in("post_id",rows.map(x=>x.id)),
+  session?.user?db.from("saved_creator_posts").select("post_id").eq("user_id",session.user.id).in("post_id",rows.map(x=>x.id)):Promise.resolve({data:[]})
+ ]);
  const names=new Map((profiles.data||[]).map(x=>[x.id,x.display_name||x.username]));
+ const likeRows=likes.data||[],savedIds=new Set((saves.data||[]).map(x=>x.post_id)),likeCounts=new Map();
+ likeRows.forEach(x=>likeCounts.set(x.post_id,(likeCounts.get(x.post_id)||0)+1));
  const ready=rows.map(x=>({...x,playUrl:x.media_path?signed.get(x.id):safeHttps(x.media_url)})).filter(x=>safeHttps(x.playUrl));
  if(!ready.length){$("feed").innerHTML='<div class="empty">No videos are currently playable. Private creator media is only shown when TikNation confirms that the viewer can access it. Try refreshing later.</div>';return;}
  $("feed").innerHTML=ready.map(x=>{
   const name=x.username||names.get(x.user_id)||"creator",title=x.title||"Untitled video";
-  return '<article class="item"><video class="player" controls playsinline loop muted preload="metadata" src="'+esc(x.playUrl)+'" aria-label="'+esc(title)+'"></video><div class="info"><div class="creator">@'+esc(name)+'</div><h2 class="title">'+esc(title)+'</h2><p class="muted">'+esc(x.description||"")+'</p><div class="meta">'+new Date(x.created_at).toLocaleDateString()+' · TikNation creator video</div><p><a href="./creator-showcase.html?username='+encodeURIComponent(x.username||"")+'">View creator ↗</a></p></div></article>';
+  const liked=!!session?.user&&likeRows.some(l=>l.post_id===x.id&&l.user_id===session.user.id),saved=savedIds.has(x.id);
+  return '<article class="item" data-post="'+esc(x.id)+'"><video class="player" controls playsinline loop muted preload="metadata" src="'+esc(x.playUrl)+'" aria-label="'+esc(title)+'"></video><div class="info"><div class="creator">@'+esc(name)+'</div><h2 class="title">'+esc(title)+'</h2><p class="muted">'+esc(x.description||"")+'</p><div class="meta">'+new Date(x.created_at).toLocaleDateString()+' · TikNation creator video</div><div class="video-actions"><button class="btn" type="button" data-like="'+esc(x.id)+'" aria-pressed="'+liked+'">'+(liked?"♥ ":"♡ ")+(likeCounts.get(x.id)||0)+' Likes</button><button class="btn" type="button" data-save="'+esc(x.id)+'" aria-pressed="'+saved+'">'+(saved?"★ Saved":"☆ Save")+'</button><a class="btn" href="./creator-showcase.html?username='+encodeURIComponent(x.username||"")+'">View creator ↗</a></div></div></article>';
  }).join("");
  let soundOn=false;const videos=[...document.querySelectorAll(".player")];
  $("muteToggle").addEventListener("click",()=>{soundOn=!soundOn;videos.forEach(v=>v.muted=!soundOn);$("muteToggle").textContent=soundOn?"Sound on":"Sound off";$("muteToggle").setAttribute("aria-pressed",String(soundOn));});
  if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const video=entry.target;if(entry.isIntersecting&&entry.intersectionRatio>=.65){videos.forEach(other=>{if(other!==video)other.pause()});video.muted=!soundOn;video.play().catch(()=>{$("status").textContent="Tap play on a video if autoplay is blocked by your browser."});}else video.pause()}),{threshold:[0,.25,.65,1]});videos.forEach(v=>observer.observe(v));}
- $("status").textContent=ready.length+" published videos · private media links are time-limited and checked by TikNation.";
+ $("feed").addEventListener("click",async e=>{
+  const button=e.target.closest("[data-like],[data-save]");if(!button)return;
+  if(!session?.user){$("status").textContent="Sign in to like or save creator videos.";return;}
+  const postId=button.dataset.like||button.dataset.save;button.disabled=true;
+  try{
+   if(button.dataset.like){
+    const wasLiked=button.getAttribute("aria-pressed")==="true";
+    const result=wasLiked?await db.from("post_likes").delete().eq("post_id",postId).eq("user_id",session.user.id):await db.from("post_likes").insert({post_id:postId,user_id:session.user.id});
+    if(result.error)throw result.error;
+    const count=Math.max(0,(likeCounts.get(postId)||0)+(wasLiked?-1:1));likeCounts.set(postId,count);
+    button.setAttribute("aria-pressed",String(!wasLiked));button.textContent=(wasLiked?"♡ ":"♥ ")+count+" Likes";
+   }else{
+    const wasSaved=button.getAttribute("aria-pressed")==="true";
+    const result=wasSaved?await db.from("saved_creator_posts").delete().eq("user_id",session.user.id).eq("post_id",postId):await db.from("saved_creator_posts").insert({user_id:session.user.id,post_id:postId});
+    if(result.error)throw result.error;
+    button.setAttribute("aria-pressed",String(!wasSaved));button.textContent=wasSaved?"☆ Save":"★ Saved";
+   }
+  }catch(error){$("status").textContent=error.message||"That action could not be saved. Please try again."}
+  finally{button.disabled=false}
+ });
+ $("status").textContent=ready.length+" published videos · like and save are available when signed in; private media links are time-limited and checked by TikNation.";
 })();
 </script></body></html>
