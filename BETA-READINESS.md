@@ -380,3 +380,37 @@ Automated source checks and deployment are required after this commit. This pass
 
 ### Profile featured creations
 Profile Studio now supports up to three featured published posts. The public creator profile modal displays these first when the viewer's signed-in access is permitted by the table's RLS policies. This enhancement still requires public/private/blocked-account visibility tests.
+
+
+## Release hardening follow-up — 2026-12-01
+
+### Short-video interactions
+The short-video feed now includes signed-in Like/Unlike and Save/Unsave controls. Likes use the existing `post_likes` table and ownership/blocking policies. Saves use the existing `saved_creator_posts` table and its owner-only read/delete and visible-published-post insert policies. Private video playback continues through the `tiknation-media-access` Edge Function; this is not an unrestricted storage URL.
+
+### Regression protection
+Added `scripts/check-expansion-regressions.py` to CI. It asserts the presence of the seven expansion surfaces, the featured-profile RLS migration safeguards, and short-video like/save integration. Existing inline-JavaScript syntax validation remains in place. These are source regression checks, not substitutes for authenticated browser tests.
+
+### Manual release test matrix — still outstanding
+| Area | Test accounts / action | Required pass condition |
+|---|---|---|
+| Signup & login | New invited account; unverified then verified email | Invite gate enforced; confirmation required; no user enumeration |
+| Profile privacy | Public creator, private creator, accepted follower, non-follower | Featured posts visible only where profile access is allowed |
+| Blocking | Block in both directions; try profile and media access | Blocked relationship cannot view restricted profile/media or interact |
+| Featured posts | Owner adds/removes/reorders 3 posts; try unpublished/hidden/other-user post | Only owner-owned published visible posts can be featured; no fourth slot |
+| Short videos | Signed-in user likes/saves; sign out; second account tries | Counts update; saves remain private; unauthorized write denied |
+| Media | Public/private creator; expired signed URL; hidden/deactivated post | Access follows publication, moderation, privacy, follow and block checks |
+| Group messages | Two/three accounts; block one participant; attempt invalid recipient | Server enforces membership, eligibility and block rules |
+| Polls & challenges | Member, non-member, group owner; vote then edit options | Member-only access; one vote; option freeze; start/end windows enforced |
+| Moderator controls | Moderator vs Founder; attempt privileged action | Moderator cannot use Founder-only actions; server remains authority |
+| Founder console | Founder with AAL2, Founder without AAL2, ordinary account | Only authorized Founder/moderator access; Founder actions require AAL2 |
+| LIVE & gifts | Two devices/accounts; end stream; replay attempt | LIVE permissions and gift balances correct; no replay claimed until recording exists |
+| Recovery & deletion | Request recovery; revoke sessions; delete test account | Generic recovery responses; tokens/sessions revoked as designed; account deletion verified |
+| Device accessibility | Android phone and Windows desktop; keyboard, zoom, reduced motion | Navigation usable, focus visible, readable layouts, no blocking overflow |
+
+### Current Supabase security findings
+The latest project security checks show:
+- One Auth warning: leaked-password protection is disabled. This requires a project Auth configuration change; it has not been represented as enabled.
+- Two SECURITY DEFINER RPC advisories remain for the group-conversation creator and saved-LIVE lookup. Their definitions use an empty search path and explicit `auth.uid()` checks. They remain intentionally callable by signed-in clients; do not remove that access without replacing the app's RPC path.
+- Eleven RLS-enabled/no-policy notices include private-schema audit tables and server-managed tables. These are not automatically vulnerabilities; confirm grants and schema exposure before changing them.
+
+**External beta remains NOT READY** until the manual matrix is completed and leaked-password protection is enabled.
