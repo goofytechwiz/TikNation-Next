@@ -451,3 +451,13 @@ A code and live-database review was completed for the current account flow:
 **Configuration caveat:** Supabase's current documentation states that leaked-password protection is available on the Pro plan and above. The project advisor still reports it disabled. This is a plan/configuration decision, not a code fix; do not claim this protection is active until the setting is enabled and the advisor clears. CAPTCHA protection and email-confirmation settings also need confirmation in the live Auth configuration and real-email testing.
 
 **Still required:** Test an invited account end to end (valid and invalid invite, email confirmation, sign-in, wrong and correct TOTP, password reset, and session revocation) using a separate test mailbox and account. Do not use the Founder account for destructive or repeated signup tests.
+
+
+### Live signup gate verification — 2026-12-01
+A read-only inspection of the live `auth.users` triggers confirmed that invite and age checks are enforced in the database before an account row is created, not only by the signup form:
+- `tiknation_require_beta_invite` hashes the submitted invite code with SHA-256 and accepts it only when the code matches the exact normalized invited email, is unused, unrevoked, and unexpired. It atomically marks the invitation redeemed and removes the raw invite code from user metadata.
+- `tiknation_validate_signup_age` rejects missing/invalid birthdays and anyone younger than 13.
+- The after-insert age storage trigger writes the date of birth to the private age-assurance table and removes it from editable auth metadata. The profile bootstrap trigger also stores the age assurance record defensively before creating related profile rows.
+- All inspected auth-user triggers are enabled.
+
+This verifies the database-side invite and minimum-age gate. It does **not** verify whether Supabase Auth's email-confirmation toggle is enabled, because the available project connection does not expose that Auth configuration. Email confirmation must still be confirmed in the project Auth settings and tested using an unverified test account before external beta.
