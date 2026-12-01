@@ -14,7 +14,7 @@ main{max-width:760px;margin:30px auto}.brand{color:var(--cyan);font-weight:800;l
 <main>
 <div class="hero"><div class="brand">✦ TIKNATION · ACCOUNT PROTECTION</div><h1>Secure your account.</h1><p>Add an authenticator-app verification step to help protect your TikNation account. This uses time-based codes and does not require a paid SMS service.</p><p><a href="index.html">← Back to TikNation</a></p></div>
 <section class="card" id="signedOut"><h2>Sign in required</h2><p class="muted">Open TikNation and sign in first, then return here to manage your security.</p><a class="btn" href="index.html">Open TikNation</a></section>
-<section class="card hidden" id="securityPanel">
+<section class="card hidden" id="securityPanel"><div class="factor"><span><b>Active sessions</b><br><small class="muted">Review individual sessions on the Session Activity page, or sign out all other sessions below.</small></span><a class="btn secondary" href="./session-activity.html">Session Activity ↗</a></div><button class="btn danger" id="signOutOthers">Sign out other sessions</button>
 <h2>Two-step verification</h2><p class="muted">Use an authenticator app such as Google Authenticator, Microsoft Authenticator, or 1Password. Once verified, TikNation will request a code when you sign in. You can register a second authenticator on another device as a backup; keep at least one verified factor available.</p>
 <div id="factorList" class="muted">Checking your enrolled factors…</div>
 <div class="row" style="margin-top:16px"><button class="btn" id="startEnroll">＋ Set up authenticator</button><button class="btn secondary" id="refreshFactors">Refresh status</button></div>
@@ -76,6 +76,7 @@ $("cancelEnroll").addEventListener("click",async()=>{
  pendingFactor=null;$("enrollPanel").classList.add("hidden");$("enrollCode").value="";$("manualSecret").textContent="";$("qrCode").removeAttribute("src");message("Authenticator setup cancelled.");await loadFactors();
 });
 $("refreshFactors").addEventListener("click",loadFactors);
+$("signOutOthers").addEventListener("click",async()=>{if(!confirm("Sign out all other TikNation sessions? Your current device stays signed in."))return;const r=await db.auth.signOut({scope:"others"});if(r.error){message(r.error.message,true);return;}message("Other sessions have been signed out.");});
 $("factorList").addEventListener("click",async e=>{
  const b=e.target.closest("[data-unenroll]");if(!b)return;
  if(!confirm("Remove this verification factor? You may need to verify your identity again."))return;
