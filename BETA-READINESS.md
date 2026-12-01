@@ -267,3 +267,16 @@ Static source checks and a successful deployment do not prove end-to-end operati
 The Supabase Auth leaked-password protection warning remains open. The current organization plan is Free; enabling HaveIBeenPwned leaked-password protection requires Pro or above. The 11 RLS-enabled/no-policy notices are intentional server-only tables with no direct anon/authenticated table grants; do not add permissive policies just to silence the notices.
 
 **Release decision remains NOT READY for external beta invitations until the manual verification gates and Auth configuration decision are completed.**
+
+
+## Follow-up deployment confirmation — 2026-12-01
+
+The readiness note above was written while the documentation commit's Pages deployment was still running. That deployment has now completed successfully:
+
+- Commit: `57eb9f3e74cdc993c22254e50c151184f0c2b22a`
+- Quality-gates workflow: completed **success**
+- GitHub Pages deployment workflow: completed **success**, including the Deploy step
+- Recent Supabase function-edge request log sample (last 24 hours): observed successful HTTP 200 responses for LIVE and Gifts endpoints; this confirms endpoint responses, not a complete broadcast/gift user journey.
+- Supabase security, performance, and health advisor checks completed. No performance or health warnings were returned. One security warning remains: leaked-password protection is disabled. The organization is on the Free plan.
+
+This confirms source checks and deployment are green. It does **not** change the manual end-to-end verification gates above, so the beta release decision remains **NOT READY** until those tests and external email/device prerequisites are completed.
