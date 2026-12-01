@@ -376,3 +376,7 @@ This pass builds on the existing product surfaces rather than duplicating naviga
 - **Founder Command Center:** the active app now shows its entry point only to the Founder account; the Command Center's Edge Function independently verifies the signed-in user, requires AAL2, and checks the server-side Founder/moderator role. Founder-only controls are hidden from moderators in the page UI and still enforced by the server.
 
 Automated source checks and deployment are required after this commit. This pass does not replace two-account testing, email/invitation testing, Android/desktop device QA, or the remaining Auth configuration decision. The beta remains **NOT READY for external invitations** until those gates are completed.
+
+
+### Profile featured creations
+Profile Studio now supports up to three featured published posts. The public creator profile modal displays these first when the viewer's signed-in access is permitted by the table's RLS policies. This enhancement still requires public/private/blocked-account visibility tests.
