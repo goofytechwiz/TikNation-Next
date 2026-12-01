@@ -417,3 +417,14 @@ The latest project security checks show:
 
 ### Challenge start-time enforcement
 The community challenge participant INSERT policy was tightened in the live database and recorded in `20261201160000_enforce_community_challenge_join_window.sql`. Joining now requires an active group membership, an active challenge, `starts_at <= now()`, and `ends_at > now()` at the database layer. The Activities page now labels Upcoming, In progress, and Completed challenges and disables joining outside the allowed window. The owner may still leave a challenge they already joined.
+
+
+### Database grant-isolation verification — 2026-12-01
+A direct PostgreSQL privilege check was performed for all eleven tables in the current RLS-enabled/no-policy advisory:
+- The five `moderator_private` audit/moderation tables have no SELECT, INSERT, UPDATE, or DELETE grants for either `anon` or `authenticated`. The `anon` role also has no USAGE on the private schema.
+- The six listed `public` server-managed tables (`beta_invites`, child-safety records, and `gift_creator_settings`) have no SELECT, INSERT, UPDATE, or DELETE grants for either client role.
+- This supports treating these eleven notices as intentionally non-client-accessible rather than adding broad policies. Keep the grants restrictive and review them again if a client feature is later added.
+
+The two SECURITY DEFINER RPCs were also inspected directly. Both deny anonymous execution, are executable by `authenticated` because the app calls them, set an empty search path, and require `auth.uid()`. The group-conversation creator validates the title, requires at least one other participant, caps groups at 25, and checks each invitee's block/message eligibility before inserting. The saved-LIVE function returns only rows bookmarked by the caller and caps results at 100. These functions remain flagged by the generic advisor because they are SECURITY DEFINER; do not revoke their authenticated execution without replacing the app call paths and re-testing.
+
+This is a database privilege and function-definition review, not a substitute for live API penetration testing or two-account authorization tests. Leaked-password protection is still disabled and remains a release blocker.
