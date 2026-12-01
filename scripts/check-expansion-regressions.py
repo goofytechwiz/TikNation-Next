@@ -1,0 +1,33 @@
+from pathlib import Path
+import sys
+
+checks = {
+    "next-rebuild/profile-studio.html": ["profile_featured_posts", "Featured creations"],
+    "next/index.html": ["profile_featured_posts", "FEATURED CREATION"],
+    "next-rebuild/explore.html": ["data-sort", "popular"],
+    "next-rebuild/short-videos.html": ["data-like", "data-save", "tiknation-media-access", "post_likes", "saved_creator_posts"],
+    "next-rebuild/security.html": ["securitySummary"],
+    "next-rebuild/creator-analytics.html": ["categoryBreakdown", "renderCategories"],
+    "next-rebuild/community-activities.html": ["Upcoming", "Completed", "community_challenge_participants"],
+    "next-rebuild/founder-command-center.html": ["platformSnapshot", "loadSnapshot"],
+    "supabase/migrations/20261201153000_add_profile_featured_posts.sql": [
+        "enable row level security", "revoke all", "grant select, insert, update, delete to authenticated",
+        "profile_featured_posts_owner_insert", "profile_featured_posts_owner_update",
+        "profile_featured_posts_owner_delete", "auth.uid()",
+    ],
+}
+failed = []
+for filename, markers in checks.items():
+    path = Path(filename)
+    if not path.is_file():
+        failed.append(f"Missing required file: {filename}")
+        continue
+    content = path.read_text(encoding="utf-8")
+    for marker in markers:
+        if marker.casefold() not in content.casefold():
+            failed.append(f"{filename}: missing required feature/security marker {marker!r}")
+if failed:
+    print("TikNation expansion regression checks failed:")
+    print("\\n".join(f"- {item}" for item in failed))
+    sys.exit(1)
+print(f"Passed {sum(len(v) for v in checks.values())} feature/security assertions across {len(checks)} files.")
