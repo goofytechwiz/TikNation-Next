@@ -280,3 +280,35 @@ The readiness note above was written while the documentation commit's Pages depl
 - Supabase security, performance, and health advisor checks completed. No performance or health warnings were returned. One security warning remains: leaked-password protection is disabled. The organization is on the Free plan.
 
 This confirms source checks and deployment are green. It does **not** change the manual end-to-end verification gates above, so the beta release decision remains **NOT READY** until those tests and external email/device prerequisites are completed.
+
+
+## TikNation expansion delivery — 2026-12-01
+
+Latest expansion revision: `375db45f979ff305a0b29c74badaa7371e898c8c`.
+
+### Delivered to the repository and Supabase
+
+- Home/community feed: recommended ranking based on recency, engagement, and followed creators; a Following-only filter; private save and repost actions for published creator posts.
+- Messaging: private group conversations, participant-only reads, sender-only inserts, recipient/block eligibility checks, and notifications to the other participants. Existing one-to-one messaging remains in place.
+- Creator Studio: existing private drafts, media library, and analytics remain available; added creator achievement milestones with private earned-award records and notifications.
+- LIVE: added a private Saved LIVE history page backed by the user's own bookmarks. The current LiveKit edge function does not implement recording/egress, so this is session history—not a replay player.
+- Communities: added group polls with 2–6 options, one vote per member, member-only visibility, and protection against changing options after voting begins. Existing groups and events remain available.
+- Trust and Safety: retained existing report, appeal, privacy, and moderator tooling; Community Moderator/Senior Moderator probation remains read-only for the first 30 days.
+- Rewards: creator-post milestones are awarded by a database trigger; awards are private to the account and trigger recipient notifications.
+
+### Database safeguards and checks
+
+- RLS is enabled on all new public tables. Client access is limited to owner/participant/member actions; group conversation membership is created through an authenticated, eligibility-checking RPC.
+- Foreign-key indexes were added for the new expansion tables.
+- Supabase Security Advisor continues to report two authenticated SECURITY DEFINER RPC warnings for the group-conversation creator and Saved LIVE history functions. Both functions use an empty search_path, require auth.uid(), and constrain operations to eligible participants or the caller's own saved sessions. These are intentional privileged RPCs and still merit code review.
+- The existing leaked-password protection warning remains open (requires a Supabase plan that supports it). The 11 RLS-enabled/no-policy notices remain server-only tables with no direct client grants.
+- New-page inline JavaScript checks passed. Quality-gates run for revision `375db45f979ff305a0b29c74badaa7371e898c8c`: **success**. GitHub Pages deployment for that revision: **success**.
+
+### Explicit limitations and release gates
+
+- Automatic scheduled publishing is not enabled: the project does not currently have a configured scheduler/cron worker to publish queued posts safely.
+- Recorded LIVE replays are not enabled: the current LiveKit integration does not start or store recordings. Saved LIVE currently preserves session history only.
+- The new multi-user flows still need real two-account testing, and all pages need Android/desktop interaction testing. Automated source checks and successful deployment are not end-to-end proof.
+- Paid subscriptions and creator payouts remain unintegrated.
+
+**Release decision remains NOT READY for external beta** until real-account/device testing and the Auth security configuration decision are completed.
