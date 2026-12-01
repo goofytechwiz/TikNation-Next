@@ -763,7 +763,7 @@ button:disabled{opacity:.55;cursor:not-allowed;filter:saturate(.55)}
 </section>
 <section class="view tn-membership-studio" id="view-membership-studio">
 <div class="tn-studio-hero"><div><small>CREATOR CONTROL ROOM · MEMBERSHIPS</small><h2>Your community.<br/><em>Your membership.</em></h2><p>Shape a free subscriber experience and, when ready, offer optional paid membership benefits. You stay in control.</p></div><div class="tn-studio-emblem">♛</div></div>
-<div class="tn-studio-metrics"><article><small>FREE SUBSCRIBERS</small><strong>—</strong><span>Connected audience</span></article><article><small>PAID MEMBERS</small><strong>—</strong><span>Optional memberships</span></article><article><small>ESTIMATED EARNINGS</small><strong>—</strong><span>Available after billing setup</span></article></div>
+<div class="tn-studio-metrics"><article><small>FREE SUBSCRIBERS</small><strong id="tnMembershipFreeCount">—</strong><span>Active subscribers</span></article><article><small>PAID MEMBERS</small><strong>—</strong><span>Optional memberships</span></article><article><small>ESTIMATED EARNINGS</small><strong>—</strong><span>Available after billing setup</span></article></div>
 <div class="tn-studio-grid">
 <article class="tn-studio-panel tn-studio-free"><div class="tn-studio-panel-head"><span>✦</span><div><small>OPEN TO EVERYONE</small><h3>Free subscriber experience</h3></div></div><p>Choose what people receive when they subscribe for free.</p><ul><li>Creator announcements and updates</li><li>Optional LIVE alerts</li><li>Public community conversations</li></ul><div class="tn-studio-chip">Free · No payment details required</div></article>
 <article class="tn-studio-panel tn-studio-paid"><div class="tn-studio-panel-head"><span>♛</span><div><small>OPTIONAL · CREATOR-DEFINED</small><h3>Paid membership tiers</h3></div></div><p>Design extra benefits for people who choose to support your work.</p><ul><li>Exclusive posts, videos, or behind-the-scenes</li><li>Special member badge and recognition</li><li>Optional members-only LIVE or group space</li></ul><div class="tn-studio-chip">Pricing and billing setup not connected</div></article>
@@ -789,7 +789,7 @@ Special member recognition</textarea>
 </div>
 </div>
 <div class="tn-studio-tab-panel" id="tn-membership-members-panel" hidden>
-<div class="tn-subscriber-manager"><div><small>CREATOR AUDIENCE</small><h4>Subscriber management</h4><p>When free subscriptions are connected, you’ll be able to see your audience and manage subscription preferences here.</p></div><div class="tn-subscriber-empty"><span>✦</span><h4>Subscriber records aren’t connected yet</h4><p>No subscriber names, counts, or paid-member records are being displayed because the membership database workflow has not been activated.</p></div><div class="tn-subscriber-tools"><article><b>Free subscribers</b><span>Awaiting secure subscription records</span></article><article><b>Paid members</b><span>Unavailable until billing is approved and connected</span></article><article><b>Member controls</b><span>Notification preferences, cancellations, and moderation tools still need implementation</span></article></div></div>
+<div class="tn-subscriber-manager"><div class="tn-subscriber-manager-head"><div><small>CREATOR AUDIENCE · LIVE DATABASE</small><h4>Your free subscribers</h4><p>See active subscribers. Private accounts are shown without profile details, and blocked connections are excluded.</p></div><button type="button" class="action" onclick="loadCreatorMembershipDashboard()">↻ Refresh list</button></div><div class="tn-subscriber-tools"><article><b>Free subscribers</b><span>Connected to secure subscription records</span></article><article><b>Paid members</b><span>Unavailable until secure billing and payouts are connected</span></article><article><b>Subscriber privacy</b><span>Private profile details are hidden; subscriber notification preferences remain private</span></article></div><div id="tnCreatorSubscriberStatus" class="muted" aria-live="polite">Sign in to view your subscriber list.</div><div id="tnCreatorSubscriberList" class="tn-creator-subscriber-list"><div class="tn-subscriber-empty"><span>✦</span><h4>Your subscriber community will appear here</h4><p>Only real, active free subscriptions are shown.</p></div></div></div>
 </div>
 <div class="tn-studio-tab-panel" id="tn-membership-payout-panel" hidden>
 <div class="tn-payout-panel"><div><small>CREATOR PAYOUT READINESS</small><h4>Set up earnings safely</h4><p>TikNation has not connected a payment or payout provider. No banking or tax details are requested here.</p></div><div class="tn-payout-steps"><article><span>01</span><div><b>Choose a payment partner</b><p>Compare supported recurring billing, checkout, refunds, disputes, and platform fees.</p><em>Provider not selected</em></div></article><article><span>02</span><div><b>Creator identity verification</b><p>Confirm age and identity requirements with the provider before payouts are enabled.</p><em>Not started</em></div></article><article><span>03</span><div><b>Tax and payout details</b><p>Collect required tax forms and payout destination only through the provider’s secure onboarding.</p><em>Not started</em></div></article><article><span>04</span><div><b>Test billing and creator statements</b><p>Verify receipts, renewal notices, cancellations, refunds, disputes, fees, and payout reconciliation.</p><em>Not started</em></div></article></div><div class="tn-payout-warning"><span>🛡</span><p><b>Nothing can be charged or paid out yet.</b> This page is a readiness guide only. Do not enter card, bank, or tax information into TikNation until an approved secure provider flow is connected.</p></div></div>
@@ -1010,8 +1010,38 @@ async function loadTikNotifications(){
 async function markTikNotificationRead(id){if(!tikSupabase||!tikSession)return;const r=await tikSupabase.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id).eq("recipient_id",tikSession.user.id);if(r.error){toast("Could not update notification.");return;}await loadTikNotifications();}
 async function markAllTikNotificationsRead(){if(!tikSupabase||!tikSession){await loadTikNotifications();return;}const r=await tikSupabase.from("notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",tikSession.user.id).is("read_at",null);if(r.error){toast("Could not update notifications.");return;}await loadTikNotifications();toast("All notifications marked as read.");}
 
+
+async function loadCreatorMembershipDashboard(){
+ const holder=document.getElementById("tnCreatorSubscriberList"),status=document.getElementById("tnCreatorSubscriberStatus"),countEl=document.getElementById("tnMembershipFreeCount");
+ if(!holder||!status)return;
+ const userId=tikSession?.user?.id;
+ if(!tikSupabase||!userId){status.textContent="Sign in to view your subscriber list.";holder.innerHTML='<div class="tn-subscriber-empty"><span>✦</span><h4>Creator sign-in required</h4><p>Sign in to see your active free subscribers.</p><button class="action primary" onclick="openTikAuth()">Sign in / Join</button></div>';if(countEl)countEl.textContent="—";return;}
+ status.textContent="Loading your active subscriber list…";holder.innerHTML='<div class="tn-subscriber-empty"><span>✧</span><h4>Connecting to your community</h4><p>Loading verified subscription records.</p></div>';
+ try{
+  const [listResult,countResult]=await Promise.all([
+   tikSupabase.rpc("tiknation_creator_free_subscribers"),
+   tikSupabase.from("creator_subscriptions").select("subscriber_id",{count:"exact",head:true}).eq("creator_id",userId).eq("is_active",true)
+  ]);
+  if(listResult.error)throw listResult.error;
+  if(countResult.error)throw countResult.error;
+  const rows=listResult.data||[],count=Number.isFinite(countResult.count)?countResult.count:rows.length;
+  if(countEl)countEl.textContent=String(count);
+  status.textContent=count+" active free "+(count===1?"subscriber":"subscribers")+(count>rows.length?" · showing the latest "+rows.length:"");
+  if(!rows.length){holder.innerHTML='<div class="tn-subscriber-empty"><span>✦</span><h4>Your subscriber galaxy is waiting</h4><p>When people subscribe to your public creator profile for free, they’ll appear here.</p></div>';return;}
+  holder.innerHTML=rows.map(row=>{
+   const name=tikEscape(row.display_name||"TikNation member"),handle=row.is_private?"":(row.username?"@"+row.username:""),avatar=row.is_private?"":tikSafeUrl(row.avatar_url);
+   const visual=avatar?'<img src="'+tikEscape(avatar)+'" alt="" loading="lazy">':'<span>'+(row.is_private?"🔒":"✦")+'</span>';
+   const date=row.subscribed_at?new Date(row.subscribed_at).toLocaleDateString():"";
+   return '<article class="tn-creator-subscriber-card"><div class="tn-creator-subscriber-avatar">'+visual+'</div><div class="tn-creator-subscriber-info"><b>'+name+'</b>'+(handle?'<small>'+tikEscape(handle)+'</small>':'<small>'+(row.is_private?"Profile details hidden":"TikNation member")+'</small>')+'<small>Subscribed '+tikEscape(date)+'</small></div><span class="tn-creator-subscriber-active">ACTIVE</span></article>';
+  }).join("");
+ }catch(error){
+  status.textContent="Your subscriber list could not load.";
+  holder.innerHTML='<div class="tn-subscriber-empty"><span>⚠</span><h4>Could not load subscribers</h4><p>'+tikEscape(error?.message||"Please try again.")+'</p><button class="action" onclick="loadCreatorMembershipDashboard()">Try again</button></div>';
+ }
+}
+
 // Membership workbench: preview-only until server-side membership services are approved and connected.
-function showMembershipPanel(name,button){const panels={tier:'tn-membership-tier-panel',members:'tn-membership-members-panel',payout:'tn-membership-payout-panel'};Object.entries(panels).forEach(([key,id])=>{const panel=document.getElementById(id);if(panel)panel.hidden=key!==name;});document.querySelectorAll('.tn-studio-tab').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',active?'true':'false');});}
+function showMembershipPanel(name,button){const panels={tier:'tn-membership-tier-panel',members:'tn-membership-members-panel',payout:'tn-membership-payout-panel'};Object.entries(panels).forEach(([key,id])=>{const panel=document.getElementById(id);if(panel)panel.hidden=key!==name;});document.querySelectorAll('.tn-studio-tab').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-selected',active?'true':'false');});if(name==='members')loadCreatorMembershipDashboard();}
 function previewMembershipTier(){const name=(document.getElementById('tnTierName')?.value||'').trim()||'Your membership';const raw=document.getElementById('tnTierPrice')?.value||'';const price=Number(raw);const priceText=raw!==''&&Number.isFinite(price)&&price>=0.99&&price<=99.99?'$'+price.toFixed(2):'Price not set';const benefits=(document.getElementById('tnTierBenefits')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean).slice(0,8);const nameEl=document.getElementById('tnTierPreviewName'),priceEl=document.getElementById('tnTierPreviewPrice'),list=document.getElementById('tnTierPreviewBenefits');if(nameEl)nameEl.textContent=name;if(priceEl)priceEl.textContent=priceText;if(list){list.replaceChildren();(benefits.length?benefits:['Add benefits in the designer']).forEach(item=>{const li=document.createElement('li');li.textContent=item;list.appendChild(li);});}}
 function saveMembershipTierDraft(){const name=(document.getElementById('tnTierName')?.value||'').trim();const price=Number(document.getElementById('tnTierPrice')?.value);const benefits=(document.getElementById('tnTierBenefits')?.value||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(!name){toast('Add a name for this tier first.');return;}if(!Number.isFinite(price)||price<0.99||price>99.99){toast('Choose a monthly preview price from $0.99 to $99.99.');return;}try{localStorage.setItem('tiknation_membership_tier_preview_v1',JSON.stringify({name,price:Number(price.toFixed(2)),benefits:benefits.slice(0,8),savedAt:new Date().toISOString()}));toast('Browser draft saved on this device. It is not published.');}catch(e){toast('This browser could not save the draft.');}}
 function resetMembershipTierDraft(){const name=document.getElementById('tnTierName'),price=document.getElementById('tnTierPrice'),benefits=document.getElementById('tnTierBenefits');if(name)name.value='Dreamer Plus';if(price)price.value='4.99';if(benefits)benefits.value='Exclusive creator updates\\nBehind-the-scenes content\\nSpecial member recognition';previewMembershipTier();toast('Preview reset.');}
@@ -1106,7 +1136,7 @@ async function loadMyCreatorSubscriptions(){
 }
 function openSubscribedCreator(id){if(creatorById.has(String(id))){navigate("discover");viewCreatorById(id);}else{navigate("discover");toast("This creator isn't currently in the published creator directory.");}}
 
-function navigate(name){const target=document.getElementById('view-'+name);if(!target){toast('That TikNation section is not available yet.');return;}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v===target));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='profile'||name==='settings')renderTikAccount();if(name==='subscribers')loadMyCreatorSubscriptions();if(name==='notifications')loadTikNotifications();if(name==='messages')loadTikMessages();if(name==='gifts'&&window.loadTikNationGiftDashboard)void window.loadTikNationGiftDashboard();window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+name)}
+function navigate(name){const target=document.getElementById('view-'+name);if(!target){toast('That TikNation section is not available yet.');return;}document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v===target));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));if(name==='profile'||name==='settings')renderTikAccount();if(name==='subscribers')loadMyCreatorSubscriptions();if(name==='membership-studio')loadCreatorMembershipDashboard();if(name==='notifications')loadTikNotifications();if(name==='messages')loadTikMessages();if(name==='gifts'&&window.loadTikNationGiftDashboard)void window.loadTikNationGiftDashboard();window.scrollTo({top:0,behavior:'smooth'});history.replaceState(null,'','#'+name)}
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
 function follow(btn){const on=btn.dataset.followed==='yes';btn.dataset.followed=on?'no':'yes';btn.textContent=on?'＋ Follow':'✓ Following';const active=document.querySelector('.feed-tab.active');if(active&&active.textContent.toLowerCase().includes('following'))setFeedTab(active,'following');toast(on?'Unfollowed creator':'You are following this creator')}
 let discoverCategory='all',modalCreator='';
@@ -1390,7 +1420,16 @@ loadTikSettings();
 .tn-my-subscription-card label{display:flex;align-items:center;gap:8px;color:#d8d3ef;font-size:12px}.tn-my-subscription-card input{accent-color:#72f5ed}
 @media(max-width:620px){.tn-my-subscriptions-grid{grid-template-columns:1fr}.creator-modal-membership-actions .action{flex:1}}
 </style>
-</body></html>
+<style id="tn-creator-subscriber-dashboard">
+.tn-subscriber-manager-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.tn-creator-subscriber-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tn-creator-subscriber-card{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(125deg,#ffffff0a,#72f5ed08)}
+.tn-creator-subscriber-avatar{width:46px;height:46px;border-radius:16px;overflow:hidden;display:grid;place-items:center;flex:0 0 46px;background:linear-gradient(135deg,#72f5ed,#a58aff,#ff76c8);color:#111;font-size:20px}
+.tn-creator-subscriber-avatar img{width:100%;height:100%;object-fit:cover}
+.tn-creator-subscriber-info{min-width:0;flex:1}.tn-creator-subscriber-info b,.tn-creator-subscriber-info small{display:block;overflow-wrap:anywhere}.tn-creator-subscriber-info b{font-size:14px}.tn-creator-subscriber-info small{font-size:11px;color:#aaa6c7;margin-top:3px}
+.tn-creator-subscriber-active{font-size:9px;letter-spacing:.08em;color:#72f5ed;border:1px solid #72f5ed55;border-radius:99px;padding:5px 7px;flex-shrink:0}
+@media(max-width:620px){.tn-creator-subscriber-list{grid-template-columns:1fr}.tn-creator-subscriber-card{padding:12px}}
+</style></body></html>
 <style>
 /* COLOR & WONDER PASS — brighter accents, playful motion, and a visible safety path */
 :root{--coral:#ff987d;--sun:#ffd36e;--mint:#7df7c7;--sky:#73bfff;--lilac:#c5a0ff;--berry:#ff79bd}
