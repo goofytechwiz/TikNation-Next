@@ -436,3 +436,17 @@ The primary TikNation sign-in flow now checks Supabase Auth's authenticator assu
 The automated regression suite now checks for the MFA assurance-level gate, TOTP challenge and verification calls, pending-factor state, and sign-out handling. These are source-level safeguards only. A real enrolled-account test is still required to verify first-factor login, correct/incorrect TOTP codes, reload while pending, cancellation, password reset with MFA, and successful access after `aal2`.
 
 **Important scope:** this adds the missing MFA challenge step to the main email/password sign-in UI. It does not replace backend authorization checks; privileged database and Edge Function operations must continue to enforce their own AAL2 and role requirements.
+
+
+### Signup, sign-in, MFA, and recovery review — 2026-12-01
+A code and live-database review was completed for the current account flow:
+- The signup UI requires an email, username, date of birth, a 24+ character invitation code, and a password meeting the app's 12-character mixed-character rule. The database independently enforces the 13+ age floor and a valid, unexpired, unrevoked, unused invitation bound to the same email. The invitation is redeemed atomically on account creation; the raw invite code is removed from auth metadata.
+- The database stores date of birth in the private age-assurance table and removes the birthday from user-editable auth metadata after storing it.
+- When Supabase returns no session after signup, the UI tells the applicant to confirm their email before signing in. Email confirmation behavior still needs a real inbox test; the available project tools do not expose the Auth provider configuration for a direct read.
+- The main sign-in flow calls the session activation gate, checks the authenticator assurance level, and requires a verified TOTP challenge before treating an enrolled account as signed in at AAL2. The standalone sign-in page returns to the main app, where the same session gate runs.
+- Password reset requests use Supabase's reset email flow. The password-recovery auth event opens the new-password form, which validates the password and updates the account. The security page supports TOTP enrollment, challenge/verification, and signing out other sessions.
+- Added CI source assertions for these signup, MFA, and recovery paths. These checks verify that critical code paths remain present; they do not prove email deliverability, actual OTP delivery, or successful real-user login.
+
+**Configuration caveat:** Supabase's current documentation states that leaked-password protection is available on the Pro plan and above. The project advisor still reports it disabled. This is a plan/configuration decision, not a code fix; do not claim this protection is active until the setting is enabled and the advisor clears. CAPTCHA protection and email-confirmation settings also need confirmation in the live Auth configuration and real-email testing.
+
+**Still required:** Test an invited account end to end (valid and invalid invite, email confirmation, sign-in, wrong and correct TOTP, password reset, and session revocation) using a separate test mailbox and account. Do not use the Founder account for destructive or repeated signup tests.
