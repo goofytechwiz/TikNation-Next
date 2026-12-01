@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080719"><title>Saved Creations · TikNation</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080719;--panel:#15132a;--ink:#f7f5ff;--muted:#aaa6c7;--cyan:#72f5ed;--violet:#a58aff;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#29205a 0,transparent 38%),radial-gradient(ellipse at 95% 15%,#35164b 0,transparent 30%),var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}.shell{max-width:900px;margin:auto;padding:20px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}.brand{font-weight:900;font-size:20px}.brand span{color:var(--cyan)}a,.btn{color:var(--cyan);text-decoration:none}.btn,button{border:1px solid var(--line);background:#ffffff09;color:var(--ink);border-radius:12px;padding:10px 14px;font:inherit;font-weight:750;cursor:pointer}.hero{margin:22px 0;padding:24px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(120deg,#17142f,#142d3b)}h1{margin:5px 0;font-size:clamp(28px,6vw,42px)}.muted{color:var(--muted)}.status{padding:12px 14px;border-radius:12px;background:#17152a;color:#cfc9e4;margin-top:14px}.list{display:grid;gap:14px}.post{padding:17px;border:1px solid var(--line);border-radius:18px;background:#ffffff08}.post h2{font-size:19px;margin:10px 0 5px}.post p{white-space:pre-wrap}.post img,.post video{width:100%;max-height:440px;object-fit:contain;border-radius:12px;background:#05050b}.meta{color:var(--muted);font-size:12px}.empty{padding:35px;text-align:center;border:1px dashed var(--line);border-radius:18px;color:var(--muted)}button:hover,.btn:hover{border-color:var(--violet)}@media(max-width:520px){.hero{padding:18px}.post{padding:14px}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand">Tik<span>Nation</span> · Saved Creations</div><div><a class="btn" href="../next/index.html">← Back to TikNation</a></div></header>
+<section class="hero"><div class="muted">YOUR PRIVATE COLLECTION</div><h1>Saved Creations ✦</h1><p class="muted">Keep the posts you want to find again. Only you can see this collection.</p><div id="status" class="status" role="status" aria-live="polite">Checking your account…</div></section>
+<section id="list" class="list"><div class="empty">Loading your saved creations…</div></section>
+</main>
+<script>
+(()=> {
+const URL="https://mekzfezaefcimxncklfj.supabase.co";
+const KEY="sb_publishable_Cr0ssF3pEz5lE08KwvyacQ_dKC2IUbQ";
+const db=window.supabase?.createClient?window.supabase.createClient(URL,KEY):null;
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=v=>{try{const u=new URL(v);return ["https:","http:"].includes(u.protocol)?u.href:""}catch{return ""}};
+function say(v,error=false){$("status").textContent=v;$("status").style.color=error?"#ffb9c9":"#cfc9e4"}
+async function load(){
+ if(!db){say("TikNation services could not load. Refresh and try again.",true);return}
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){say("Sign in to view your private saved creations.");$("list").innerHTML='<div class="empty"><a href="../next/index.html">Return to TikNation and sign in.</a></div>';return}
+ say("Loading your private collection…");
+ const {data:rows,error}=await db.from("saved_creator_posts").select("post_id,created_at,creator_posts(id,created_at,user_id,username,title,description,media_path,media_type,status,moderation_hidden)").eq("user_id",session.user.id).order("created_at",{ascending:false}).limit(100);
+ if(error){say("Could not load saved creations: "+error.message,true);return}
+ const posts=(rows||[]).map(r=>Array.isArray(r.creator_posts)?r.creator_posts[0]:r.creator_posts).filter(p=>p&&p.status==="published"&&!p.moderation_hidden);
+ if(!posts.length){say("Your collection is ready. Save a creator post and it will appear here.");$("list").innerHTML='<div class="empty">Nothing saved yet. Browse the community and tap “Save” on a creation you want to keep.</div>';return}
+ const ids=posts.map(p=>p.id);
+ const [profilesRes,mediaRes]=await Promise.all([
+  db.from("profiles").select("id,username,display_name").in("id",posts.map(p=>p.user_id)),
+  db.functions.invoke("tiknation-media-access",{body:{post_ids:ids}})
+ ]);
+ const profiles=profilesRes.data||[];
+ const media=new Map((mediaRes.data?.items||[]).filter(x=>x?.post_id&&x?.signed_url).map(x=>[x.post_id,x.signed_url]));
+ $("list").innerHTML=posts.map(p=>{
+  const profile=profiles.find(x=>x.id===p.user_id);
+  const author=profile?.display_name||profile?.username||p.username||"Creator";
+  const url=safeUrl(media.get(p.id));
+  let mediaHtml="";
+  if(url&&p.media_type?.startsWith("image/"))mediaHtml='<img loading="lazy" src="'+esc(url)+'" alt="'+esc(p.title||"Saved creation")+'">';
+  else if(url&&p.media_type?.startsWith("video/"))mediaHtml='<video controls playsinline preload="metadata" src="'+esc(url)+'"></video>';
+  else if(url&&p.media_type?.startsWith("audio/"))mediaHtml='<audio controls src="'+esc(url)+'"></audio>';
+  return '<article class="post"><div class="meta">By '+esc(author)+' · Saved '+new Date(rows.find(r=>r.post_id===p.id)?.created_at||Date.now()).toLocaleDateString()+'</div><h2>'+esc(p.title||"Untitled creation")+'</h2><p>'+esc(p.description||"")+'</p>'+mediaHtml+'<div style="margin-top:12px"><button data-remove="'+esc(p.id)+'">Remove from saved</button></div></article>';
+ }).join("");
+ $("list").querySelectorAll("[data-remove]").forEach(button=>button.addEventListener("click",async()=>{
+  button.disabled=true;
+  const {error}=await db.from("saved_creator_posts").delete().eq("user_id",session.user.id).eq("post_id",button.dataset.remove);
+  if(error){say("Could not remove this saved item: "+error.message,true);button.disabled=false;return}
+  say("Removed from your saved collection.");await load();
+ }));
+ say(posts.length+" saved creation"+(posts.length===1?"":"s")+". This list is private to your account.");
+}
+load().catch(e=>say("Could not load saved creations: "+(e.message||"Try again."),true));
+})();
+</script></body></html>
