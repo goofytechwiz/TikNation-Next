@@ -394,6 +394,7 @@ Added `scripts/check-expansion-regressions.py` to CI. It asserts the presence of
 | Area | Test accounts / action | Required pass condition |
 |---|---|---|
 | Signup & login | New invited account; unverified then verified email | Invite gate enforced; confirmation required; no user enumeration |
+| MFA sign-in | Account with verified TOTP; correct/incorrect code; reload and cancel | No signed-in UI before AAL2; correct code completes login; cancel signs out local session |
 | Profile privacy | Public creator, private creator, accepted follower, non-follower | Featured posts visible only where profile access is allowed |
 | Blocking | Block in both directions; try profile and media access | Blocked relationship cannot view restricted profile/media or interact |
 | Featured posts | Owner adds/removes/reorders 3 posts; try unpublished/hidden/other-user post | Only owner-owned published visible posts can be featured; no fourth slot |
