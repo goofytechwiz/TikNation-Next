@@ -61,7 +61,7 @@ const { spawn } = require("node:child_process");
     await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", route => route.abort());
     await page.goto("http://127.0.0.1:4173/next/index.html", { waitUntil: "domcontentloaded" });
     await page.evaluate(() => openTikAuth("signin"));
-    await page.getByRole("button", { name: /new to tiknation\? create an account/i }).click();
+    await page.evaluate(() => openTikAuth("signup"));
     await page.locator("#tikAuthEmail").fill("browser-test@example.invalid");
     await page.locator("#tikAuthUsername").fill("BrowserTester");
     await page.locator("#tikAuthPassword").fill("StrongPassword!2026");
