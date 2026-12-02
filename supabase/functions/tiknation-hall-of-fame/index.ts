@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
     for (const b of blocksResult.data ?? []) blockedIds.add(b.blocker_id === viewerId ? b.blocked_id : b.blocker_id);
     const visible = profiles.filter((p) => !privateIds.has(p.id) && !blockedIds.has(p.id));
     const profileMap = new Map(visible.map((p) => [p.id, p]));
-    const ids = visible.map((p) => p.id);
+    const ids = profiles.map((p) => p.id);
     const metrics = new Map<string, Metric>(ids.map((id) => [id, blank()]));
     const since = new Date(Date.now() - 30 * 86400000).toISOString();
     if (ids.length) {
@@ -104,7 +104,7 @@ Deno.serve(async (req: Request) => {
       const p = profileMap.get(id)!;
       return { username: p.username || "creator", display_name: p.display_name || p.username || "TikNation creator", avatar_url: p.avatar_url, is_you: id === viewerId };
     };
-    const board = (recent: boolean) => [...metrics.entries()].filter(([, m]) => recent ? m.recent > 0 : m.points > 0)
+    const board = (recent: boolean) => [...metrics.entries()].filter(([id, m]) => profileMap.has(id) && (recent ? m.recent > 0 : m.points > 0))
       .sort((a, b) => (recent ? b[1].recent - a[1].recent : b[1].points - a[1].points)).slice(0, 10)
       .map(([id, m], i) => ({ ...person(id), position: i + 1, score: recent ? m.recent : m.points, posts: m.posts, likes: m.likes, comments: m.comments, reposts: m.reposts }));
     const giftBoard = (period: "week" | "month" | "all") => [...totals[period].entries()].filter(([, v]) => v.coins > 0)
