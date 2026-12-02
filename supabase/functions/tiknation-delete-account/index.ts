@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { RoomServiceClient } from "npm:livekit-server-sdk@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://goofytechwiz.github.io",
@@ -85,11 +86,15 @@ Deno.serve(async (req: Request) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
 
-    const { data: profile } = await admin
+    const { data: profile, error: profileError } = await admin
       .from("profiles")
       .select("username")
       .eq("id", user.id)
       .maybeSingle();
+    if (profileError) {
+      console.error("Account deletion profile lookup failed:", profileError.code);
+      return json({ error: "We couldn't verify your TikNation profile. No account was deleted." }, 500);
+    }
 
     // Remove user-owned Storage objects first; Supabase Auth refuses to delete
     // users who still own Storage objects. If cleanup fails, stop before deleting Auth.
@@ -126,9 +131,66 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    // Clear restrictive optional references before Auth deletion.
-    await admin.from("battle_matches").update({ current_turn: null }).eq("current_turn", user.id);
-    await admin.from("battle_matches").update({ winner_id: null }).eq("winner_id", user.id);
+    // End every active LIVE session owned by this account and remove the account
+    // from any other active room before Auth deletion. Fail closed if LiveKit
+    // cannot confirm the disconnect.
+    const { data: activeSessions, error: sessionsError } = await admin
+      .from("live_sessions").select("id,room_name,creator_id").eq("status", "live");
+    if (sessionsError) {
+      console.error("Account deletion LIVE session lookup failed:", sessionsError.code);
+      return json({ error: "We couldn't safely check your active LIVE connections. No account was deleted." }, 500);
+    }
+    if ((activeSessions ?? []).length > 0) {
+      const livekitUrl = Deno.env.get("LIVEKIT_URL");
+      const livekitApiKey = Deno.env.get("LIVEKIT_API_KEY");
+      const livekitApiSecret = Deno.env.get("LIVEKIT_API_SECRET");
+      if (!livekitUrl || !livekitApiKey || !livekitApiSecret) {
+        return json({ error: "LIVE disconnect is temporarily unavailable. No account was deleted; please contact support." }, 503);
+      }
+      const rooms = new RoomServiceClient(
+        livekitUrl.replace(/^wss:/i, "https:").replace(/^ws:/i, "http:"),
+        livekitApiKey, livekitApiSecret,
+      );
+      for (const session of activeSessions ?? []) {
+        try {
+          if (session.creator_id === user.id) {
+            await rooms.deleteRoom(session.room_name);
+            const { error: endError } = await admin.from("live_sessions")
+              .update({ status: "ended", ended_at: new Date().toISOString() })
+              .eq("id", session.id).eq("status", "live");
+            if (endError) throw endError;
+          } else {
+            const participants = await rooms.listParticipants(session.room_name);
+            if (participants.some((participant) => participant.identity === user.id)) {
+              await rooms.removeParticipant(session.room_name, user.id);
+            }
+          }
+        } catch (roomError) {
+          console.error("Account deletion LIVE disconnect failed:", session.id,
+            roomError instanceof Error ? roomError.message : "unknown");
+          return json({ error: "We couldn't safely disconnect every LIVE session. Your account has not been deleted; please retry or contact support." }, 503);
+        }
+      }
+    }
+
+    // Remove user-owned records that predate the Auth foreign-key cleanup.
+    // Retained moderation/support records are anonymized by ON DELETE SET NULL.
+    const cleanupResults = await Promise.all([
+      admin.from("creator_posts").delete().eq("user_id", user.id),
+      admin.from("creator_subscription_preferences").delete().eq("creator_id", user.id),
+      admin.from("live_battle_results").delete().or(`host_id.eq.${user.id},opponent_id.eq.${user.id}`),
+      admin.from("account_appeals").delete().eq("user_id", user.id),
+      admin.from("profiles").delete().eq("id", user.id),
+      profile?.username
+        ? admin.from("public_verified_creators").delete().eq("username", profile.username)
+        : Promise.resolve({ error: null }),
+      admin.from("battle_matches").update({ winner_id: null }).eq("winner_id", user.id),
+    ]);
+    const cleanupFailure = cleanupResults.find((result) => result.error);
+    if (cleanupFailure?.error) {
+      console.error("Account deletion owned-data cleanup failed:", cleanupFailure.error.code ?? cleanupFailure.error.message);
+      return json({ error: "We couldn't safely remove all account-owned data. Your sign-in account is still present; please contact support before retrying." }, 500);
+    }
 
     const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);
     if (deleteError) {
@@ -136,14 +198,10 @@ Deno.serve(async (req: Request) => {
       return json({ error: "TikNation couldn't complete account deletion. Your sign-in account is still present; please contact support before retrying." }, 500);
     }
 
-    // These older content tables intentionally do not have Auth foreign keys.
-    await admin.from("creator_posts").delete().eq("user_id", user.id);
-    await admin.from("profiles").delete().eq("id", user.id);
-    if (profile?.username) {
-      await admin.from("public_verified_creators").delete().eq("username", profile.username);
-    }
-
-    return json({ success: true, message: "Your TikNation account and associated account data have been deleted." });
+    return json({
+      success: true,
+      message: "Your TikNation account and account-owned data have been deleted. Certain safety, moderation, and support records may be retained with your account identity detached.",
+    });
   } catch (error) {
     console.error("Unexpected account deletion error:", error instanceof Error ? error.name : "unknown");
     return json({ error: "Something went wrong while deleting your account. Please try again or contact TikNation support." }, 500);
