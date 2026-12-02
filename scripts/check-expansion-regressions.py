@@ -4,9 +4,9 @@ import sys
 checks = {
     "next-rebuild/profile-studio.html": ["profile_featured_posts", "Featured creations"],
     "next-rebuild/hall-of-fame.html": ["Hall of Fame & Ranks", "MVP Creators", "Rising Stars", "Top Gift Supporters", "virtual test coins", "no payment processor is connected"],
-    "supabase/functions/tiknation-hall-of-fame/index.ts": ["auth.getUser", "recipient_credited_at", "private_account", "security_state", "points", "recent"],
+    "supabase/functions/tiknation-hall-of-fame/index.ts": ["auth.getUser", "recipient_credited_at", "private_account", "security_state", "points", "recent", "seasonPoints", "seasonComments", "seasonalBoards", "Season MVP", "Community Champion", "awards_are_provisional"],
     "next/index.html": [
-        "profile_featured_posts", "FEATURED CREATION", "getAuthenticatorAssuranceLevel",
+        "profile_featured_posts", "FEATURED CREATION", "creatorModalSeasonal", "rank.awards", "getAuthenticatorAssuranceLevel",
         "mfa.challenge", "mfa.verify", "tikPendingMfaFactors", "cancelTikMfa", "SIGNED_OUT",
         "async function activateTikSession", "async function verifyTikMfaCode",
         "tikSupabase.auth.signUp", "beta_invite_code", "resetPasswordForEmail",
@@ -20,6 +20,8 @@ checks = {
     "next-rebuild/creator-analytics.html": ["categoryBreakdown", "renderCategories"],
     "next-rebuild/community-activities.html": ["Upcoming", "Completed", "canJoin", "community_challenge_participants"],
     "next-rebuild/founder-command-center.html": ["platformSnapshot", "loadSnapshot"],
+    "next-rebuild/hall-of-fame.html": ["Seasonal Honors", "seasonMvp", "seasonRising", "seasonCommunity", "provisional leaders", "virtual test coins"],
+    "next/live-worlds.html": ["live-seasonal-badge", "m.rank?.awards", "rank.awards"],
     "supabase/migrations/20261201153000_add_profile_featured_posts.sql": [
         "enable row level security", "revoke all", "grant select, insert, update, delete on public.profile_featured_posts to authenticated",
         "profile_featured_posts_owner_insert", "profile_featured_posts_owner_update",
