@@ -4,6 +4,7 @@ const { spawn } = require("node:child_process");
 
 (async () => {
   const server = spawn("python", ["-m", "http.server", "4173", "--bind", "127.0.0.1"], { stdio: "ignore" });
+  await waitForServer("http://127.0.0.1:4173/next/index.html");
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
@@ -107,4 +108,15 @@ const { spawn } = require("node:child_process");
 
 async function assertText(page, expected) {
   await page.getByText(new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i")).first().waitFor({ state: "visible", timeout: 10000 });
+}
+
+async function waitForServer(url) {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) return;
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 250));
+  }
+  throw new Error("Local test server did not become ready in time.");
 }
