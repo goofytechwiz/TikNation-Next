@@ -10,7 +10,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
 });
 type Profile = { id: string; username: string | null; display_name: string | null; avatar_url: string | null; security_state: string; deactivated_at: string | null; created_at: string };
-type Metric = { posts: number; likes: number; comments: number; reposts: number; points: number; recent: number; seasonPoints: number; seasonRecent: number; seasonComments: number; previousPoints: number; previousComments: number };
+type Metric = { posts: number; likes: number; comments: number; reposts: number; points: number; recent: number; seasonPoints: number; seasonRecent: number; seasonComments: number; previousPoints: number; previousRecent: number; previousComments: number };
 async function allRows<T>(load: (from: number, to: number) => Promise<{ data: T[] | null; error: { message: string } | null }>): Promise<T[]> {
   const rows: T[] = [];
   for (let from = 0; ; from += 1000) {
@@ -22,8 +22,8 @@ async function allRows<T>(load: (from: number, to: number) => Promise<{ data: T[
   }
   return rows;
 }
-function blank(): Metric { return { posts: 0, likes: 0, comments: 0, reposts: 0, points: 0, recent: 0, seasonPoints: 0, seasonRecent: 0, seasonComments: 0, previousPoints: 0, previousComments: 0 }; }
-function seasonWindow(now = new Date()) { const quarter = Math.floor(now.getUTCMonth() / 3); const start = new Date(Date.UTC(now.getUTCFullYear(), quarter * 3, 1)); const end = new Date(Date.UTC(now.getUTCFullYear(), quarter * 3 + 3, 1)); const previousStart = new Date(Date.UTC(now.getUTCFullYear(), quarter * 3 - 3, 1)); return { start: start.toISOString(), end: end.toISOString(), label: "Q" + (quarter + 1) + " " + now.getUTCFullYear(), previousStart: previousStart.toISOString(), previousEnd: start.toISOString(), previousLabel: "Q" + (quarter === 0 ? 4 : quarter) + " " + (quarter === 0 ? now.getUTCFullYear() - 1 : now.getUTCFullYear()) }; }
+function blank(): Metric { return { posts: 0, likes: 0, comments: 0, reposts: 0, points: 0, recent: 0, seasonPoints: 0, seasonRecent: 0, seasonComments: 0, previousPoints: 0, previousRecent: 0, previousComments: 0 }; }
+function seasonWindow(now = new Date()) { const quarter = Math.floor(now.getUTCMonth() / 3); const start = new Date(Date.UTC(now.getUTCFullYear(), quarter * 3, 1)); const end = new Date(Date.UTC(now.getUTCFullYear(), quarter * 3 + 3, 1)); const previousStart = new Date(Date.UTC(now.getUTCFullYear(), quarter * 3 - 3, 1)); return { start: start.toISOString(), end: end.toISOString(), label: "Q" + (quarter + 1) + " " + now.getUTCFullYear(), previousStart: previousStart.toISOString(), previousEnd: start.toISOString(), previousLabel: "Q" + (quarter === 0 ? 4 : quarter) + " " + (quarter === 0 ? now.getUTCFullYear() - 1 : now.getUTCFullYear()), previousRecentStart: new Date(start.getTime() - 30 * 86400000).toISOString() }; }
 function tier(points: number) {
   if (points >= 2500) return { name: "Mythic", icon: "✦", next: null };
   if (points >= 1000) return { name: "Diamond", icon: "💎", next: 2500 };
@@ -80,7 +80,7 @@ Deno.serve(async (req: Request) => {
         m.posts++; m.points += 10;
         if (post.created_at >= season.start && post.created_at < season.end) { m.seasonPoints += 10; if (post.created_at >= since) m.seasonRecent += 10; }
         if (post.created_at >= since) m.recent += 10;
-        if (post.created_at >= season.previousStart && post.created_at < season.previousEnd) m.previousPoints += 10;
+        if (post.created_at >= season.previousStart && post.created_at < season.previousEnd) { m.previousPoints += 10; if (post.created_at >= season.previousRecentStart) m.previousRecent += 10; }
       }
       const postIds = [...owner.keys()];
       for (let i = 0; i < postIds.length; i += 100) {
@@ -91,11 +91,11 @@ Deno.serve(async (req: Request) => {
           allRows<{ post_id: string; user_id: string; created_at: string }>((from, to) => admin.from("creator_post_reposts").select("post_id,user_id,created_at").in("post_id", chunk).range(from, to)),
         ]);
         const seenLikes = new Set<string>();
-        for (const e of likes) { const id = owner.get(e.post_id); const key = e.post_id + ":" + e.user_id; const m = id ? metrics.get(id) : null; if (m && validEngagement(e.user_id,id) && !seenLikes.has(key)) { seenLikes.add(key); m.likes++; m.points += 2; if (e.created_at >= season.start && e.created_at < season.end) { m.seasonPoints += 2; if (e.created_at >= since) m.seasonRecent += 2; } if (e.created_at >= since) m.recent += 2; if (e.created_at >= season.previousStart && e.created_at < season.previousEnd) m.previousPoints += 2; } }
+        for (const e of likes) { const id = owner.get(e.post_id); const key = e.post_id + ":" + e.user_id; const m = id ? metrics.get(id) : null; if (m && validEngagement(e.user_id,id) && !seenLikes.has(key)) { seenLikes.add(key); m.likes++; m.points += 2; if (e.created_at >= season.start && e.created_at < season.end) { m.seasonPoints += 2; if (e.created_at >= since) m.seasonRecent += 2; } if (e.created_at >= since) m.recent += 2; if (e.created_at >= season.previousStart && e.created_at < season.previousEnd) { m.previousPoints += 2; if (e.created_at >= season.previousRecentStart) m.previousRecent += 2; } } }
         const seenComments = new Set<string>();
-        for (const e of comments) { const id = owner.get(e.post_id); const key = e.post_id + ":" + e.user_id; const m = id ? metrics.get(id) : null; if (m && validEngagement(e.user_id,id) && !seenComments.has(key)) { seenComments.add(key); m.comments++; m.points += 3; if (e.created_at >= season.start && e.created_at < season.end) { m.seasonPoints += 3; m.seasonComments++; if (e.created_at >= since) m.seasonRecent += 3; } if (e.created_at >= since) m.recent += 3; if (e.created_at >= season.previousStart && e.created_at < season.previousEnd) { m.previousPoints += 3; m.previousComments++; } } }
+        for (const e of comments) { const id = owner.get(e.post_id); const key = e.post_id + ":" + e.user_id; const m = id ? metrics.get(id) : null; if (m && validEngagement(e.user_id,id) && !seenComments.has(key)) { seenComments.add(key); m.comments++; m.points += 3; if (e.created_at >= season.start && e.created_at < season.end) { m.seasonPoints += 3; m.seasonComments++; if (e.created_at >= since) m.seasonRecent += 3; } if (e.created_at >= since) m.recent += 3; if (e.created_at >= season.previousStart && e.created_at < season.previousEnd) { m.previousPoints += 3; m.previousComments++; if (e.created_at >= season.previousRecentStart) m.previousRecent += 3; } } }
         const seenReposts = new Set<string>();
-        for (const e of reposts) { const id = owner.get(e.post_id); const key = e.post_id + ":" + e.user_id; const m = id ? metrics.get(id) : null; if (m && validEngagement(e.user_id,id) && !seenReposts.has(key)) { seenReposts.add(key); m.reposts++; m.points += 4; if (e.created_at >= season.start && e.created_at < season.end) { m.seasonPoints += 4; if (e.created_at >= since) m.seasonRecent += 4; } if (e.created_at >= since) m.recent += 4; if (e.created_at >= season.previousStart && e.created_at < season.previousEnd) m.previousPoints += 4; } }
+        for (const e of reposts) { const id = owner.get(e.post_id); const key = e.post_id + ":" + e.user_id; const m = id ? metrics.get(id) : null; if (m && validEngagement(e.user_id,id) && !seenReposts.has(key)) { seenReposts.add(key); m.reposts++; m.points += 4; if (e.created_at >= season.start && e.created_at < season.end) { m.seasonPoints += 4; if (e.created_at >= since) m.seasonRecent += 4; } if (e.created_at >= since) m.recent += 4; if (e.created_at >= season.previousStart && e.created_at < season.previousEnd) { m.previousPoints += 4; if (e.created_at >= season.previousRecentStart) m.previousRecent += 4; } } }
       }
     }
     const gifts = await allRows<{ sender_id: string; coin_cost: number; created_at: string }>((from, to) =>
@@ -126,18 +126,19 @@ Deno.serve(async (req: Request) => {
       .sort((a, b) => b[1].coins - a[1].coins).slice(0, 10)
       .map(([id, v], i) => ({ ...person(id), position: i + 1, coins: v.coins, gifts: v.gifts }));
     const own = metrics.get(viewerId) ?? blank();
+    const awardProfileMap = new Map(profiles.filter((p) => !privateIds.has(p.id)).map((p) => [p.id, p]));
     const seasonal = (field: "seasonPoints" | "seasonRecent" | "seasonComments") => [...metrics.entries()]
       .filter(([id, m]) => profileMap.has(id) && m[field] > 0)
       .sort((a, b) => b[1][field] - a[1][field]).slice(0, 10)
       .map(([id, m], i) => ({ ...person(id), user_id: id, position: i + 1, score: m[field], posts: m.posts, likes: m.likes, comments: m.comments, reposts: m.reposts }));
     const seasonalBoards = { mvp: seasonal("seasonPoints"), rising: seasonal("seasonRecent"), community: seasonal("seasonComments") };
-    const previousBoard = (field: "previousPoints" | "previousComments") => [...metrics.entries()]
-      .filter(([id, m]) => profileMap.has(id) && m[field] > 0)
+    const previousBoard = (field: "previousPoints" | "previousRecent" | "previousComments") => [...metrics.entries()]
+      .filter(([id, m]) => awardProfileMap.has(id) && m[field] > 0)
       .sort((a, b) => b[1][field] - a[1][field])
       .map(([id, m]) => ({ ...person(id), user_id: id, score: m[field], posts: m.posts, likes: m.likes, comments: m.comments, reposts: m.reposts }));
     const previousWinners = [
       { award_key: "season-mvp", rows: previousBoard("previousPoints") },
-      { award_key: "rising-star", rows: previousBoard("previousPoints") },
+      { award_key: "rising-star", rows: previousBoard("previousRecent") },
       { award_key: "community-champion", rows: previousBoard("previousComments") },
     ];
     const snapshots = previousWinners.filter((x) => x.rows[0]).map((x) => {
@@ -154,10 +155,11 @@ Deno.serve(async (req: Request) => {
     if (lockedResult.error) throw new Error(lockedResult.error.message);
     const lockedAwards = (lockedResult.data ?? []).filter((a) => a.winner_user_id && profileMap.has(a.winner_user_id));
     const awardMeta = (key: string) => key === "season-mvp" ? { title: "Season MVP", icon: "🏆" } : key === "rising-star" ? { title: "Rising Star", icon: "🚀" } : { title: "Community Champion", icon: "💜" };
+    const globalSeasonal = (field: "seasonPoints" | "seasonRecent" | "seasonComments") => [...metrics.entries()].filter(([id, m]) => awardProfileMap.has(id) && m[field] > 0).sort((a, b) => b[1][field] - a[1][field]).map(([id, m]) => ({ user_id: id, score: m[field] }));
     const currentAwardLeaders = [
-      { key: "season-mvp", title: "Season MVP", icon: "🏆", rows: seasonalBoards.mvp },
-      { key: "rising-star", title: "Rising Star", icon: "🚀", rows: seasonalBoards.rising },
-      { key: "community-champion", title: "Community Champion", icon: "💜", rows: seasonalBoards.community },
+      { key: "season-mvp", title: "Season MVP", icon: "🏆", rows: globalSeasonal("seasonPoints") },
+      { key: "rising-star", title: "Rising Star", icon: "🚀", rows: globalSeasonal("seasonRecent") },
+      { key: "community-champion", title: "Community Champion", icon: "💜", rows: globalSeasonal("seasonComments") },
     ];
     const awardsFor = (id: string) => [
       ...currentAwardLeaders.filter((award) => award.rows[0]?.user_id === id).map(({ key, title, icon }) => ({ key, title, icon, season: season.label, provisional: true })),
