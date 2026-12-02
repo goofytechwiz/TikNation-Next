@@ -25,6 +25,7 @@ checks = {
     "supabase/migrations/20261202004000_add_event_reminder_preference.sql": ["event_reminders", "tiknation_send_event_reminders", "notification_preferences"],
     "supabase/migrations/20261202005000_automatically_lock_completed_seasonal_awards.sql": ["tiknation_lock_completed_seasonal_awards", "tiknation-seasonal-awards-lock", "*/15 * * * *", "on conflict (season_key,award_key) do nothing"],
     "supabase/migrations/20261202006000_optimize_seasonal_award_lock_job.sql": ["tiknation_seasonal_award_locks", "tiknation_run_seasonal_award_lock", "awards_saved", "tiknation-seasonal-awards-lock"],
+    "supabase/migrations/20261202007000_require_adult_age_for_scheduled_live.sql": ["live_creator_access", "tiknation_age_assurance", "18 years", "approved LIVE creators"],
     "next/notification-preferences.html": ["Event reminders", "data-key=\"event_reminders\""],
     "supabase/functions/tiknation-notification-preferences/index.ts": ["event_reminders", "defaults", "notification_preferences"],
     "next-rebuild/founder-command-center.html": ["platformSnapshot", "loadSnapshot"],
