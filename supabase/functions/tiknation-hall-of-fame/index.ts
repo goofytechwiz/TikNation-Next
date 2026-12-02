@@ -136,8 +136,8 @@ Deno.serve(async (req: Request) => {
     const seasonalBoards = { mvp: seasonal("seasonPoints"), rising: seasonal("seasonRecent"), community: seasonal("seasonComments") };
     const previousBoard = (field: "previousPoints" | "previousRecent" | "previousComments") => [...metrics.entries()]
       .filter(([id, m]) => awardProfileMap.has(id) && m[field] > 0)
-      .sort((a, b) => b[1][field] - a[1][field])
-      .map(([id, m]) => ({ ...person(id), user_id: id, score: m[field], posts: m.posts, likes: m.likes, comments: m.comments, reposts: m.reposts }));
+      .sort((a, b) => b[1][field] - a[1][field] || a[0].localeCompare(b[0]))
+      .map(([id, m]) => { const p = awardProfileMap.get(id)!; return { username: p.username || "creator", display_name: p.display_name || p.username || "TikNation creator", avatar_url: p.avatar_url, user_id: id, score: m[field], posts: m.posts, likes: m.likes, comments: m.comments, reposts: m.reposts }; });
     const previousWinners = [
       { award_key: "season-mvp", rows: previousBoard("previousPoints") },
       { award_key: "rising-star", rows: previousBoard("previousRecent") },
@@ -157,7 +157,7 @@ Deno.serve(async (req: Request) => {
     if (lockedResult.error) throw new Error(lockedResult.error.message);
     const lockedAwards = (lockedResult.data ?? []).filter((a) => a.winner_user_id && profileMap.has(a.winner_user_id));
     const awardMeta = (key: string) => key === "season-mvp" ? { title: "Season MVP", icon: "🏆" } : key === "rising-star" ? { title: "Rising Star", icon: "🚀" } : { title: "Community Champion", icon: "💜" };
-    const globalSeasonal = (field: "seasonPoints" | "seasonRecent" | "seasonComments") => [...metrics.entries()].filter(([id, m]) => awardProfileMap.has(id) && m[field] > 0).sort((a, b) => b[1][field] - a[1][field]).map(([id, m]) => ({ user_id: id, score: m[field] }));
+    const globalSeasonal = (field: "seasonPoints" | "seasonRecent" | "seasonComments") => [...metrics.entries()].filter(([id, m]) => awardProfileMap.has(id) && m[field] > 0).sort((a, b) => b[1][field] - a[1][field] || a[0].localeCompare(b[0])).map(([id, m]) => ({ user_id: id, score: m[field] }));
     const currentAwardLeaders = [
       { key: "season-mvp", title: "Season MVP", icon: "🏆", rows: globalSeasonal("seasonPoints") },
       { key: "rising-star", title: "Rising Star", icon: "🚀", rows: globalSeasonal("seasonRecent") },
