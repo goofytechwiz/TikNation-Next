@@ -4,9 +4,9 @@ import sys
 checks = {
     "next-rebuild/profile-studio.html": ["profile_featured_posts", "Featured creations"],
     "next-rebuild/hall-of-fame.html": ["Hall of Fame & Ranks", "MVP Creators", "Rising Stars", "Top Gift Supporters", "virtual test coins", "no payment processor is connected"],
-    "supabase/functions/tiknation-hall-of-fame/index.ts": ["auth.getUser", "recipient_credited_at", "private_account", "security_state", "points", "recent", "seasonPoints", "seasonRecent", "seasonComments", "seasonalBoards", "Season MVP", "Community Champion", "awards_are_provisional"],
+    "supabase/functions/tiknation-hall-of-fame/index.ts": ["auth.getUser", "recipient_credited_at", "private_account", "security_state", "points", "recent", "seasonPoints", "seasonRecent", "seasonComments", "seasonalBoards", "Season MVP", "Community Champion", "awards_are_provisional", "tiknation_seasonal_awards", "previousRecent", "validEngagement", "seenLikes", "seenComments", "seenReposts", "engagement_account_age_days", "ignoreDuplicates"],
     "next/index.html": [
-        "profile_featured_posts", "FEATURED CREATION", "creatorModalSeasonal", "rank?.awards", "getAuthenticatorAssuranceLevel",
+        "profile_featured_posts", "FEATURED CREATION", "creatorModalSeasonal", "rank?.awards", "locked seasonal trophy", "getAuthenticatorAssuranceLevel",
         "mfa.challenge", "mfa.verify", "tikPendingMfaFactors", "cancelTikMfa", "SIGNED_OUT",
         "async function activateTikSession", "async function verifyTikMfaCode",
         "tikSupabase.auth.signUp", "beta_invite_code", "resetPasswordForEmail",
@@ -19,9 +19,12 @@ checks = {
     "next-rebuild/security.html": ["securitySummary"],
     "next-rebuild/creator-analytics.html": ["categoryBreakdown", "renderCategories"],
     "next-rebuild/community-activities.html": ["Upcoming", "Completed", "canJoin", "community_challenge_participants"],
+    "next-rebuild/community-hub.html": ["eventType", "p_event_type", "event_type", "SCHEDULED LIVE", "Open LIVE Studio"],
+    "supabase/migrations/20261202001000_add_scheduled_live_and_seasonal_award_history.sql": ["event_type", "tiknation_seasonal_awards", "row level security", "revoke all", "live_creator_access", "p_event_type"],
+    "supabase/migrations/20261202002000_add_scheduled_event_reminders.sql": ["pg_cron", "tiknation_send_event_reminders", "event_reminder", "*/10 * * * *", "reminder_sent_at"],
     "next-rebuild/founder-command-center.html": ["platformSnapshot", "loadSnapshot"],
-    "next-rebuild/hall-of-fame.html": ["Seasonal Honors", "seasonMvp", "seasonRising", "seasonCommunity", "provisional leaders", "virtual test coins"],
-    "next/live-worlds.html": ["live-seasonal-badge", "m.rank?.awards", "rank.awards"],
+    "next-rebuild/hall-of-fame.html": ["Seasonal Honors", "seasonMvp", "seasonRising", "seasonCommunity", "provisional leaders", "virtual test coins", "Past Season Champions", "renderHistory"],
+    "next/live-worlds.html": ["live-seasonal-badge", "m.rank?.awards", "rank.awards", "locked seasonal trophy"],
     "supabase/migrations/20261201153000_add_profile_featured_posts.sql": [
         "enable row level security", "revoke all", "grant select, insert, update, delete on public.profile_featured_posts to authenticated",
         "profile_featured_posts_owner_insert", "profile_featured_posts_owner_update",
