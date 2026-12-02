@@ -3,6 +3,10 @@ import { readFileSync } from "node:fs";
 
 const live = readFileSync("supabase/functions/tiknation-live/index.ts", "utf8");
 const migration = readFileSync("supabase/migrations/20261201091500_limit_public_profile_select_columns.sql", "utf8");
+const profileWrites = readFileSync("supabase/migrations/20261202110000_restrict_profile_writes_to_public_fields.sql", "utf8");
+const inviteMigration = readFileSync("supabase/migrations/20261202100000_resolve_stale_live_battle_invites.sql", "utf8");
+const safety = readFileSync("supabase/functions/tiknation-account-safety/index.ts", "utf8");
+const deletion = readFileSync("supabase/functions/tiknation-delete-account/index.ts", "utf8");
 
 assert.match(live, /accountProfile\.security_state !== "active"/, "LIVE must reject non-active accounts");
 assert.match(live, /accountProfile\.deactivated_at/, "LIVE must reject deactivated accounts");
@@ -13,4 +17,14 @@ assert.match(live, /verifiedClaims\.aal !== "aal2"/, "All LIVE safety reviewers 
 assert.match(migration, /REVOKE SELECT ON TABLE public\.profiles FROM anon, authenticated/i, "Public profile table-level SELECT must be revoked");
 assert.match(migration, /GRANT SELECT \(id, created_at, username, display_name, bio, avatar_url, banner_url, deactivated_at, security_state\)/i, "Only safe profile columns should be readable");
 assert.doesNotMatch(migration, /security_state_reason|security_state_updated_at/i, "Moderation metadata must not be granted");
+assert.match(profileWrites, /REVOKE INSERT, UPDATE, DELETE ON TABLE public\.profiles FROM anon, authenticated/i, "Profile state writes must be revoked from clients");
+assert.match(profileWrites, /GRANT UPDATE \(username, display_name, bio, avatar_url, banner_url\)/i, "Clients may update only public profile fields");
+assert.doesNotMatch(profileWrites, /GRANT UPDATE[^;]*(security_state|deactivated_at)/i, "Clients must not update moderation state");
+assert.match(inviteMigration, /live_battle_invites_one_pending_pair/i, "Pending battle invitations must be unique per session and pair");
+assert.match(safety, /rooms\.removeParticipant\(session\.room_name, targetId\)/, "Suspensions must remove users from existing LIVE rooms");
+assert.match(safety, /rooms\.deleteRoom\(session\.room_name\)/, "Suspensions must end rooms hosted by restricted users");
+assert.match(deletion, /rooms\.listParticipants\(session\.room_name\)/, "Account deletion must check existing LIVE participants");
+assert.match(deletion, /creator_subscription_preferences/, "Account deletion must clean legacy creator preferences");
+assert.match(deletion, /live_battle_results/, "Account deletion must clean account-linked battle results");
+assert.match(deletion, /cleanupFailure\?\.error/, "Account deletion must fail closed on incomplete cleanup");
 console.log("TikNation security regression checks passed.");
