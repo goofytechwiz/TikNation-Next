@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { RoomServiceClient } from "npm:livekit-server-sdk@2";
 
 const ORIGIN = "https://goofytechwiz.github.io";
 const ADMIN_EMAIL = "tiknationstudio@gmail.com";
@@ -36,6 +37,13 @@ Deno.serve(async (req: Request) => {
     if (claimsError) return json({ error: "Your session could not be verified." }, 401);
     const isFounder = (user.email ?? "").trim().toLowerCase() === ADMIN_EMAIL && claims?.claims?.aal === "aal2";
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+    const livekitUrl = Deno.env.get("LIVEKIT_URL");
+    const livekitApiKey = Deno.env.get("LIVEKIT_API_KEY");
+    const livekitApiSecret = Deno.env.get("LIVEKIT_API_SECRET");
+    const livekitReady = !!(livekitUrl && livekitApiKey && livekitApiSecret);
+    const rooms = livekitReady
+      ? new RoomServiceClient(livekitUrl!.replace(/^wss:/i, "https:").replace(/^ws:/i, "http:"), livekitApiKey!, livekitApiSecret!)
+      : null;
 
     const raw = await req.text();
     if (raw.length > 6000) return json({ error: "Request is too large." }, 413);
@@ -539,7 +547,63 @@ Deno.serve(async (req: Request) => {
           updated_at: new Date().toISOString(), resolution_note: reason,
         }).eq("id", caseId);
       }
-      return json({ success: true, action, security_state: state });
+      let liveEnforcement: { roomsEnded: number; participantsRemoved: number; failures: number } | null = null;
+      if (!isRestore) {
+        liveEnforcement = { roomsEnded: 0, participantsRemoved: 0, failures: 0 };
+        if (!rooms) {
+          liveEnforcement.failures++;
+        } else {
+          const { data: activeSessions, error: sessionsError } = await admin
+            .from("live_sessions")
+            .select("id,room_name,creator_id")
+            .eq("status", "live");
+          if (sessionsError) {
+            liveEnforcement.failures++;
+          } else {
+            for (const session of activeSessions ?? []) {
+              try {
+                if (session.creator_id === targetId) {
+                  await rooms.deleteRoom(session.room_name);
+                  const { error: endError } = await admin.from("live_sessions")
+                    .update({ status: "ended", ended_at: new Date().toISOString() })
+                    .eq("id", session.id).eq("status", "live");
+                  if (endError) liveEnforcement.failures++;
+                  else liveEnforcement.roomsEnded++;
+                } else {
+                  try {
+                    await rooms.removeParticipant(session.room_name, targetId);
+                    liveEnforcement.participantsRemoved++;
+                  } catch (removeError) {
+                    // A participant who is not in this room is already safe; count only
+                    // confirmed room-removal failures for operator follow-up.
+                    const message = removeError instanceof Error ? removeError.message : "";
+                    if (!/not found|participant.*not.*found|does not exist/i.test(message)) {
+                      liveEnforcement.failures++;
+                      console.warn("LIVE participant removal needs follow-up:", session.id, message.slice(0, 160));
+                    }
+                  }
+                }
+              } catch (roomError) {
+                liveEnforcement.failures++;
+                console.error("LIVE suspension enforcement failed:", session.id,
+                  roomError instanceof Error ? roomError.message : "unknown");
+              }
+            }
+          }
+        }
+      }
+      const { error: enforcementAuditError } = await admin.from("moderation_audit").insert({
+        actor_id: user.id, action: "live_access_enforcement_after_account_restriction",
+        target_type: "user", target_id: targetId,
+        details: { case_id: caseId, action, live_enforcement: liveEnforcement },
+      });
+      if (enforcementAuditError) console.error("LIVE enforcement audit write failed:", enforcementAuditError.code ?? "unknown");
+      return json({
+        success: true, action, security_state: state, live_enforcement: liveEnforcement,
+        warning: liveEnforcement?.failures
+          ? "The account is restricted, but one or more existing LIVE connections need operator follow-up. New LIVE access is blocked."
+          : undefined,
+      }, liveEnforcement?.failures ? 202 : 200);
     }
 
     return json({ error: "Unsupported safety action." }, 400);
