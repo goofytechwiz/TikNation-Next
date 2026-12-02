@@ -28,6 +28,7 @@ checks = {
     "supabase/migrations/20261202007000_require_adult_age_for_scheduled_live.sql": ["live_creator_access", "tiknation_age_assurance", "18 years", "approved LIVE creators"],
     "supabase/migrations/20261202008000_add_deny_client_policies_to_seasonal_tables.sql": ["tiknation_seasonal_awards_deny_client_access", "tiknation_seasonal_award_locks_deny_client_access", "using (false)", "to anon, authenticated"],
     "supabase/migrations/20261202009000_secure_scheduled_live_event_rpc.sql": ["security definer", "revoke all on function private.tiknation_create_event", "grant execute on function public.tiknation_create_event"],
+    "supabase/migrations/20261202010000_keep_scheduled_live_rpc_invoker_scoped.sql": ["security invoker", "grant execute on function private.tiknation_create_event", "revoke all on function public.tiknation_create_event"],
     "next/notification-preferences.html": ["Event reminders", "data-key=\"event_reminders\""],
     "supabase/functions/tiknation-notification-preferences/index.ts": ["event_reminders", "defaults", "notification_preferences"],
     "next-rebuild/founder-command-center.html": ["platformSnapshot", "loadSnapshot"],
