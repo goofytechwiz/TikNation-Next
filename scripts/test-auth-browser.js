@@ -60,6 +60,7 @@ const { spawn } = require("node:child_process");
     });
     await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", route => route.abort());
     await page.goto("http://127.0.0.1:4173/next/index.html", { waitUntil: "domcontentloaded" });
+    await page.locator("#tnProfileButton").click();
     const join = page.getByRole("button", { name: /sign in \/ join/i }).first();
     await join.waitFor({ state: "visible", timeout: 20000 });
     await join.click();
@@ -87,6 +88,7 @@ const { spawn } = require("node:child_process");
 
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.evaluate(() => { window.__mockMfaRequired = true; window.__mockAal2 = false; });
+    await page.locator("#tnProfileButton").click();
     await page.getByRole("button", { name: /sign in \/ join/i }).first().click();
     await page.locator("#tikAuthEmail").fill("browser-test@example.invalid");
     await page.locator("#tikAuthPassword").fill("StrongPassword!2026");
