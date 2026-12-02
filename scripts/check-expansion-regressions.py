@@ -5,7 +5,7 @@ checks = {
     "next-rebuild/profile-studio.html": ["profile_featured_posts", "Featured creations"],
     "supabase/functions/tiknation-hall-of-fame/index.ts": ["auth.getUser", "recipient_credited_at", "private_account", "security_state", "points", "recent", "seasonPoints", "seasonRecent", "seasonComments", "seasonalBoards", "Season MVP", "Community Champion", "awards_are_provisional", "tiknation_seasonal_awards", "previousRecent", "validEngagement", "seenLikes", "seenComments", "seenReposts", "engagement_account_age_days", "ignoreDuplicates"],
     "next/index.html": [
-        "profile_featured_posts", "FEATURED CREATION", "creatorModalSeasonal", "rank?.awards", "locked seasonal trophy", "loadTikEventReminderPreference", "saveTikEventReminderPreference", "event_reminders", "getAuthenticatorAssuranceLevel",
+        "profile_featured_posts", "FEATURED CREATION", "creatorModalSeasonal", "id=\"tikAuthModal\"", "id=\"tikAuthContent\"", "rank?.awards", "locked seasonal trophy", "loadTikEventReminderPreference", "saveTikEventReminderPreference", "event_reminders", "getAuthenticatorAssuranceLevel",
         "mfa.challenge", "mfa.verify", "tikPendingMfaFactors", "cancelTikMfa", "SIGNED_OUT",
         "async function activateTikSession", "async function verifyTikMfaCode",
         "tikSupabase.auth.signUp", "beta_invite_code", "resetPasswordForEmail",
