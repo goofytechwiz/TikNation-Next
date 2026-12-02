@@ -1455,7 +1455,14 @@ loadTikSettings();
 .tn-creator-subscriber-info{min-width:0;flex:1}.tn-creator-subscriber-info b,.tn-creator-subscriber-info small{display:block;overflow-wrap:anywhere}.tn-creator-subscriber-info b{font-size:14px}.tn-creator-subscriber-info small{font-size:11px;color:#aaa6c7;margin-top:3px}
 .tn-creator-subscriber-active{font-size:9px;letter-spacing:.08em;color:#72f5ed;border:1px solid #72f5ed55;border-radius:99px;padding:5px 7px;flex-shrink:0}
 @media(max-width:620px){.tn-creator-subscriber-list{grid-template-columns:1fr}.tn-creator-subscriber-card{padding:12px}}
-</style></body></html>
+</style><div class="creator-modal" id="tikAuthModal" hidden>
+<div class="creator-modal-backdrop" onclick="closeTikAuth()"></div>
+<section class="creator-modal-card realm-auth-panel" role="dialog" aria-modal="true" aria-label="TikNation account sign in">
+<button class="creator-modal-close" type="button" onclick="closeTikAuth()" aria-label="Close sign in">×</button>
+<div id="tikAuthContent"></div>
+</section>
+</div>
+</body></html>
 <style>
 /* COLOR & WONDER PASS — brighter accents, playful motion, and a visible safety path */
 :root{--coral:#ff987d;--sun:#ffd36e;--mint:#7df7c7;--sky:#73bfff;--lilac:#c5a0ff;--berry:#ff79bd}
