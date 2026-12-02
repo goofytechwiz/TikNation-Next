@@ -5,6 +5,7 @@ const live = readFileSync("supabase/functions/tiknation-live/index.ts", "utf8");
 const migration = readFileSync("supabase/migrations/20261201091500_limit_public_profile_select_columns.sql", "utf8");
 const profileWrites = readFileSync("supabase/migrations/20261202110000_restrict_profile_writes_to_public_fields.sql", "utf8");
 const inviteMigration = readFileSync("supabase/migrations/20261202100000_resolve_stale_live_battle_invites.sql", "utf8");
+const privateAuditRpc = readFileSync("supabase/migrations/20261202123000_add_service_only_private_audit_anonymizer.sql", "utf8");
 const safety = readFileSync("supabase/functions/tiknation-account-safety/index.ts", "utf8");
 const deletion = readFileSync("supabase/functions/tiknation-delete-account/index.ts", "utf8");
 const app = readFileSync("next/index.html", "utf8");
