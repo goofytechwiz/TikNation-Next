@@ -6,7 +6,7 @@ checks = {
     "next-rebuild/hall-of-fame.html": ["Hall of Fame & Ranks", "MVP Creators", "Rising Stars", "Top Gift Supporters", "virtual test coins", "no payment processor is connected"],
     "supabase/functions/tiknation-hall-of-fame/index.ts": ["auth.getUser", "recipient_credited_at", "private_account", "security_state", "points", "recent", "seasonPoints", "seasonComments", "seasonalBoards", "Season MVP", "Community Champion", "awards_are_provisional"],
     "next/index.html": [
-        "profile_featured_posts", "FEATURED CREATION", "creatorModalSeasonal", "rank.awards", "getAuthenticatorAssuranceLevel",
+        "profile_featured_posts", "FEATURED CREATION", "creatorModalSeasonal", "rank?.awards", "getAuthenticatorAssuranceLevel",
         "mfa.challenge", "mfa.verify", "tikPendingMfaFactors", "cancelTikMfa", "SIGNED_OUT",
         "async function activateTikSession", "async function verifyTikMfaCode",
         "tikSupabase.auth.signUp", "beta_invite_code", "resetPasswordForEmail",
