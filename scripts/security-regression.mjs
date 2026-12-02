@@ -31,6 +31,8 @@ assert.match(deletion, /rooms\.listParticipants\(session\.room_name\)/, "Account
 assert.match(deletion, /creator_subscription_preferences/, "Account deletion must clean legacy creator preferences");
 assert.match(deletion, /live_battle_results/, "Account deletion must clean account-linked battle results");
 assert.match(deletion, /cleanupFailure\?\.error/, "Account deletion must fail closed on incomplete cleanup");
+assert.match(deletion, /community_moderation_audit.*update\(\{ actor_id: null \}\)/s, "Account deletion must anonymize private moderation actors");
+assert.match(deletion, /community_moderation_audit.*update\(\{ target_user_id: null \}\)/s, "Account deletion must anonymize private moderation targets");
 assert.match(app, /password\.length<12.*\[a-z\].*\[A-Z\].*\[0-9\]/, "New signup passwords must meet the stronger minimum complexity rule");
 assert.match(app, /manifest\.webmanifest/, "The deployed app must link its PWA manifest");
 assert.match(app, /serviceWorker\.register\("\.\/sw\.js"/, "The deployed app must register its service worker");
