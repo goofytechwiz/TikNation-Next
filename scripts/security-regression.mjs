@@ -8,6 +8,9 @@ const inviteMigration = readFileSync("supabase/migrations/20261202100000_resolve
 const safety = readFileSync("supabase/functions/tiknation-account-safety/index.ts", "utf8");
 const deletion = readFileSync("supabase/functions/tiknation-delete-account/index.ts", "utf8");
 const app = readFileSync("next/index.html", "utf8");
+const manifest = readFileSync("next/manifest.webmanifest", "utf8");
+const serviceWorker = readFileSync("next/sw.js", "utf8");
+const notificationPage = readFileSync("next/notification-preferences.html", "utf8");
 
 assert.match(live, /accountProfile\.security_state !== "active"/, "LIVE must reject non-active accounts");
 assert.match(live, /accountProfile\.deactivated_at/, "LIVE must reject deactivated accounts");
@@ -29,4 +32,11 @@ assert.match(deletion, /creator_subscription_preferences/, "Account deletion mus
 assert.match(deletion, /live_battle_results/, "Account deletion must clean account-linked battle results");
 assert.match(deletion, /cleanupFailure\?\.error/, "Account deletion must fail closed on incomplete cleanup");
 assert.match(app, /password\.length<12.*\[a-z\].*\[A-Z\].*\[0-9\]/, "New signup passwords must meet the stronger minimum complexity rule");
+assert.match(app, /manifest\.webmanifest/, "The deployed app must link its PWA manifest");
+assert.match(app, /serviceWorker\.register\("\.\/sw\.js"/, "The deployed app must register its service worker");
+assert.match(manifest, /"display":\s*"standalone"/, "The PWA must declare standalone display mode");
+assert.match(serviceWorker, /addEventListener\("push"/, "The service worker must handle push notifications");
+assert.match(serviceWorker, /addEventListener\("notificationclick"/, "The service worker must handle notification clicks");
+assert.match(notificationPage, /pushManager\.subscribe/, "Users must be able to subscribe to push notifications");
+assert.match(notificationPage, /pushManager\.getSubscription/, "Users must be able to inspect and disable push subscriptions");
 console.log("TikNation security regression checks passed.");
