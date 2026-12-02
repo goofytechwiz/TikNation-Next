@@ -114,6 +114,28 @@ Deno.serve(async (req: Request) => {
           }).eq("id", user.id);
           protectedNow = !profileError;
           if (protectedNow) {
+            if (rooms) {
+              const { data: activeSessions, error: sessionsError } = await admin
+                .from("live_sessions").select("id,room_name,creator_id").eq("status", "live");
+              if (sessionsError) {
+                console.error("Emergency protection LIVE session lookup failed:", sessionsError.code);
+              } else {
+                for (const session of activeSessions ?? []) {
+                  try {
+                    if (session.creator_id === user.id) {
+                      await rooms.deleteRoom(session.room_name);
+                      await admin.from("live_sessions").update({ status: "ended", ended_at: new Date().toISOString() })
+                        .eq("id", session.id).eq("status", "live");
+                    } else {
+                      await rooms.removeParticipant(session.room_name, user.id).catch(() => {});
+                    }
+                  } catch (roomError) {
+                    console.error("Emergency protection LIVE disconnect failed:", session.id,
+                      roomError instanceof Error ? roomError.message : "unknown");
+                  }
+                }
+              }
+            }
             await admin.from("account_safety_cases").update({ status: "protected", updated_at: new Date().toISOString() }).eq("id", caseRow.id);
             await admin.from("moderation_audit").insert({
               actor_id: user.id, action: "owner_requested_emergency_protection",
