@@ -44,6 +44,11 @@ Deno.serve(async (req: Request) => {
     const verified = await auth.auth.getUser(authorization.slice(7).trim());
     if (verified.error || !verified.data.user || verified.data.user.is_anonymous) return json({ error: "Your session is invalid. Please sign in again." }, 401);
     const viewerId = verified.data.user.id;
+    let requestedIds: string[] = [];
+    try {
+      const body = await req.json();
+      if (Array.isArray(body?.user_ids)) requestedIds = [...new Set(body.user_ids.filter((id: unknown): id is string => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id)))].slice(0, 100);
+    } catch { /* Optional body: normal Hall of Fame request. */ }
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
     const [profiles, privacy, blocksResult] = await Promise.all([
       allRows<Profile>((from, to) => admin.from("profiles").select("id,username,display_name,avatar_url,security_state,deactivated_at").is("deactivated_at", null).eq("security_state", "active").range(from, to)),
@@ -113,6 +118,7 @@ Deno.serve(async (req: Request) => {
     const own = metrics.get(viewerId) ?? blank();
     return json({ success: true, generated_at: new Date().toISOString(),
       own_rank: { points: own.points, tier: tier(own.points), posts: own.posts, likes: own.likes, comments: own.comments, reposts: own.reposts },
+      rank_profiles: requestedIds.filter((id) => profileMap.has(id)).map((id) => { const score = metrics.get(id)?.points ?? 0; return { user_id: id, points: score, tier: tier(score) }; }),
       mvp: board(false), rising: board(true),
       gifter: { week: giftBoard("week"), month: giftBoard("month"), all: giftBoard("all") },
       notices: { gifts_are_test_coins: true, no_cash_value: true },
