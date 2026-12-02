@@ -122,6 +122,20 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  // Fail closed for restricted/deactivated accounts across every LIVE action,
+  // including viewer joins, chat, battle responses, and token refresh.
+  const { data: accountProfile, error: accountProfileError } = await admin
+    .from("profiles")
+    .select("security_state,deactivated_at")
+    .eq("id", authenticatedUser.id)
+    .maybeSingle();
+  if (accountProfileError) {
+    console.error("TikNation Live account-state check failed:", accountProfileError.code ?? "unknown");
+    return json({ error: "We couldn't verify your account status. Please try again." }, 503);
+  }
+  if (!accountProfile || accountProfile.security_state !== "active" || accountProfile.deactivated_at) {
+    return json({ error: "This account is currently restricted from TikNation Live." }, 403);
+  }
   const { data: ageRecord, error: ageError } = await admin
     .from("tiknation_age_assurance")
     .select("date_of_birth")
@@ -561,10 +575,12 @@ Deno.serve(async (req: Request) => {
     if (!/^[0-9a-f-]{36}$/i.test(inviteId)) return json({ error: "Invalid battle invitation." }, 400);
     if (!["accepted", "declined"].includes(status)) return json({ error: "Invalid battle response." }, 400);
     const { data: invite, error: inviteError } = await admin.from("live_battle_invites")
-      .select("id,session_id,host_id,opponent_id,status")
+      .select("id,session_id,host_id,opponent_id,inviter_id,status")
       .eq("id", inviteId).maybeSingle();
     if (inviteError) return json({ error: "Could not load the battle invitation." }, 500);
     if (!invite || ![invite.host_id, invite.opponent_id].includes(user.id)) return json({ error: "You cannot respond to this battle invitation." }, 403);
+    const intendedRecipientId = invite.inviter_id === invite.host_id ? invite.opponent_id : invite.host_id;
+    if (user.id !== intendedRecipientId) return json({ error: "Only the person invited can accept or decline this battle." }, 403);
     if (invite.status !== "pending") return json({ error: "This battle invitation is no longer pending." }, 409);
     if (status === "accepted") {
       const battleEligibilityFailure = await requireCreatorEligibility();
