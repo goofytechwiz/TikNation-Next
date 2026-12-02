@@ -47,11 +47,11 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
     const [profiles, privacy, blocksResult] = await Promise.all([
       allRows<Profile>((from, to) => admin.from("profiles").select("id,username,display_name,avatar_url,security_state,deactivated_at").is("deactivated_at", null).eq("security_state", "active").range(from, to)),
-      allRows<{ user_id: string; private_account: boolean }>((from, to) => admin.from("tiknation_privacy_settings").select("user_id,private_account").range(from, to)),
+      allRows<{ user_id: string; private_account: boolean; activity_visible: boolean }>((from, to) => admin.from("tiknation_privacy_settings").select("user_id,private_account,activity_visible").range(from, to)),
       admin.from("user_blocks").select("blocker_id,blocked_id").or("blocker_id.eq." + viewerId + ",blocked_id.eq." + viewerId),
     ]);
     if (blocksResult.error) throw new Error(blocksResult.error.message);
-    const privateIds = new Set(privacy.filter((x) => x.private_account).map((x) => x.user_id));
+    const privateIds = new Set(privacy.filter((x) => x.private_account || !x.activity_visible).map((x) => x.user_id));
     const blockedIds = new Set<string>();
     for (const b of blocksResult.data ?? []) blockedIds.add(b.blocker_id === viewerId ? b.blocked_id : b.blocker_id);
     const visible = profiles.filter((p) => !privateIds.has(p.id) && !blockedIds.has(p.id));
