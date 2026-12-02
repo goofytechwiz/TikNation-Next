@@ -7,6 +7,7 @@ const profileWrites = readFileSync("supabase/migrations/20261202110000_restrict_
 const inviteMigration = readFileSync("supabase/migrations/20261202100000_resolve_stale_live_battle_invites.sql", "utf8");
 const safety = readFileSync("supabase/functions/tiknation-account-safety/index.ts", "utf8");
 const deletion = readFileSync("supabase/functions/tiknation-delete-account/index.ts", "utf8");
+const app = readFileSync("next/index.html", "utf8");
 
 assert.match(live, /accountProfile\.security_state !== "active"/, "LIVE must reject non-active accounts");
 assert.match(live, /accountProfile\.deactivated_at/, "LIVE must reject deactivated accounts");
@@ -27,4 +28,5 @@ assert.match(deletion, /rooms\.listParticipants\(session\.room_name\)/, "Account
 assert.match(deletion, /creator_subscription_preferences/, "Account deletion must clean legacy creator preferences");
 assert.match(deletion, /live_battle_results/, "Account deletion must clean account-linked battle results");
 assert.match(deletion, /cleanupFailure\?\.error/, "Account deletion must fail closed on incomplete cleanup");
+assert.match(app, /password\.length<12.*\[a-z\].*\[A-Z\].*\[0-9\]/, "New signup passwords must meet the stronger minimum complexity rule");
 console.log("TikNation security regression checks passed.");
