@@ -1015,8 +1015,10 @@ Deno.serve(async (req: Request) => {
     } catch {
       return json({ error: "Could not verify your security session." }, 401);
     }
-    const isFounder = String(user.email ?? "").toLowerCase() === "tiknationstudio@gmail.com" &&
-      verifiedClaims.aal === "aal2";
+    if (verifiedClaims.aal !== "aal2") {
+      return json({ error: "An authenticator-verified MFA session is required to review LIVE safety reports." }, 403);
+    }
+    const isFounder = String(user.email ?? "").toLowerCase() === "tiknationstudio@gmail.com";
     const nowMs = Date.now();
     const { data: safetyAssignments, error: safetyAssignmentError } = await admin.from("moderator_assignments")
       .select("starts_at,ends_at,probation_until")
