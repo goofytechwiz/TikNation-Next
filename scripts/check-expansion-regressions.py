@@ -4,7 +4,7 @@ import sys
 checks = {
     "next-rebuild/profile-studio.html": ["profile_featured_posts", "Featured creations"],
     "next-rebuild/hall-of-fame.html": ["Hall of Fame & Ranks", "MVP Creators", "Rising Stars", "Top Gift Supporters", "virtual test coins", "no payment processor is connected"],
-    "supabase/functions/tiknation-hall-of-fame/index.ts": ["auth.getUser", "recipient_credited_at", "private_account", "security_state", "MVP", "recent"],
+    "supabase/functions/tiknation-hall-of-fame/index.ts": ["auth.getUser", "recipient_credited_at", "private_account", "security_state", "points", "recent"],
     "next/index.html": [
         "profile_featured_posts", "FEATURED CREATION", "getAuthenticatorAssuranceLevel",
         "mfa.challenge", "mfa.verify", "tikPendingMfaFactors", "cancelTikMfa", "SIGNED_OUT",
