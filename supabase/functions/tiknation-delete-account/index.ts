@@ -181,6 +181,9 @@ Deno.serve(async (req: Request) => {
       admin.from("live_battle_results").delete().or(`host_id.eq.${user.id},opponent_id.eq.${user.id}`),
       admin.from("account_appeals").delete().eq("user_id", user.id),
       admin.from("profiles").delete().eq("id", user.id),
+      admin.schema("moderator_private").from("community_moderation_audit").update({ actor_id: null }).eq("actor_id", user.id),
+      admin.schema("moderator_private").from("community_moderation_audit").update({ target_user_id: null }).eq("target_user_id", user.id),
+      admin.schema("moderator_private").from("moderator_assignment_audit").update({ actor_id: null }).eq("actor_id", user.id),
       profile?.username
         ? admin.from("public_verified_creators").delete().eq("username", profile.username)
         : Promise.resolve({ error: null }),
