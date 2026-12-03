@@ -286,7 +286,7 @@ function ensureTikNationGiftEngine() {
   if (window.tikNationGiftEnginePromise) return window.tikNationGiftEnginePromise;
   window.tikNationGiftEnginePromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = "../next-rebuild/gift-engine.js?v=20261129-preview-v1";
+    script.src = "../next-rebuild/gift-engine.js?v=20261203-cinematic-gift-rebuild-v3";
     script.onload = () => window.TikNationGiftEngine ? resolve(window.TikNationGiftEngine) : reject(new Error("Gift engine did not initialize."));
     script.onerror = () => reject(new Error("Gift animation engine could not load."));
     document.head.appendChild(script);
@@ -370,6 +370,24 @@ function previewTikNationGift(giftCode) {
   return true;
 }
 
+function giftCatalogArtSvg(style) {
+  const art = {
+    pulse: '<path d="M0 42C-12 30-40 12-40-8c0-18 22-26 40-7 18-19 40-11 40 7C40 12 12 30 0 42Z" fill="url(#giftMetal)" stroke="#ffe1e8" stroke-width="2.5"/><path d="M-22-8Q-10-23 0-8Q10-23 22-8" fill="none" stroke="#fff" stroke-width="2"/>',
+    notes: '<path d="M7-36V18Q7 34-10 35Q-28 35-28 22Q-28 10-8 7L-2 6V-28L30-35V10Q30 25 13 27Q-4 29-4 17Q-4 7 16 3L20 2V-29Z" fill="url(#giftMetal)" stroke="#fff" stroke-width="2"/>',
+    portal: '<ellipse rx="28" ry="39" fill="#10172d" stroke="url(#giftMetal)" stroke-width="9"/><path d="M-10 22Q16 8 5-9Q-4-24 13-30" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+    dragon: '<path d="M-38 20Q-25-4-13-17L-4-35L8-18L28-26L20-8Q44-1 36 18L17 13L8 31L-2 13L-20 31Z" fill="url(#giftMetal)" stroke="#ffe0b2" stroke-width="2.5"/><path d="M-13-15L-36-31L-30-7M8-17L28-38L25-13" fill="none" stroke="#ffcb86" stroke-width="4"/>',
+    galaxy: '<circle r="23" fill="url(#giftMetal)" stroke="#fff" stroke-width="2"/><ellipse rx="42" ry="12" transform="rotate(-25)" fill="none" stroke="#d8caff" stroke-width="5"/><circle cx="30" cy="-22" r="6" fill="#fff4bd"/>',
+    crown: '<path d="M-39-17L-23 1L-10-29L5 1L25-30L40-17L31 29H-31Z" fill="url(#giftMetal)" stroke="#fff0b4" stroke-width="2.5"/><path d="M-27 16H27" stroke="#fff" stroke-width="2"/>',
+    infinity: '<path d="M0 0C-28-40-57-21-42 5C-29 29-7 7 0 0C28-40 57-21 42 5C29 29 7 7 0 0Z" fill="none" stroke="url(#giftMetal)" stroke-width="9" stroke-linecap="round"/>',
+    phoenix: '<path d="M0 38Q-9 8-43-23Q-12-15-5-40Q3-15 13-41Q18-12 44-25Q14 10 0 38Z" fill="url(#giftMetal)" stroke="#ffe9bd" stroke-width="2.5"/><path d="M0 30Q-2 2-24-17M0 30Q9 0 27-16" fill="none" stroke="#fff" stroke-width="2"/>',
+    treasure: '<path d="M-38-6H38V34H-38Z" fill="url(#giftMetal)" stroke="#fff0bb" stroke-width="2.5"/><path d="M-42-8Q-36-34-17-34H17Q36-34 42-8Z" fill="#d59b39" stroke="#fff0bb" stroke-width="2.5"/><path d="M0-30V34" stroke="#fff" stroke-width="2"/>',
+    book: '<path d="M-3-31Q-27-42-43-27V31Q-23 20-3 33Q17 20 43 31V-27Q19-42-3-31Z" fill="url(#giftMetal)" stroke="#f1dfb5" stroke-width="3"/><path d="M-3-30V33M-31-14L-10-9M8-9L31-14" stroke="#fff" stroke-width="2"/>',
+    storm: '<path d="M-8-42L-31 0H-7L-20 42L32-15H5L21-42Z" fill="url(#giftMetal)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>'
+  };
+  const shape = art[style] || art.galaxy;
+  return '<svg class="gift-card-art" viewBox="-55 -55 110 110" role="img" aria-hidden="true"><defs><linearGradient id="giftMetal" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#fff6d8"/><stop offset=".32" stop-color="#bda0ff"/><stop offset=".72" stop-color="#536dba"/><stop offset="1" stop-color="#111629"/></linearGradient></defs><ellipse cx="0" cy="43" rx="28" ry="5" fill="#9f83ff" opacity=".3"/>' + shape + '</svg>';
+}
+
 function renderTikNationGiftCatalog() {
   const node = document.getElementById("creatorGiftCatalog");
   if (!node) return;
@@ -378,7 +396,7 @@ function renderTikNationGiftCatalog() {
   const toolbar = '<div class="gift-catalog-tools"><label class="gift-catalog-search-label">Find a gift<input id="giftCatalogSearch" type="search" placeholder="Search gifts…" autocomplete="off"></label><label class="gift-catalog-filter-label">Category<select id="giftCatalogCategory">' + categories.map(category => '<option value="' + escapeHtml(category) + '">' + escapeHtml(category) + '</option>').join("") + '</select></label></div>';
   const cards = entries.map(([code, gift]) =>
     '<article class="gift-catalog-card" data-gift-code="' + escapeHtml(code) + '" data-gift-category="' + escapeHtml(gift.category) + '" data-gift-search="' + escapeHtml((gift.name + " " + gift.category).toLowerCase()) + '">' +
-      '<span class="gift-emoji" aria-hidden="true">' + escapeHtml(gift.emoji) + '</span>' +
+      '<span class="gift-card-art-wrap">' + giftCatalogArtSvg(gift.style) + '</span>' +
       '<strong>' + escapeHtml(gift.name) + '</strong>' +
       '<small>🪙 ' + Number(gift.cost).toLocaleString() + ' test coins</small>' +
       '<em>' + escapeHtml(gift.category) + '</em>' +
