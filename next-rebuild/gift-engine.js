@@ -683,7 +683,7 @@ function updateGiftNotice(item){
  let node=document.getElementById("tiknation-gift-notice");
  if(!node){node=document.createElement("div");node.id="tiknation-gift-notice";node.setAttribute("role","status");node.setAttribute("aria-live","polite");document.body.appendChild(node);}
  const scene=document.getElementById("tiknation-gift-engine");
- if(scene)scene.dataset.combo=String(Math.min(5,Math.max(1,item.count||1)));
+ if(scene){if((item.count||1)>1)scene.dataset.combo=String(Math.min(5,item.count));else delete scene.dataset.combo;}
  const sender=String(item.opts.senderName||"A TikNation member").slice(0,48);
  const recipient=String(item.opts.recipientName||"").slice(0,48);
  const title=document.createElement("div");title.textContent=sender+" sent "+(item.count>1?item.count+" × ":"")+String(item.gift.name||"a gift");
