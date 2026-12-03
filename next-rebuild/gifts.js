@@ -34,7 +34,7 @@ const TIKNATION_GIFT_CATALOG = {
   toxic_cloud: { name: "Emerald Nebula", emoji: "💚", category: "Visual Effects", cost: 49, sound: [95, 72, 110, 58], style: "galaxy", message: "An emerald nebula swirls into a luminous cloud." },
   bone_breaker: { name: "Starlight Shatter", emoji: "💠", category: "Visual Effects", cost: 49, sound: [180, 95, 210, 80, 240], style: "prism", message: "A crystal formation bursts into thousands of shining fragments." },
   knockout: { name: "Supernova Strike", emoji: "💥", category: "Special Effects", cost: 69, sound: [130, 90, 65, 220], style: "burst", message: "A supernova flashes across the stage with a powerful impact." },
-  cant_breathe: { name: "Laughing Stardust", emoji: "😂", category: "Surprises", cost: 69, sound: [660, 880, 740, 988, 660], style: "spark", message: "A joyful burst of laughter and sparkling stars takes over." }
+  cant_breathe: { name: "Laughing Stardust", emoji: "😂", category: "Surprises", cost: 69, sound: [660, 880, 740, 988, 660], style: "spark", message: "A joyful burst of laughter and sparkling stars takes over." },
   haunted_lighthouse: { name: "The Haunted Lighthouse", emoji: "🗼", category: "Nightmare & Horror", cost: 150, sound: [110, 73, 55, 82], style: "book", message: "A lonely lighthouse awakens above a storm-dark sea." },
   finger_of_death: { name: "The Reaper's Arrival", emoji: "💀", category: "Nightmare & Horror", cost: 250, sound: [73, 55, 41, 110], style: "deathass", message: "A shadowy figure emerges from the edge of the nightmare." },
   eclipse_leviathan: { name: "Eclipse Leviathan", emoji: "🐉", category: "World-Shattering Specials", cost: 250, sound: [55, 73, 110, 147], style: "dragonrevenge", message: "A colossal nightmare beast crosses beneath a blood-red eclipse." },
