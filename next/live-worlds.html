@@ -556,6 +556,44 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
 #creatorLivePower{position:relative;overflow:hidden;border:1px solid #a77cff66!important;border-radius:26px!important;background:radial-gradient(ellipse at 92% 0%,#a77cff25,transparent 42%),linear-gradient(135deg,#21183c,#15152d 65%,#292044)!important;box-shadow:0 18px 48px #0005,inset 0 0 55px #a77cff0c!important;padding:clamp(18px,3vw,28px)!important}#creatorLivePower>h3{font-size:clamp(21px,3vw,28px);color:#d3bcff;text-shadow:0 0 22px #a77cff66}#creatorLivePower .live-power-card:first-child{border:1px solid #b38aff66!important;border-radius:22px!important;background:radial-gradient(circle at 85% 5%,#b38aff24,transparent 40%),linear-gradient(145deg,#352451,#17172f)!important;box-shadow:inset 0 0 36px #a77cff0c,0 12px 30px #0004!important;padding:20px!important}#creatorLivePower .live-power-card:first-child h4{color:#d6bdff;font-size:19px}#creatorLivePower #guestInviteName{border:1px solid #b38aff66!important;background:#100e22!important;border-radius:13px!important;padding:13px!important}#creatorLivePower #inviteGuestBtn{min-height:48px;border-radius:14px!important;background:linear-gradient(100deg,#8857ed,#bd67d7 55%,#ed7bb8)!important;box-shadow:0 0 26px #a77cff38!important;font-weight:900}#creatorLivePower #endGuestStageBtn{border-radius:14px!important}#creatorLivePower #hostGuestStatus{margin-top:13px;padding:12px;border-radius:13px;background:#a77cff12;border:1px solid #a77cff35;color:#e3d6ff;min-height:44px}#creatorLivePower #incomingGuestRequests{margin-top:12px;padding:12px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff16}
 @media(max-width:680px){#viewerLivePower,#creatorLivePower{padding:16px!important;border-radius:20px!important}#viewerLivePower .live-power-card:first-child,#creatorLivePower .live-power-card:first-child{padding:15px!important}#viewerLivePower #requestGuestBtn,#creatorLivePower #inviteGuestBtn{min-height:50px}}
 @media(prefers-reduced-motion:reduce){#viewerLivePower #requestGuestBtn:hover{transform:none}}
+
+/* TikNation gift boutique v2 — visible tier depth, collectible art framing and mobile polish. */
+#liveGiftPanel .live-gift-choice{isolation:isolate;min-height:164px;padding:12px;gap:5px;border-color:#ffffff27;background-color:#0c1021;box-shadow:inset 0 1px #ffffff24,0 12px 25px #0007;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .28s ease,box-shadow .28s ease,filter .28s ease}
+#liveGiftPanel .live-gift-choice>*{position:relative;z-index:1}
+#liveGiftPanel .live-gift-choice:after{content:"";position:absolute;inset:1px;border:1px solid #ffffff12;border-radius:15px;pointer-events:none;opacity:.8}
+#liveGiftPanel .live-gift-choice:hover:not(:disabled){transform:translateY(-5px) scale(1.018);filter:saturate(1.16);box-shadow:0 18px 34px #0009,0 0 24px color-mix(in srgb,var(--gift-aura,#8d63ff),transparent 58%),inset 0 1px #ffffff35}
+#liveGiftPanel .gift-card-top{align-items:flex-start;min-height:76px}
+#liveGiftPanel .gift-card-art-wrap{position:relative;isolation:isolate;width:82px;height:76px;border-radius:20px;border-color:#ffffff38;background:radial-gradient(ellipse at 50% 40%,#ffffff2b,transparent 67%),linear-gradient(145deg,#ffffff20,#ffffff04);box-shadow:inset 0 1px #ffffff3b,0 10px 22px #0006;overflow:visible}
+#liveGiftPanel .gift-card-art-wrap:before{content:"";position:absolute;inset:5px;border:1px solid #ffffff32;border-radius:16px;transform:rotate(45deg) scale(.78);opacity:.55;animation:giftFrameOrbit 12s linear infinite}
+#liveGiftPanel .gift-card-art-wrap:after{content:"";position:absolute;inset:-5px;border:1px solid var(--gift-aura,#9d83ff);border-radius:24px;opacity:.28;filter:blur(3px);animation:giftFramePulse 2.8s ease-in-out infinite}
+#liveGiftPanel .live-gift-art{position:relative;z-index:1;width:68px;height:68px;filter:drop-shadow(0 0 7px var(--gift-aura,#9d83ff)) drop-shadow(0 5px 5px #0009);animation:giftArtHoverV2 4s ease-in-out infinite}
+#liveGiftPanel .live-gift-art svg{overflow:visible}
+#liveGiftPanel .gift-rarity{backdrop-filter:blur(8px);box-shadow:inset 0 1px #ffffff20,0 3px 10px #0005}
+#liveGiftPanel .gift-tier-everyday{--gift-aura:#79d9ff}
+#liveGiftPanel .gift-tier-special{--gift-aura:#8d91ff}
+#liveGiftPanel .gift-tier-epic{--gift-aura:#cf82ff}
+#liveGiftPanel .gift-tier-legendary{--gift-aura:#ffc96a}
+#liveGiftPanel .gift-tier-mythical{--gift-aura:#ff8cba;border-color:#ff9bce88;background:radial-gradient(ellipse at 50% 12%,#ff8acb35,transparent 54%),linear-gradient(150deg,#35172f,#17132c 55%,#10182b);box-shadow:inset 0 1px #ffffff35,0 12px 28px #0008,0 0 18px #f36fbd20}
+#liveGiftPanel .gift-tier-legendary .gift-card-art-wrap{background:radial-gradient(ellipse,#ffdf9b42,transparent 72%),linear-gradient(145deg,#fff4d222,#ffffff05)}
+#liveGiftPanel .gift-tier-mythical .gift-card-art-wrap{border-color:#ffd0e988;background:radial-gradient(ellipse,#ffb4df4d,transparent 72%),linear-gradient(145deg,#fff0fa2b,#ffffff05)}
+#liveGiftPanel .gift-tier-mythical .live-gift-art{filter:drop-shadow(0 0 11px #ff9bd5) drop-shadow(0 5px 6px #000b)}
+#liveGiftPanel .gift-tier-mythical .gift-rarity{border-color:#ffb6df99;background:#7b28545d;color:#ffe4f4}
+#liveGiftPanel .gift-tier-legendary .gift-rarity{border-color:#f5d18b88;background:#6b4a2059;color:#ffedc5}
+#liveGiftPanel .gift-tier-epic .gift-rarity{border-color:#d7a0ff88;background:#50276c59;color:#f1d9ff}
+#liveGiftPanel .gift-tier-special .gift-rarity{border-color:#9aa6ff88;background:#28346c59;color:#e0e7ff}
+#liveGiftPanel .live-gift-name{font-size:.88rem;letter-spacing:.005em}
+#liveGiftPanel .live-gift-cost{font-size:.74rem}
+#liveGiftPanel .gift-card-action{display:inline-flex;align-self:flex-start;padding:4px 8px;border:1px solid #ffffff20;border-radius:999px;background:#ffffff0b;color:#d8c7ff}
+#liveGiftPanel .gift-style-dragon .gift-card-art-wrap,#liveGiftPanel .gift-style-dragonrevenge .gift-card-art-wrap,#liveGiftPanel .gift-style-deathass .gift-card-art-wrap{background:radial-gradient(ellipse,#ff633e55,transparent 70%),linear-gradient(145deg,#55251e,#170f1a)}
+#liveGiftPanel .gift-style-phoenix .gift-card-art-wrap,#liveGiftPanel .gift-style-meteor .gift-card-art-wrap{background:radial-gradient(ellipse,#ffb64c55,transparent 70%),linear-gradient(145deg,#59301c,#1c111d)}
+#liveGiftPanel .gift-style-portal .gift-card-art-wrap,#liveGiftPanel .gift-style-portalparty .gift-card-art-wrap,#liveGiftPanel .gift-style-infinity .gift-card-art-wrap{background:radial-gradient(ellipse,#59eaff55,transparent 70%),linear-gradient(145deg,#263b70,#10152d)}
+#liveGiftPanel .gift-style-dreammakers .gift-card-art-wrap,#liveGiftPanel .gift-style-prism .gift-card-art-wrap{background:radial-gradient(ellipse,#ff9ee955,transparent 70%),linear-gradient(145deg,#54285e,#19152e)}
+@keyframes giftFrameOrbit{to{transform:rotate(405deg) scale(.78)}}
+@keyframes giftFramePulse{0%,100%{opacity:.18;transform:scale(.96)}50%{opacity:.62;transform:scale(1.04)}}
+@keyframes giftArtHoverV2{0%,100%{transform:translateY(1px) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1.5deg)}}
+@media(max-width:600px){#liveGiftPanel .live-gift-choice{min-height:154px;padding:10px}#liveGiftPanel .gift-card-art-wrap{width:72px;height:68px}#liveGiftPanel .live-gift-art{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){#liveGiftPanel .gift-card-art-wrap:before,#liveGiftPanel .gift-card-art-wrap:after,#liveGiftPanel .live-gift-art{animation:none!important}}
+
 </style>
 <link rel="stylesheet" href="../next-rebuild/tiknation-theme.css?v=20261126-redesign2">
 </head>
@@ -865,7 +903,7 @@ function renderLiveGiftCatalog() {
     if(!gifts.length)return '';
     return '<section class="live-gift-category" data-gift-category="'+category+'"><h4><span>'+category+'</span><small>'+gifts.length+' gifts</small></h4><div class="live-gift-grid">'+gifts.map(([code,gift])=>{
       const rarity=String(gift.rarity|| (Number(gift.cost)>=200?"MYTHICAL":Number(gift.cost)>=100?"LEGENDARY":Number(gift.cost)>=50?"EPIC":"SPECIAL")).toUpperCase();
-      return '<button type="button" class="live-gift-choice gift-style-'+String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"")+'"'+(signInRequired?' disabled':'')+' data-gift-code="'+code+'" aria-label="'+gift.name+', '+(previewMode?'free preview':gift.cost+' test coins')+'"><span class="gift-card-top"><span class="gift-card-art-wrap">'+liveGiftArtwork(gift,code)+'</span><span class="gift-rarity gift-rarity-'+rarity.toLowerCase()+'">'+rarity+'</span></span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?'✨ FREE PREVIEW':signInRequired?'SIGN IN TO SEND':'🪙 '+Number(gift.cost).toLocaleString()+' test coins')+'</span><span class="gift-card-action">'+(previewMode?'Preview animation':'Send gift ↗')+'</span></button>';
+      return '<button type="button" class="live-gift-choice gift-tier-'+rarity.toLowerCase()+' gift-style-'+String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"")+'"'+(signInRequired?' disabled':'')+' data-gift-code="'+code+'" aria-label="'+gift.name+', '+(previewMode?'free preview':gift.cost+' test coins')+'"><span class="gift-card-top"><span class="gift-card-art-wrap">'+liveGiftArtwork(gift,code)+'</span><span class="gift-rarity gift-rarity-'+rarity.toLowerCase()+'">'+rarity+'</span></span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?'✨ FREE PREVIEW':signInRequired?'SIGN IN TO SEND':'🪙 '+Number(gift.cost).toLocaleString()+' test coins')+'</span><span class="gift-card-action">'+(previewMode?'Preview animation':'Send gift ↗')+'</span></button>';
     }).join('')+'</div></section>';
   }).join('');
   root.innerHTML=intro+'<div class="gift-shop-toolbar"><label class="gift-search-wrap"><span aria-hidden="true">⌕</span><input id="liveGiftSearch" type="search" placeholder="Find a gift…" autocomplete="off" aria-label="Search gifts"></label><div class="gift-filter-row" aria-label="Filter gifts by category">'+categoryButtons+'</div></div>'+sections;
