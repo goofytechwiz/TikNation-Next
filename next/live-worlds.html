@@ -986,6 +986,25 @@ async function refreshLiveGiftBalance() {
   catch(error){node.textContent="Test coin balance unavailable";setLiveGiftStatus(error.message,"error");}
 }
 let liveGiftAudioContext = null;
+let liveGiftAudioBus = null;
+let liveGiftAudioBusContext = null;
+function getLiveGiftAudioBus(ctx) {
+  if (!liveGiftAudioBus || liveGiftAudioBusContext !== ctx) {
+    const master = ctx.createGain();
+    const compressor = ctx.createDynamicsCompressor();
+    master.gain.setValueAtTime(0.72, ctx.currentTime);
+    compressor.threshold.setValueAtTime(-20, ctx.currentTime);
+    compressor.knee.setValueAtTime(14, ctx.currentTime);
+    compressor.ratio.setValueAtTime(5, ctx.currentTime);
+    compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+    compressor.release.setValueAtTime(0.18, ctx.currentTime);
+    master.connect(compressor);
+    compressor.connect(ctx.destination);
+    liveGiftAudioBus = master;
+    liveGiftAudioBusContext = ctx;
+  }
+  return liveGiftAudioBus;
+}
 function unlockLiveGiftAudio() {
   try {
     const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -1025,7 +1044,7 @@ function playLiveGiftSound(event, gift) {
       gain.gain.setValueAtTime(0.0001, at);
       gain.gain.exponentialRampToValueAtTime(volume, at + 0.08);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-      source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      source.connect(filter); filter.connect(gain); gain.connect(getLiveGiftAudioBus(ctx));
       source.start(at); source.stop(at + duration + 0.02);
     };
     if (code === "asshole_of_death") {
@@ -1040,7 +1059,7 @@ function playLiveGiftSound(event, gift) {
       gain.gain.setValueAtTime(0.0001, at);
       gain.gain.exponentialRampToValueAtTime(volume, at + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-      oscillator.connect(gain); gain.connect(ctx.destination);
+      oscillator.connect(gain); gain.connect(getLiveGiftAudioBus(ctx));
       oscillator.start(at); oscillator.stop(at + duration + 0.02);
     };
     if (code === "storm_of_the_world") {
@@ -1062,7 +1081,7 @@ function playLiveGiftSound(event, gift) {
         gain.gain.setValueAtTime(0.0001,at);
         gain.gain.exponentialRampToValueAtTime(volume,at+0.035);
         gain.gain.exponentialRampToValueAtTime(0.0001,at+duration);
-        oscillator.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        oscillator.connect(filter); filter.connect(gain); gain.connect(getLiveGiftAudioBus(ctx));
         oscillator.start(at); oscillator.stop(at+duration+0.025);
       };
       [0,0.19,0.82,1.01,1.64,1.83].forEach((offset,index)=>
