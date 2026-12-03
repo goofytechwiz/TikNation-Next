@@ -213,6 +213,21 @@ css += String.raw`
 `;
 
 
+/* Nightmare Codex: haunted page movement, a breathing rune and drifting occult light. */
+css += String.raw`
+#tiknation-gift-engine[data-style=book] .sp-relic{filter:drop-shadow(0 22px 30px #000d) drop-shadow(0 0 34px #9e68ff)}
+#tiknation-gift-engine[data-style=book] .sp-relic .book-page{transform-box:fill-box;transform-origin:left center;animation:codex-page-turn 3.6s ease-in-out infinite alternate}
+#tiknation-gift-engine[data-style=book] .sp-relic .pulse-core{transform-box:fill-box;transform-origin:center;animation:codex-rune-pulse 2.1s ease-in-out infinite}
+#tiknation-gift-engine[data-style=book] .sp-relic:after{content:"";position:absolute}
+#tiknation-gift-engine[data-style=book] .showpiece:before{content:"";position:absolute;z-index:5;inset:8% 10% 18%;pointer-events:none;background:radial-gradient(circle at 22% 28%,#e6c8ff 0 2px,transparent 5px),radial-gradient(circle at 76% 35%,#a879ff 0 2px,transparent 5px),radial-gradient(circle at 32% 76%,#e6c8ff 0 2px,transparent 5px),radial-gradient(circle at 82% 72%,#a879ff 0 2px,transparent 5px),radial-gradient(circle at 50% 16%,#fff 0 2px,transparent 4px);filter:drop-shadow(0 0 10px #a879ff);animation:codex-wisps 3.4s ease-in-out infinite alternate}
+#tiknation-gift-engine[data-style=book] .showpiece-title{text-shadow:0 0 14px #b78cff,0 0 32px #6530ad}
+@keyframes codex-page-turn{0%{transform:perspective(700px) rotateY(0deg);filter:brightness(1)}45%{transform:perspective(700px) rotateY(-13deg);filter:brightness(1.22)}100%{transform:perspective(700px) rotateY(2deg);filter:brightness(.92)}}
+@keyframes codex-rune-pulse{0%,100%{transform:scale(.92);filter:drop-shadow(0 0 8px #9c62ff)}50%{transform:scale(1.13);filter:drop-shadow(0 0 28px #e4c6ff)}}
+@keyframes codex-wisps{from{opacity:.25;transform:translateY(12px) scale(.94)}to{opacity:1;transform:translateY(-13px) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#tiknation-gift-engine[data-style=book] .sp-relic .book-page,#tiknation-gift-engine[data-style=book] .sp-relic .pulse-core,#tiknation-gift-engine[data-style=book] .showpiece:before{animation:none!important}}
+`;
+
+
 function install(){if(document.getElementById("tiknation-gift-engine-style"))return;const s=document.createElement("style");s.id="tiknation-gift-engine-style";s.textContent=css;document.head.appendChild(s)}
 
 
