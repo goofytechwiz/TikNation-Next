@@ -397,7 +397,8 @@ function renderTikNationGiftCatalog() {
       '<span class="gift-emoji" aria-hidden="true">' + escapeHtml(gift.emoji) + '</span>' +
       '<strong>' + escapeHtml(gift.name) + '</strong>' +
       '<small>🪙 ' + Number(gift.cost).toLocaleString() + ' test coins</small>' +
-      '<em>' + escapeHtml(gift.category) + '</em>' +\n      '<small class="gift-rarity-label">' + escapeHtml(gift.rarity || "Special") + '</small>' +
+      '<em>' + escapeHtml(gift.category) + '</em>' +
+      '<small class="gift-rarity-label">' + escapeHtml(gift.rarity || "Special") + '</small>' +
       '<button type="button" class="gift-preview-button" data-preview-gift="' + escapeHtml(code) + '">▶ Preview effect</button>' +
     '</article>'
   ).join("");
