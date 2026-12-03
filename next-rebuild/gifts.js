@@ -34,8 +34,27 @@ const TIKNATION_GIFT_CATALOG = {
   toxic_cloud: { name: "Emerald Nebula", emoji: "💚", category: "Visual Effects", cost: 49, sound: [95, 72, 110, 58], style: "galaxy", message: "An emerald nebula swirls into a luminous cloud." },
   bone_breaker: { name: "Starlight Shatter", emoji: "💠", category: "Visual Effects", cost: 49, sound: [180, 95, 210, 80, 240], style: "prism", message: "A crystal formation bursts into thousands of shining fragments." },
   knockout: { name: "Supernova Strike", emoji: "💥", category: "Special Effects", cost: 69, sound: [130, 90, 65, 220], style: "burst", message: "A supernova flashes across the stage with a powerful impact." },
-  cant_breathe: { name: "Laughing Stardust", emoji: "😂", category: "Surprises", cost: 69, sound: [660, 880, 740, 988, 660], style: "spark", message: "A joyful burst of laughter and sparkling stars takes over." }
+  cant_breathe: { name: "Laughing Stardust", emoji: "😂", category: "Surprises", cost: 69, sound: [660, 880, 740, 988, 660], style: "spark", message: "A joyful burst of laughter and sparkling stars takes over." },
+  haunted_lighthouse: { name: "The Haunted Lighthouse", emoji: "🗼", category: "Nightmare & Horror", cost: 150, sound: [110, 73, 55, 82], style: "book", message: "A lonely lighthouse awakens above a storm-dark sea." },
+  finger_of_death: { name: "The Reaper’s Arrival", emoji: "💀", category: "Nightmare & Horror", cost: 250, sound: [73, 55, 41, 110], style: "deathass", message: "A shadowy figure emerges from the edge of the nightmare." },
+  eclipse_leviathan: { name: "Eclipse Leviathan", emoji: "🐉", category: "World-Shattering Specials", cost: 250, sound: [55, 73, 110, 147], style: "dragonrevenge", message: "A colossal nightmare beast crosses beneath a blood-red eclipse." },
+  infinity_guardian: { name: "Infinity Guardian", emoji: "💎", category: "World-Shattering Specials", cost: 250, sound: [220, 330, 440, 660, 880], style: "infinity", message: "A celestial guardian awakens inside a storm of stars." },
+  founder_rise: { name: "Founder’s Ascension", emoji: "👑", category: "World-Shattering Specials", cost: 250, sound: [392, 523, 659, 784, 1047], style: "crown", message: "A founder's crest rises in a radiant, once-in-a-generation celebration." }
 };
+
+const TIKNATION_GIFT_RARITY = { everyday: 0, special: 1, epic: 2, legendary: 3, mythical: 4 };
+const TIKNATION_GIFT_CATEGORIES = {
+  heart_pulse: "Luxury & Real World", melody_note: "Luxury & Real World", symphony: "Luxury & Real World", madafaka_rattle: "Luxury & Real World",
+  mystic_portal: "Magical", galaxy_gift: "Magical", thunder_clap: "Magical", prism_wave: "Magical", mystery_reveal: "Fairytale", creator_crown: "Fairytale", infinity_crystal: "Fortune & Coins",
+  dragon_spirit: "Characters & Creatures", dragon_ball: "Characters & Creatures", changing_face: "Fairytale", clouds_of_mystery: "Fairytale", hammer_of_pain: "Nightmare & Horror", thunder_ass: "Nightmare & Horror", storm_of_the_world: "World-Shattering Specials", lightning_bolts_of_doom: "Nightmare & Horror", book_of_death: "Nightmare & Horror", dream_makers: "Magical", phoenix_rebirth: "World-Shattering Specials", treasure_explosion: "Fortune & Coins", meteor_mayhem: "Nightmare & Horror", portal_party: "Magical", blast_from_my_ass: "Magical", asshole_of_death: "World-Shattering Specials", golden_throne: "Fairytale", chicken_of_doom: "Characters & Creatures", cheesepocalypse: "Fortune & Coins", dragons_revenge: "World-Shattering Specials", stinky_fart_or_death: "Nightmare & Horror", toxic_cloud: "Nightmare & Horror", bone_breaker: "Nightmare & Horror", knockout: "Nightmare & Horror", cant_breathe: "Nightmare & Horror",
+  haunted_lighthouse: "Nightmare & Horror", finger_of_death: "Nightmare & Horror", eclipse_leviathan: "World-Shattering Specials", infinity_guardian: "World-Shattering Specials", founder_rise: "World-Shattering Specials"
+};
+for (const [code, gift] of Object.entries(TIKNATION_GIFT_CATALOG)) {
+  if (TIKNATION_GIFT_CATEGORIES[code]) gift.category = TIKNATION_GIFT_CATEGORIES[code];
+  const cost = Number(gift.cost) || 0;
+  gift.rarity = cost < 10 ? "Everyday" : cost < 50 ? "Special" : cost < 100 ? "Epic" : cost < 200 ? "Legendary" : "Mythical";
+  gift.presentation = gift.category === "World-Shattering Specials" ? "world-event" : cost >= 150 ? "cinematic" : "stage-overlay";
+}
 window.TIKNATION_GIFT_CATALOG = TIKNATION_GIFT_CATALOG;
 window.TIKNATION_GIFT_CATALOG = TIKNATION_GIFT_CATALOG;
 
@@ -379,6 +398,7 @@ function renderTikNationGiftCatalog() {
       '<strong>' + escapeHtml(gift.name) + '</strong>' +
       '<small>🪙 ' + Number(gift.cost).toLocaleString() + ' test coins</small>' +
       '<em>' + escapeHtml(gift.category) + '</em>' +
+      '<small class="gift-rarity-label">' + escapeHtml(gift.rarity || "Special") + '</small>' +
       '<button type="button" class="gift-preview-button" data-preview-gift="' + escapeHtml(code) + '">▶ Preview effect</button>' +
     '</article>'
   ).join("");
