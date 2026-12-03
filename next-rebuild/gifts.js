@@ -15,10 +15,18 @@ const TIKNATION_GIFT_CATALOG = {
 
 const TIKNATION_GIFT_RARITY = { everyday: 0, special: 1, epic: 2, legendary: 3, mythical: 4 };
 const TIKNATION_GIFT_CATEGORIES = {
-  heart_pulse: "Luxury & Real World", melody_note: "Luxury & Real World", symphony: "Luxury & Real World", madafaka_rattle: "Luxury & Real World",
-  mystic_portal: "Magical", galaxy_gift: "Magical", thunder_clap: "Magical", prism_wave: "Magical", mystery_reveal: "Fairytale", creator_crown: "Fairytale", infinity_crystal: "Fortune & Coins",
-  dragon_spirit: "Characters & Creatures", dragon_ball: "Characters & Creatures", changing_face: "Fairytale", clouds_of_mystery: "Fairytale", hammer_of_pain: "Nightmare & Horror", thunder_ass: "Nightmare & Horror", storm_of_the_world: "World-Shattering Specials", lightning_bolts_of_doom: "Nightmare & Horror", book_of_death: "Nightmare & Horror", dream_makers: "Magical", phoenix_rebirth: "World-Shattering Specials", treasure_explosion: "Fortune & Coins", meteor_mayhem: "Nightmare & Horror", portal_party: "Magical", blast_from_my_ass: "Magical", asshole_of_death: "World-Shattering Specials", golden_throne: "Fairytale", chicken_of_doom: "Characters & Creatures", cheesepocalypse: "Fortune & Coins", dragons_revenge: "World-Shattering Specials", stinky_fart_or_death: "Nightmare & Horror", toxic_cloud: "Nightmare & Horror", bone_breaker: "Nightmare & Horror", knockout: "Nightmare & Horror", cant_breathe: "Nightmare & Horror",
-  haunted_lighthouse: "Nightmare & Horror", finger_of_death: "Nightmare & Horror", eclipse_leviathan: "World-Shattering Specials", infinity_guardian: "World-Shattering Specials", founder_rise: "World-Shattering Specials"
+  heart_pulse: "Fairytale",
+  melody_note: "Magical",
+  mystic_portal: "Magical",
+  dragon_spirit: "Characters & Creatures",
+  galaxy_gift: "Magical",
+  creator_crown: "Fairytale",
+  infinity_crystal: "Fortune & Coins",
+  phoenix_rebirth: "Characters & Creatures",
+  treasure_explosion: "Fortune & Coins",
+  book_of_death: "Nightmare & Horror",
+  storm_of_the_world: "World-Shattering Specials",
+  founder_rise: "World-Shattering Specials"
 };
 for (const [code, gift] of Object.entries(TIKNATION_GIFT_CATALOG)) {
   if (TIKNATION_GIFT_CATEGORIES[code]) gift.category = TIKNATION_GIFT_CATEGORIES[code];
