@@ -778,6 +778,25 @@ function updateGiftNotice(item){
  if(item.opts.isPreview){const small=document.createElement("small");small.textContent="FREE PREVIEW · NO COINS SPENT";node.appendChild(small);}
  if(giftOverflowCount>0){const rush=document.createElement("small");rush.textContent="LIVE gift rush · "+giftOverflowCount+" additional gifts arrived while the queue was full";node.appendChild(rush);}
 }
+function renderGiftRecovery(item,error){
+ const gift=item&&item.gift||{},opts=item&&item.opts||{};
+ const old=document.getElementById("tiknation-gift-engine");if(old)old.remove();
+ const overlay=document.createElement("div");overlay.id="tiknation-gift-engine";overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
+ overlay.style.cssText="position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;padding:18px!important;box-sizing:border-box!important;background:radial-gradient(ellipse at 50% 42%,rgba(67,47,126,.94),rgba(3,5,16,.97) 72%)!important;pointer-events:none!important;";
+ const card=document.createElement("div");card.style.cssText="width:min(92vw,620px);min-height:240px;display:grid;align-content:center;justify-items:center;gap:14px;padding:28px 20px;border:1px solid #9b83ff;border-radius:26px;background:linear-gradient(145deg,#171b3c,#101022);box-shadow:0 0 55px #8b6cff88,inset 0 0 38px #6b5cff33;color:#fff;text-align:center;font-family:system-ui,sans-serif;animation:tnGiftRecoveryIn .65s cubic-bezier(.16,1,.3,1) both;";
+ const art=document.createElement("div");art.textContent=String(gift.emoji||"✨");art.style.cssText="font-size:clamp(76px,18vw,132px);line-height:1.1;filter:drop-shadow(0 0 24px #a98cff);";
+ const title=document.createElement("strong");title.textContent=String(gift.name||"A TikNation Gift");title.style.cssText="font-size:clamp(21px,5vw,34px);letter-spacing:.07em;text-transform:uppercase;text-shadow:0 0 16px #a98cff;";
+ const message=document.createElement("div");message.textContent=String(gift.message||"A gift celebration has arrived.");message.style.cssText="max-width:480px;color:#dce7ff;font-size:15px;line-height:1.5;";
+ const meta=document.createElement("small");meta.textContent=opts.isPreview?"FREE CREATOR PREVIEW · NO COINS SPENT":"TIKNATION LIVE GIFT";meta.style.cssText="color:#a9eaff;font-size:11px;font-weight:800;letter-spacing:.16em;";
+ card.append(art,title,message,meta);overlay.appendChild(card);
+ let style=document.getElementById("tn-gift-recovery-style");if(!style){style=document.createElement("style");style.id="tn-gift-recovery-style";style.textContent="@keyframes tnGiftRecoveryIn{0%{opacity:0;transform:translateY(28px) scale(.82)}70%{opacity:1;transform:translateY(-4px) scale(1.02)}100%{opacity:1;transform:none}}";document.head.appendChild(style);}
+ document.body.appendChild(overlay);
+ if(typeof opts.onSound==="function"){try{opts.onSound()}catch(_){}}
+ if(typeof opts.onError==="function"){try{opts.onError(error)}catch(_){}}
+ const duration=Math.max(4200,Number(opts.duration)||6000);
+ setTimeout(()=>{if(overlay.isConnected){overlay.style.transition="opacity .45s ease";overlay.style.opacity="0";setTimeout(()=>overlay.remove(),480)}},duration);
+ return overlay;
+}
 function playNextGift(){
  const item=giftQueue.shift();if(!item){giftPlaying=false;activeGiftNotice=null;giftOverflowCount=0;return;}
  giftPlaying=true;activeGiftNotice=item;item.lastAt=Date.now();
@@ -785,7 +804,14 @@ function playNextGift(){
  const longShowpiece=["phoenix","meteor","portal","portalparty","treasure","crown","throne","infinity","book","galaxy"].includes(style);
  const customMinimum=style==="grand"?8100:style==="raccoon"?7600:style==="notes"?5700:longShowpiece?7800:style==="storm"?7600:style==="dragon"||style==="dragonrevenge"?7600:4500;
  const duration=Math.max(customMinimum,Number(item.opts&&item.opts.duration)||6500);
- try{renderGift(item.gift,item.opts);updateGiftNotice(item);}catch(error){console.error("Gift animation failed:",error);}
+ try{
+  const rendered=renderGift(item.gift,item.opts);
+  if(!rendered||!rendered.isConnected)throw new Error("The main gift renderer did not attach its animation to the page.");
+  updateGiftNotice(item);
+ }catch(error){
+  console.error("Gift animation failed; showing recovery celebration:",error);
+  renderGiftRecovery(item,error);
+ }
  setTimeout(()=>{
   if(activeGiftNotice===item){const notice=document.getElementById("tiknation-gift-notice");if(notice)notice.remove();activeGiftNotice=null;}
   giftPlaying=false;playNextGift();
