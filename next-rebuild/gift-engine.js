@@ -192,6 +192,27 @@ css += String.raw`
 `;
 
 
+/* Worldbreaker storm upgrade: layered wind-driven cloud bands, forked lightning and a ground-level pressure pulse. */
+css += String.raw`
+#tiknation-gift-engine[data-style=storm] .storm-world{background:linear-gradient(180deg,#080f20 0%,#1d2a40 34%,#111d31 66%,#050912 100%)}
+#tiknation-gift-engine .storm-cloud{filter:blur(19px);background:radial-gradient(ellipse at 32% 64%,#8793a4 0%,#4b586b 25%,#26354b 58%,transparent 74%);animation:ge-cloud-surge 4.8s ease-in-out infinite alternate}
+#tiknation-gift-engine .storm-cloud.c2{filter:blur(24px);opacity:.78;animation-duration:6.2s}
+#tiknation-gift-engine .storm-cloud.c3{filter:blur(14px);opacity:.7;animation-duration:3.8s}
+#tiknation-gift-engine .storm-rain{background-image:repeating-linear-gradient(105deg,transparent 0 12px,rgba(204,231,255,.68) 13px,transparent 15px 29px);background-size:68px 130px;animation:ge-rain-v2 .2s linear infinite}
+#tiknation-gift-engine .storm-bolt{filter:drop-shadow(0 0 10px #d8efff) drop-shadow(0 0 28px #8dcaff);animation:ge-bolt-v2 3.8s steps(1,end) infinite}
+#tiknation-gift-engine .storm-bolt.second{animation-delay:1.45s}
+#tiknation-gift-engine .storm-bolt path{stroke-width:5}
+#tiknation-gift-engine .storm-horizon:before{content:"";position:absolute;left:8%;right:8%;top:12%;height:45%;border-radius:50%;background:radial-gradient(ellipse,rgba(195,225,255,.48),transparent 68%);filter:blur(18px);animation:ge-ground-surge 2.4s ease-in-out infinite alternate}
+#tiknation-gift-engine .storm-world:before{content:"";position:absolute;z-index:4;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(196,226,255,.08) 49%,transparent 63%);transform:translateX(-100%);animation:ge-wind-sweep 2.2s ease-in-out infinite}
+@keyframes ge-cloud-surge{from{transform:translateX(-10%) scale(1,.94)}to{transform:translateX(12%) scale(1.16,1.08)}}
+@keyframes ge-rain-v2{from{opacity:.42;background-position:0 0}to{opacity:.9;background-position:0 130px}}
+@keyframes ge-bolt-v2{0%,7%,11%,100%{opacity:0}8%,9%{opacity:1}10%{opacity:.15}11%{opacity:0}}
+@keyframes ge-ground-surge{from{opacity:.2;transform:scaleX(.7)}to{opacity:.9;transform:scaleX(1.15)}}
+@keyframes ge-wind-sweep{0%{transform:translateX(-100%);opacity:0}35%{opacity:1}100%{transform:translateX(100%);opacity:0}}
+@media(prefers-reduced-motion:reduce){#tiknation-gift-engine .storm-cloud,#tiknation-gift-engine .storm-rain,#tiknation-gift-engine .storm-bolt,#tiknation-gift-engine .storm-horizon:before,#tiknation-gift-engine .storm-world:before{animation:none!important}}
+`;
+
+
 function install(){if(document.getElementById("tiknation-gift-engine-style"))return;const s=document.createElement("style");s.id="tiknation-gift-engine-style";s.textContent=css;document.head.appendChild(s)}
 
 
