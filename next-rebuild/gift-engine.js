@@ -753,7 +753,10 @@ function updateGiftNotice(item){
 function playNextGift(){
  const item=giftQueue.shift();if(!item){giftPlaying=false;activeGiftNotice=null;return;}
  giftPlaying=true;activeGiftNotice=item;item.lastAt=Date.now();
- const duration=Math.max(4500,Number(item.opts&&item.opts.duration)||6500);
+ const style=String(item.gift&&item.gift.style||"");
+ const longShowpiece=["phoenix","meteor","portal","portalparty","treasure","crown","throne","infinity","book","galaxy"].includes(style);
+ const customMinimum=style==="grand"?8100:style==="raccoon"?7600:style==="notes"?5700:longShowpiece?7800:style==="storm"?7600:style==="dragon"||style==="dragonrevenge"?7600:4500;
+ const duration=Math.max(customMinimum,Number(item.opts&&item.opts.duration)||6500);
  try{renderGift(item.gift,item.opts);updateGiftNotice(item);}catch(error){console.error("Gift animation failed:",error);}
  setTimeout(()=>{
   if(activeGiftNotice===item){const notice=document.getElementById("tiknation-gift-notice");if(notice)notice.remove();activeGiftNotice=null;}
