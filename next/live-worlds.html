@@ -877,7 +877,7 @@ function updateLiveGiftBattleTarget(battle){
   else select.value=battle.host_id;
   wrap.classList.remove("hide");
 }
-async function giftApi(action, extra={}) {
+async async function giftApi(action, extra={}) {
   if (!user && action !== "live_events") throw new Error("Please sign in to send live gifts.");
   const { data, error } = await supabase.functions.invoke("tiknation-gifts", { body: { action, ...extra } });
   if (error) {
