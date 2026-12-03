@@ -594,6 +594,46 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
 @media(max-width:600px){#liveGiftPanel .live-gift-choice{min-height:154px;padding:10px}#liveGiftPanel .gift-card-art-wrap{width:72px;height:68px}#liveGiftPanel .live-gift-art{width:60px;height:60px}}
 @media(prefers-reduced-motion:reduce){#liveGiftPanel .gift-card-art-wrap:before,#liveGiftPanel .gift-card-art-wrap:after,#liveGiftPanel .live-gift-art{animation:none!important}}
 
+
+/* TikNation Gift Gallery v2 — credit-free illustrated showcase */
+#liveGiftPanel .live-gift-grid{gap:12px}
+#liveGiftPanel .live-gift-choice{
+ position:relative;isolation:isolate;overflow:hidden;min-height:174px;padding:13px 10px 12px;
+ border:1px solid color-mix(in srgb,var(--gift-aura,#8d63ff),#fff 24%);
+ border-radius:18px;
+ background:radial-gradient(ellipse at 50% 15%,color-mix(in srgb,var(--gift-aura,#8d63ff),transparent 75%),transparent 58%),linear-gradient(155deg,#24203b 0%,#111426 58%,#080b16 100%);
+ box-shadow:inset 0 1px #ffffff24,0 10px 22px #0006;
+ transform:translateZ(0);transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease;
+}
+#liveGiftPanel .live-gift-choice:before{content:"";position:absolute;z-index:-1;inset:-45%;background:conic-gradient(from 0deg,transparent 0 68%,color-mix(in srgb,var(--gift-aura,#8d63ff),transparent 65%) 78%,transparent 88%);animation:gift-card-orbit 11s linear infinite}
+#liveGiftPanel .live-gift-choice:after{content:"";position:absolute;z-index:-1;inset:1px;border-radius:17px;background:linear-gradient(155deg,#1c1a30f2,#090d19f5 70%)}
+#liveGiftPanel .live-gift-choice:hover:not(:disabled){transform:translateY(-5px) scale(1.018);border-color:#fff;box-shadow:0 16px 34px color-mix(in srgb,var(--gift-aura,#8d63ff),transparent 72%),inset 0 1px #fff5}
+#liveGiftPanel .gift-card-top{position:relative;display:grid;justify-items:center;gap:7px;width:100%}
+#liveGiftPanel .gift-card-art-wrap{display:grid;place-items:center;width:112px;height:104px;position:relative}
+#liveGiftPanel .live-gift-art{display:block;width:100px;height:100px;position:relative;filter:drop-shadow(0 9px 13px #0009);animation:gift-art-float 4.2s ease-in-out infinite}
+#liveGiftPanel .live-gift-art:before{content:"";position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--gift-aura),transparent 42%),transparent 70%);filter:blur(10px);animation:gift-art-pulse 2.8s ease-in-out infinite}
+#liveGiftPanel .live-gift-art svg{position:relative;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 5px var(--gift-aura))}
+#liveGiftPanel .live-gift-art svg>circle:first-of-type{stroke-width:1.8;filter:drop-shadow(0 0 8px var(--gift-aura))}
+#liveGiftPanel .live-gift-art svg>ellipse{animation:gift-orbit-tilt 8s ease-in-out infinite alternate;transform-origin:50% 50%}
+#liveGiftPanel .gift-rarity{padding:3px 8px;border:1px solid #ffffff38;border-radius:99px;background:#080b17d9;color:#fff;font-size:.59rem;font-weight:950;letter-spacing:.13em;text-shadow:0 1px 5px #000}
+#liveGiftPanel .gift-tier-everyday{--gift-aura:#79dfff}
+#liveGiftPanel .gift-tier-special{--gift-aura:#a58bff}
+#liveGiftPanel .gift-tier-epic{--gift-aura:#ff9c62}
+#liveGiftPanel .gift-tier-legendary{--gift-aura:#ffd66e}
+#liveGiftPanel .gift-tier-mythical{--gift-aura:#ff72d4}
+#liveGiftPanel .gift-tier-legendary{border-color:#b78d43}
+#liveGiftPanel .gift-tier-mythical{border-color:#c75fb7;box-shadow:inset 0 1px #fff3,0 0 22px #d95ecb20}
+#liveGiftPanel .gift-tier-mythical:before{animation-duration:5s}
+#liveGiftPanel .live-gift-name{margin-top:4px;font-size:.86rem;font-weight:850;letter-spacing:.01em;color:#fff}
+#liveGiftPanel .live-gift-cost{color:#9cecff;font-weight:800}
+#liveGiftPanel .gift-card-action{margin-top:4px;padding:4px 10px;border-radius:99px;background:#ffffff0d;color:#cfc7eb;font-size:.65rem;font-weight:800;letter-spacing:.03em}
+@keyframes gift-card-orbit{to{transform:rotate(360deg)}}
+@keyframes gift-art-float{0%,100%{transform:translateY(2px) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@keyframes gift-art-pulse{0%,100%{opacity:.42;transform:scale(.82)}50%{opacity:.9;transform:scale(1.12)}}
+@keyframes gift-orbit-tilt{from{transform:rotate(-9deg) scaleX(.92)}to{transform:rotate(9deg) scaleX(1.06)}}
+@media(max-width:560px){#liveGiftPanel .live-gift-choice{min-height:158px;padding:10px 7px}#liveGiftPanel .gift-card-art-wrap{height:91px;width:100px}#liveGiftPanel .live-gift-art{width:88px;height:88px}}
+@media(prefers-reduced-motion:reduce){#liveGiftPanel .live-gift-choice:before,#liveGiftPanel .live-gift-art,#liveGiftPanel .live-gift-art:before,#liveGiftPanel .live-gift-art svg>ellipse{animation:none!important}}
+
 </style>
 <link rel="stylesheet" href="../next-rebuild/tiknation-theme.css?v=20261126-redesign2">
 </head>
