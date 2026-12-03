@@ -1,45 +1,16 @@
 const TIKNATION_GIFT_CATALOG = {
-  heart_pulse: { name: "Heartbeat Halo", emoji: "💖", category: "Musical", cost: 5, sound: [523, 659, 784, 988], style: "pulse", message: "A glowing heartbeat sends a little love across the room." },
-  melody_note: { name: "Starlight Melody", emoji: "🎶", category: "Musical", cost: 5, sound: [659, 784, 988], style: "notes", message: "A bright little melody takes flight." },
-  symphony: { name: "Grand Finale", emoji: "🎻", category: "Musical", cost: 50, sound: [523, 659, 784, 1047], style: "grand", message: "The whole stage rises for your grand finale." },
-  mystic_portal: { name: "Dream Gate", emoji: "🪄", category: "Magical", cost: 25, sound: [392, 587, 784], style: "portal", message: "A shimmering gateway opens into another world." },
-  dragon_spirit: { name: "Emberwing Dragon", emoji: "🐉", category: "Magical", cost: 75, sound: [196, 293, 392, 587], style: "dragon", message: "A mighty dragon sweeps across the sky in a blaze of fire." },
-  galaxy_gift: { name: "Nebula Orb", emoji: "🪐", category: "Magical", cost: 100, sound: [220, 330, 440, 660, 880], style: "galaxy", message: "A miniature galaxy spins into existence." },
-  thunder_clap: { name: "Thunderstrike", emoji: "⚡", category: "Special Effects", cost: 25, sound: [196, 392, 587, 784], style: "burst", message: "A brilliant bolt cracks through the stage." },
-  prism_wave: { name: "Prismatic Tide", emoji: "🌈", category: "Visual Effects", cost: 50, sound: [523, 659, 880, 1047, 1319], style: "prism", message: "A sweeping ribbon of color washes over the room." },
-  mystery_reveal: { name: "Enchanted Mystery Box", emoji: "🎁", category: "Surprises", cost: 25, sound: [392, 523, 784, 1047], style: "surprise", message: "A mysterious gift opens with a burst of wonder." },
-  creator_crown: { name: "Spotlight Crown", emoji: "👑", category: "Legendary", cost: 50, sound: [523, 659, 784], style: "crown", message: "A royal spotlight shines on the creator." },
-  infinity_crystal: { name: "Infinity Heartstone", emoji: "💎", category: "Legendary", cost: 150, sound: [392, 523, 659, 784, 1047], style: "infinity", message: "An extraordinary crystal glows with endless energy." },
-  dragon_ball: { name: "Dragonfire Core", emoji: "🔮", category: "Magical", cost: 75, sound: [294, 440, 587, 880], style: "galaxy", message: "A radiant core pulses with ancient dragon energy." },
-  changing_face: { name: "Enchanted Masquerade", emoji: "🎭", category: "Surprises", cost: 25, sound: [659, 784, 523, 880], style: "surprise", message: "A mysterious mask appears in a swirl of light." },
-  clouds_of_mystery: { name: "Cloud Kingdom", emoji: "☁️", category: "Magical", cost: 50, sound: [392, 523, 659, 784, 988], style: "clouds", message: "A floating kingdom drifts across the live stage." },
-  hammer_of_pain: { name: "Meteor Impact", emoji: "☄️", category: "Special Effects", cost: 50, sound: [110, 82, 55, 73], style: "meteor", message: "A blazing meteor crashes in with a spectacular impact." },
-  thunder_ass: { name: "Electric Comet", emoji: "🌠", category: "Special Effects", cost: 69, sound: [196, 392, 196, 587], style: "lightning", message: "An electric comet streaks through the spotlight." },
-  storm_of_the_world: { name: "Tempest Rising", emoji: "🌩️", category: "Special Effects", cost: 100, sound: [110, 165, 220, 330, 165], style: "storm", message: "A cinematic storm rolls over the entire stage." },
-  lightning_bolts_of_doom: { name: "Heaven's Thunder", emoji: "🌩️", category: "Special Effects", cost: 125, sound: [880, 440, 988, 494, 1175], style: "lightning", message: "A chain of brilliant lightning bolts lights up the sky." },
-  book_of_death: { name: "The Shadow Codex", emoji: "📖", category: "Legendary", cost: 150, sound: [196, 147, 110, 73], style: "book", message: "An ancient tome opens and releases a wave of mystery." },
-  dream_makers: { name: "Dreamweaver Sprite", emoji: "🧚", category: "Magical", cost: 100, sound: [523, 659, 784, 1047, 1319], style: "dreammakers", message: "A tiny dreamweaver fills the stage with stardust." },
-  phoenix_rebirth: { name: "Phoenix Ascendant", emoji: "🔥🪽", category: "Legendary", cost: 175, sound: [392, 523, 659, 784, 1047, 1319], style: "phoenix", message: "A radiant phoenix rises into a new dawn." },
-  treasure_explosion: { name: "Royal Treasure Vault", emoji: "🏆", category: "Legendary", cost: 150, sound: [587, 740, 988, 1175, 1480], style: "treasure", message: "A vault of dazzling treasure bursts open." },
-  meteor_mayhem: { name: "Meteor Shower", emoji: "☄️", category: "Special Effects", cost: 125, sound: [880, 440, 220, 110, 55], style: "meteor", message: "A shower of blazing meteors crosses the screen." },
-  portal_party: { name: "Aurora Portal", emoji: "🌌", category: "Magical", cost: 100, sound: [392, 587, 784, 1175, 1568], style: "portalparty", message: "A colorful portal blooms with aurora light." },
-  blast_from_my_ass: { name: "Stardust Burst", emoji: "✨", category: "Special Effects", cost: 69, sound: [110, 73, 55, 82], style: "burst", message: "A playful burst of sparkling stardust fills the stage." },
-  asshole_of_death: { name: "Eclipse Wraith", emoji: "🌑", category: "Legendary", cost: 199, sound: [73, 55, 41, 110], style: "infinity", message: "A mysterious eclipse opens above the audience." },
-  golden_throne: { name: "Celestial Throne", emoji: "👑", category: "Legendary", cost: 125, sound: [392, 523, 659, 784], style: "crown", message: "A magnificent throne descends in a royal glow." },
-  chicken_of_doom: { name: "Featherfall Festival", emoji: "🪶", category: "Special Effects", cost: 75, sound: [784, 392, 784, 988], style: "spark", message: "A playful storm of shimmering feathers sweeps across the stage." },
-  cheesepocalypse: { name: "Golden Comet", emoji: "☄️", category: "Special Effects", cost: 99, sound: [330, 440, 554, 659, 440], style: "meteor", message: "A golden comet blazes across the live sky." },
-  dragons_revenge: { name: "Dragonfire Sovereign", emoji: "🐲", category: "Legendary", cost: 200, sound: [196, 293, 392, 587, 784], style: "dragonrevenge", message: "The legendary dragon returns in a spectacular fiery flight." },
-  stinky_fart_or_death: { name: "Phantom Mist", emoji: "🌫️", category: "Special Effects", cost: 69, sound: [110, 73, 55, 82], style: "clouds", message: "A mysterious mist rolls through the room and fades into starlight." },
-  madafaka_rattle: { name: "Crystal Chimes", emoji: "🔔", category: "Musical", cost: 69, sound: [180, 95, 210, 80, 240, 100], style: "notes", message: "A cascade of crystal chimes rings through the celebration." },
-  toxic_cloud: { name: "Emerald Nebula", emoji: "💚", category: "Visual Effects", cost: 49, sound: [95, 72, 110, 58], style: "galaxy", message: "An emerald nebula swirls into a luminous cloud." },
-  bone_breaker: { name: "Starlight Shatter", emoji: "💠", category: "Visual Effects", cost: 49, sound: [180, 95, 210, 80, 240], style: "prism", message: "A crystal formation bursts into thousands of shining fragments." },
-  knockout: { name: "Supernova Strike", emoji: "💥", category: "Special Effects", cost: 69, sound: [130, 90, 65, 220], style: "burst", message: "A supernova flashes across the stage with a powerful impact." },
-  cant_breathe: { name: "Laughing Stardust", emoji: "😂", category: "Surprises", cost: 69, sound: [660, 880, 740, 988, 660], style: "spark", message: "A joyful burst of laughter and sparkling stars takes over." },
-  haunted_lighthouse: { name: "The Haunted Lighthouse", emoji: "🗼", category: "Nightmare & Horror", cost: 150, sound: [110, 73, 55, 82], style: "book", message: "A lonely lighthouse awakens above a storm-dark sea." },
-  finger_of_death: { name: "The Reaper’s Arrival", emoji: "💀", category: "Nightmare & Horror", cost: 250, sound: [73, 55, 41, 110], style: "deathass", message: "A shadowy figure emerges from the edge of the nightmare." },
-  eclipse_leviathan: { name: "Eclipse Leviathan", emoji: "🐉", category: "World-Shattering Specials", cost: 250, sound: [55, 73, 110, 147], style: "dragonrevenge", message: "A colossal nightmare beast crosses beneath a blood-red eclipse." },
-  infinity_guardian: { name: "Infinity Guardian", emoji: "💎", category: "World-Shattering Specials", cost: 250, sound: [220, 330, 440, 660, 880], style: "infinity", message: "A celestial guardian awakens inside a storm of stars." },
-  founder_rise: { name: "Founder’s Ascension", emoji: "👑", category: "World-Shattering Specials", cost: 250, sound: [392, 523, 659, 784, 1047], style: "crown", message: "A founder's crest rises in a radiant, once-in-a-generation celebration." }
+  heart_pulse: { name: "Velvet Rose", emoji: "🌹", category: "Fairytale", cost: 5, sound: [523,659,784,988], style: "pulse", message: "A single rose unfolds in a warm halo of light." },
+  melody_note: { name: "Starlight Serenade", emoji: "🎼", category: "Magical", cost: 15, sound: [659,784,988], style: "notes", message: "A ribbon of music and starlight sweeps across the LIVE." },
+  mystic_portal: { name: "The Dream Portal", emoji: "🌀", category: "Magical", cost: 35, sound: [392,587,784], style: "portal", message: "An ancient portal opens onto a world of impossible color." },
+  dragon_spirit: { name: "Ember Crown Dragon", emoji: "🐉", category: "Characters & Creatures", cost: 75, sound: [196,293,392,587], style: "dragon", message: "A colossal fire-breathing dragon circles the stage." },
+  galaxy_gift: { name: "The Living Nebula", emoji: "🌌", category: "Magical", cost: 100, sound: [220,330,440,660,880], style: "galaxy", message: "A living galaxy blooms, spiraling with stars and cosmic light." },
+  creator_crown: { name: "The Royal Entrance", emoji: "👑", category: "Fairytale", cost: 125, sound: [523,659,784], style: "crown", message: "A magnificent royal crown descends through golden light." },
+  infinity_crystal: { name: "Fortune's Heart", emoji: "💎", category: "Fortune & Coins", cost: 150, sound: [392,523,659,784,1047], style: "infinity", message: "A rare crystal opens into a shower of radiant treasure." },
+  phoenix_rebirth: { name: "Phoenix Reborn", emoji: "🔥", category: "Characters & Creatures", cost: 175, sound: [392,523,659,784,1047,1319], style: "phoenix", message: "A magnificent phoenix rises through a storm of golden embers." },
+  treasure_explosion: { name: "The Gilded Vault", emoji: "🏛️", category: "Fortune & Coins", cost: 200, sound: [587,740,988,1175,1480], style: "treasure", message: "A legendary vault swings open, revealing a flood of gold." },
+  book_of_death: { name: "The Nightmare Codex", emoji: "📕", category: "Nightmare & Horror", cost: 225, sound: [196,147,110,73], style: "book", message: "A forbidden book opens and releases a shadow across the stage." },
+  storm_of_the_world: { name: "Worldbreaker", emoji: "🌩️", category: "World-Shattering Specials", cost: 250, sound: [110,165,220,330,165], style: "storm", message: "A cinematic storm tears across the LIVE world." },
+  founder_rise: { name: "Founder's Ascension", emoji: "✨", category: "World-Shattering Specials", cost: 500, sound: [392,523,659,784,1047], style: "crown", message: "The Founder's crest rises in a once-in-a-generation celebration." }
 };
 
 const TIKNATION_GIFT_RARITY = { everyday: 0, special: 1, epic: 2, legendary: 3, mythical: 4 };
@@ -55,7 +26,6 @@ for (const [code, gift] of Object.entries(TIKNATION_GIFT_CATALOG)) {
   gift.rarity = cost < 10 ? "Everyday" : cost < 50 ? "Special" : cost < 100 ? "Epic" : cost < 200 ? "Legendary" : "Mythical";
   gift.presentation = gift.category === "World-Shattering Specials" ? "world-event" : cost >= 150 ? "cinematic" : "stage-overlay";
 }
-window.TIKNATION_GIFT_CATALOG = TIKNATION_GIFT_CATALOG;
 window.TIKNATION_GIFT_CATALOG = TIKNATION_GIFT_CATALOG;
 
 let tikNationGiftAudioContext = null;
