@@ -767,7 +767,7 @@ let liveGiftBattle = null;
 let battleCelebratedInviteId = null;
 let LIVE_GIFT_CATALOG = Object.fromEntries(
   Object.entries(window.TIKNATION_GIFT_CATALOG || {}).map(([code, gift]) => [code, {
-    name: gift.name, emoji: gift.emoji, category: gift.category, cost: gift.cost, sound: gift.sound, style: gift.style, message: gift.message
+    name: gift.name, emoji: gift.emoji, category: gift.category, cost: gift.cost, sound: gift.sound, style: gift.style, message: gift.message, rarity: gift.rarity, presentation: gift.presentation
   }])
 );
 function syncLiveGiftCatalog() {
@@ -775,7 +775,7 @@ function syncLiveGiftCatalog() {
   if (!source || typeof source !== "object") return false;
   LIVE_GIFT_CATALOG = Object.fromEntries(
     Object.entries(source).map(([code, gift]) => [code, {
-      name: gift.name, emoji: gift.emoji, category: gift.category, cost: gift.cost, sound: gift.sound, style: gift.style, message: gift.message
+      name: gift.name, emoji: gift.emoji, category: gift.category, cost: gift.cost, sound: gift.sound, style: gift.style, message: gift.message, rarity: gift.rarity, presentation: gift.presentation
     }])
   );
   return Object.keys(LIVE_GIFT_CATALOG).length > 0;
@@ -853,7 +853,7 @@ function renderLiveGiftCatalog() {
   }
   const previewMode=isFreeCreatorGiftPreview();
   const signInRequired=!user;
-  const groups=["Musical","Magical","Special Effects","Visual Effects","Legendary","Surprises"];
+  const groups=["Magical","Fairytale","Fortune & Coins","Nightmare & Horror","Luxury & Real World","Characters & Creatures","World-Shattering Specials"];
   const intro=previewMode
     ? '<p class="small gift-shop-note">✨ Creator preview is free. Choose any gift to watch its celebration; no coins are spent and viewers are not notified.</p>'
     : signInRequired
@@ -864,7 +864,7 @@ function renderLiveGiftCatalog() {
     const gifts=entries.filter(([,gift])=>gift.category===category);
     if(!gifts.length)return '';
     return '<section class="live-gift-category" data-gift-category="'+category+'"><h4><span>'+category+'</span><small>'+gifts.length+' gifts</small></h4><div class="live-gift-grid">'+gifts.map(([code,gift])=>{
-      const rarity=category==="Legendary"?"LEGENDARY":Number(gift.cost)>=100?"EPIC":Number(gift.cost)>=50?"RARE":"SPECIAL";
+      const rarity=String(gift.rarity|| (Number(gift.cost)>=200?"MYTHICAL":Number(gift.cost)>=100?"LEGENDARY":Number(gift.cost)>=50?"EPIC":"SPECIAL")).toUpperCase();
       return '<button type="button" class="live-gift-choice gift-style-'+String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"")+'"'+(signInRequired?' disabled':'')+' data-gift-code="'+code+'" aria-label="'+gift.name+', '+(previewMode?'free preview':gift.cost+' test coins')+'"><span class="gift-card-top"><span class="gift-card-art-wrap">'+liveGiftArtwork(gift,code)+'</span><span class="gift-rarity">'+rarity+'</span></span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?'✨ FREE PREVIEW':signInRequired?'SIGN IN TO SEND':'🪙 '+Number(gift.cost).toLocaleString()+' test coins')+'</span><span class="gift-card-action">'+(previewMode?'Preview animation':'Send gift ↗')+'</span></button>';
     }).join('')+'</div></section>';
   }).join('');
