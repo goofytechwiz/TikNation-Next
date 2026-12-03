@@ -37,6 +37,25 @@ for (const [code, gift] of Object.entries(TIKNATION_GIFT_CATALOG)) {
 window.TIKNATION_GIFT_CATALOG = TIKNATION_GIFT_CATALOG;
 
 let tikNationGiftAudioContext = null;
+let tikNationGiftAudioBus = null;
+let tikNationGiftAudioBusContext = null;
+function getTikNationGiftAudioBus(context) {
+  if (!tikNationGiftAudioBus || tikNationGiftAudioBusContext !== context) {
+    const master = context.createGain();
+    const compressor = context.createDynamicsCompressor();
+    master.gain.setValueAtTime(0.72, context.currentTime);
+    compressor.threshold.setValueAtTime(-20, context.currentTime);
+    compressor.knee.setValueAtTime(14, context.currentTime);
+    compressor.ratio.setValueAtTime(5, context.currentTime);
+    compressor.attack.setValueAtTime(0.004, context.currentTime);
+    compressor.release.setValueAtTime(0.18, context.currentTime);
+    master.connect(compressor);
+    compressor.connect(context.destination);
+    tikNationGiftAudioBus = master;
+    tikNationGiftAudioBusContext = context;
+  }
+  return tikNationGiftAudioBus;
+}
 
 function unlockTikNationGiftAudio() {
   try {
@@ -149,7 +168,7 @@ function playTikNationGiftSound(gift) {
         gain.gain.setValueAtTime(0.0001, now + delay);
         gain.gain.exponentialRampToValueAtTime(index === 2 ? 0.16 : 0.09, now + delay + 0.09);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 1.35);
-        oscillator.connect(filter); filter.connect(gain); gain.connect(context.destination);
+        oscillator.connect(filter); filter.connect(gain); gain.connect(getTikNationGiftAudioBus(context));
         oscillator.start(now + delay); oscillator.stop(now + delay + 1.4);
       });
       return;
@@ -162,7 +181,7 @@ function playTikNationGiftSound(gift) {
         gain.gain.setValueAtTime(0.0001,now+delay);
         gain.gain.exponentialRampToValueAtTime(0.09,now+delay+0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.14);
-        oscillator.connect(gain);gain.connect(context.destination);
+        oscillator.connect(gain);gain.connect(getTikNationGiftAudioBus(context));
         oscillator.start(now+delay);oscillator.stop(now+delay+0.15);
       });
       return;
@@ -175,7 +194,7 @@ function playTikNationGiftSound(gift) {
         gain.gain.setValueAtTime(0.0001,now+delay);
         gain.gain.exponentialRampToValueAtTime(0.065,now+delay+0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.13);
-        oscillator.connect(gain);gain.connect(context.destination);
+        oscillator.connect(gain);gain.connect(getTikNationGiftAudioBus(context));
         oscillator.start(now+delay);oscillator.stop(now+delay+0.14);
       });
       return;
@@ -188,7 +207,7 @@ function playTikNationGiftSound(gift) {
         gain.gain.setValueAtTime(0.0001,now+delay);
         gain.gain.exponentialRampToValueAtTime(0.075,now+delay+0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.075);
-        oscillator.connect(gain);gain.connect(context.destination);
+        oscillator.connect(gain);gain.connect(getTikNationGiftAudioBus(context));
         oscillator.start(now+delay);oscillator.stop(now+delay+0.08);
       });
       return;
@@ -202,7 +221,7 @@ function playTikNationGiftSound(gift) {
         gain.gain.setValueAtTime(0.0001,now+delay);
         gain.gain.exponentialRampToValueAtTime(0.11,now+delay+0.015);
         gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.18);
-        oscillator.connect(gain);gain.connect(context.destination);
+        oscillator.connect(gain);gain.connect(getTikNationGiftAudioBus(context));
         oscillator.start(now+delay);oscillator.stop(now+delay+0.19);
       });
       return;
@@ -215,7 +234,7 @@ function playTikNationGiftSound(gift) {
         gain.gain.setValueAtTime(0.0001,now+delay);
         gain.gain.exponentialRampToValueAtTime(0.07,now+delay+0.025);
         gain.gain.exponentialRampToValueAtTime(0.0001,now+delay+0.16);
-        oscillator.connect(gain);gain.connect(context.destination);
+        oscillator.connect(gain);gain.connect(getTikNationGiftAudioBus(context));
         oscillator.start(now+delay);oscillator.stop(now+delay+0.17);
       });
       return;
@@ -229,7 +248,7 @@ function playTikNationGiftSound(gift) {
         gain.gain.setValueAtTime(0.0001, now + delay);
         gain.gain.exponentialRampToValueAtTime(0.075, now + delay + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.07);
-        oscillator.connect(gain); gain.connect(context.destination);
+        oscillator.connect(gain); gain.connect(getTikNationGiftAudioBus(context));
         oscillator.start(now + delay); oscillator.stop(now + delay + 0.075);
       });
       return;
@@ -256,7 +275,7 @@ function playTikNationGiftSound(gift) {
           gain.gain.linearRampToValueAtTime(peak,now+chord.t+0.12);
           gain.gain.setValueAtTime(peak*0.82,now+chord.t+0.48);
           gain.gain.exponentialRampToValueAtTime(0.0001,now+chord.t+0.82);
-          oscillator.connect(filter);filter.connect(gain);gain.connect(context.destination);
+          oscillator.connect(filter);filter.connect(gain);gain.connect(getTikNationGiftAudioBus(context));
           oscillator.start(now+chord.t);oscillator.stop(now+chord.t+0.85);
         });
       });
@@ -272,7 +291,7 @@ function playTikNationGiftSound(gift) {
       gain.gain.exponentialRampToValueAtTime(0.10, now + index * 0.12 + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + index * 0.12 + 0.28);
       oscillator.connect(gain);
-      gain.connect(context.destination);
+      gain.connect(getTikNationGiftAudioBus(context));
       oscillator.start(now + index * 0.12);
       oscillator.stop(now + index * 0.12 + 0.30);
     });
