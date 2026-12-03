@@ -865,7 +865,7 @@ function renderLiveGiftCatalog() {
     if(!gifts.length)return '';
     return '<section class="live-gift-category" data-gift-category="'+category+'"><h4><span>'+category+'</span><small>'+gifts.length+' gifts</small></h4><div class="live-gift-grid">'+gifts.map(([code,gift])=>{
       const rarity=String(gift.rarity|| (Number(gift.cost)>=200?"MYTHICAL":Number(gift.cost)>=100?"LEGENDARY":Number(gift.cost)>=50?"EPIC":"SPECIAL")).toUpperCase();
-      return '<button type="button" class="live-gift-choice gift-style-'+String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"")+'"'+(signInRequired?' disabled':'')+' data-gift-code="'+code+'" aria-label="'+gift.name+', '+(previewMode?'free preview':gift.cost+' test coins')+'"><span class="gift-card-top"><span class="gift-card-art-wrap">'+liveGiftArtwork(gift,code)+'</span><span class="gift-rarity">'+rarity+'</span></span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?'✨ FREE PREVIEW':signInRequired?'SIGN IN TO SEND':'🪙 '+Number(gift.cost).toLocaleString()+' test coins')+'</span><span class="gift-card-action">'+(previewMode?'Preview animation':'Send gift ↗')+'</span></button>';
+      return '<button type="button" class="live-gift-choice gift-style-'+String(gift.style||"spark").replace(/[^a-z0-9_-]/gi,"")+'"'+(signInRequired?' disabled':'')+' data-gift-code="'+code+'" aria-label="'+gift.name+', '+(previewMode?'free preview':gift.cost+' test coins')+'"><span class="gift-card-top"><span class="gift-card-art-wrap">'+liveGiftArtwork(gift,code)+'</span><span class="gift-rarity gift-rarity-'+rarity.toLowerCase()+'">'+rarity+'</span></span><span class="live-gift-name">'+gift.name+'</span><span class="live-gift-cost">'+(previewMode?'✨ FREE PREVIEW':signInRequired?'SIGN IN TO SEND':'🪙 '+Number(gift.cost).toLocaleString()+' test coins')+'</span><span class="gift-card-action">'+(previewMode?'Preview animation':'Send gift ↗')+'</span></button>';
     }).join('')+'</div></section>';
   }).join('');
   root.innerHTML=intro+'<div class="gift-shop-toolbar"><label class="gift-search-wrap"><span aria-hidden="true">⌕</span><input id="liveGiftSearch" type="search" placeholder="Find a gift…" autocomplete="off" aria-label="Search gifts"></label><div class="gift-filter-row" aria-label="Filter gifts by category">'+categoryButtons+'</div></div>'+sections;
@@ -1096,7 +1096,7 @@ function showLiveGiftCelebration(event) {
         senderName:sender,
         recipientName:recipient,
         isPreview:isPreview,
-        duration:gift.cost>=150?9000:gift.cost>=100?7600:gift.cost>=50?6200:5200,
+        duration:gift.presentation==="world-event"?11000:gift.rarity==="Mythical"?9500:gift.rarity==="Legendary"?7800:gift.rarity==="Epic"?6200:gift.rarity==="Special"?5200:4300,
         onSound:startGiftSound
       });
       if(!effect || (effect !== true && !effect.isConnected)) throw new Error("The gift animation did not appear on the LIVE stage.");
