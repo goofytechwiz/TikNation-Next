@@ -318,10 +318,16 @@ function ensureTikNationGiftEngine() {
 
 function showTikNationGiftEffect(gift) {
   ensureTikNationGiftEngine().then(engine => {
+    const rarity = String(gift.rarity || "Special").toLowerCase();
+    const duration = gift.presentation === "world-event" ? 11000 :
+      rarity === "mythical" ? 9500 :
+      rarity === "legendary" ? 7800 :
+      rarity === "epic" ? 6200 :
+      rarity === "special" ? 5200 : 4300;
     engine.show(gift, {
       meta: "TIKNATION GIFT · TEST COINS ONLY",
       onSound: () => playTikNationGiftSound(gift),
-      duration: gift.style === "grand" ? 7600 : 4300
+      duration
     });
   }).catch(error => console.error("TikNation gift effect unavailable:", error));
 }
