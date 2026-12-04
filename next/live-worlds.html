@@ -675,6 +675,33 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
 
 </style>
 <link rel="stylesheet" href="../next-rebuild/tiknation-theme.css?v=20261126-redesign2">
+<style id="tn-mystic-talent-stage">
+.talent-stage-card{position:relative;isolation:isolate;overflow:hidden;margin-top:13px;padding:clamp(15px,3vw,24px);border:1px solid #a78bfa88;border-radius:23px;background:radial-gradient(ellipse at 12% 0%,#a855f755,transparent 43%),radial-gradient(ellipse at 92% 15%,#06b6d455,transparent 40%),linear-gradient(145deg,#17102f,#091323 76%);box-shadow:0 18px 50px #0008,inset 0 1px #ffffff25}
+.talent-stage-card:before{content:"";position:absolute;inset:-45%;z-index:-1;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 35%,#8b5cf622 42%,transparent 50% 75%,#22d3ee22 82%,transparent 90%);animation:talentOrbit 22s linear infinite}
+.talent-stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.talent-stage-kicker{font-size:.68rem;font-weight:950;letter-spacing:.2em;color:#9af7f0}
+.talent-stage-title{margin:4px 0 5px;font-size:clamp(1.25rem,4vw,1.8rem);background:linear-gradient(90deg,#fff,#a5f3fc 45%,#e9b8ff 80%,#ffe3a4);background-clip:text;color:transparent}
+.talent-stage-sub{margin:0;color:#c8c1df;font-size:.84rem}
+.talent-spotlight{position:relative;display:grid;place-items:center;min-height:150px;margin:14px 0;padding:20px;text-align:center;border:1px solid #a78bfa77;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 120%,#f0abfc2b,transparent 60%),radial-gradient(ellipse at 50% 0%,#67e8f933,transparent 55%),#080b19;box-shadow:inset 0 0 42px #8b5cf622,0 0 26px #8b5cf622}
+.talent-spotlight:before,.talent-spotlight:after{content:"";position:absolute;top:-60%;width:30%;height:220%;background:linear-gradient(180deg,#fff0,#a5f3fc25,#fff0);transform:rotate(25deg);animation:talentBeam 5s ease-in-out infinite}
+.talent-spotlight:after{animation-delay:-2.5s;transform:rotate(-25deg)}
+.talent-spotlight-content{position:relative;z-index:1}
+.talent-spotlight-icon{display:block;font-size:2rem;filter:drop-shadow(0 0 14px #a78bfa);animation:talentFloat 3s ease-in-out infinite}
+.talent-spotlight strong{display:block;margin-top:5px;font-size:1.05rem;text-shadow:0 0 18px #a78bfa88}
+.talent-spotlight small{display:block;color:#a5f3fc;margin-top:4px}
+.talent-stage-form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.talent-stage-form label{display:grid;gap:5px;color:#d9d2f2;font-size:.78rem;font-weight:750}
+.talent-stage-form input,.talent-stage-form select{width:100%;min-width:0;padding:11px 12px;border:1px solid #6d5a9c;border-radius:11px;background:#080b18;color:#fff}
+.talent-stage-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.talent-applause-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 13px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff0a}
+.talent-applause-count{color:#ffe2a8;font-weight:950;font-variant-numeric:tabular-nums}
+.talent-applause-button{background:linear-gradient(110deg,#8b5cf6,#ec4899);box-shadow:0 0 24px #c084fc44}
+.talent-stage-status{min-height:22px;margin:9px 0 0;color:#bdeef4;font-size:.78rem}
+.talent-stage-card.is-live .talent-spotlight{border-color:#67e8f9;box-shadow:inset 0 0 50px #8b5cf633,0 0 32px #22d3ee44}
+@keyframes talentOrbit{to{transform:rotate(360deg)}}@keyframes talentBeam{0%,100%{opacity:.2;translate:-35% 0}50%{opacity:.8;translate:35% 0}}@keyframes talentFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(max-width:560px){.talent-stage-form{grid-template-columns:1fr}.talent-spotlight{min-height:135px}}
+@media(prefers-reduced-motion:reduce){.talent-stage-card:before,.talent-spotlight:before,.talent-spotlight:after,.talent-spotlight-icon{animation:none}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -747,6 +774,13 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
         <p id="viewerLiveGameStatus" class="live-power-status" role="status" aria-live="polite">When a round begins, your answer appears here.</p>
         <div id="viewerLiveGameScores" class="live-game-scores" aria-live="polite"></div>
       </div>
+      <div class="talent-stage-card" id="viewerTalentStage" aria-label="Talent Stage audience">
+        <div class="talent-stage-kicker">✦ LIVE PERFORMANCE</div><h3 class="talent-stage-title">The Talent Stage</h3>
+        <div class="talent-spotlight" id="viewerTalentSpotlight" aria-live="polite"><div class="talent-spotlight-content"><span class="talent-spotlight-icon">✧</span><strong id="viewerTalentSpotlightName">Waiting for the next performer</strong><small id="viewerTalentSpotlightCategory">The spotlight will appear here during LIVE</small></div></div>
+        <div class="talent-applause-row"><span>Show your support</span><strong class="talent-applause-count" id="viewerTalentApplause">👏 0</strong></div>
+        <button type="button" class="talent-applause-button" id="talentApplauseBtn" disabled>👏 Applaud performer</button>
+        <p class="talent-stage-status" id="viewerTalentStatus" role="status" aria-live="polite">When a performance begins, send the creator some applause.</p>
+      </div>
       <p class="tiny-note">LIVE challenges run inside the stream. This first version is a live audience game: round scores are temporary and are not account points, badges, trophies, or redeemable rewards.</p>
       <p class="tiny-note">Guest requests and battle invitations are saved in TikNation. You can accept or decline invitations here; the inbox checks for updates every few seconds while you are connected. Approved guests can now join with camera and microphone; Live Battle scores are calculated from test-coin gifts received by each player. Test coins have no cash value.</p>
     </section>
@@ -805,6 +839,14 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
         <div id="creatorLiveGameScores" class="live-game-scores" aria-live="polite">No answers yet.</div>
         <p class="tiny-note">Audience answers are broadcast over the active LiveKit room. Scores are session-only for this beta phase; they do not award account points or redeemable rewards.</p>
       </div>
+      <section class="talent-stage-card" id="creatorTalentStage" aria-label="Talent Stage host controls">
+        <div class="talent-stage-head"><div><div class="talent-stage-kicker">✦ TIKNATION ORIGINAL EXPERIENCE</div><h3 class="talent-stage-title">The Talent Stage</h3><p class="talent-stage-sub">Give a performer the spotlight while your LIVE audience watches.</p></div><span class="pill">MYSTIC LIVE</span></div>
+        <div class="talent-spotlight" id="creatorTalentSpotlight" aria-live="polite"><div class="talent-spotlight-content"><span class="talent-spotlight-icon">✧</span><strong id="creatorTalentSpotlightName">The stage is waiting</strong><small id="creatorTalentSpotlightCategory">Open the spotlight when your performer is ready</small></div></div>
+        <div class="talent-stage-form"><label for="talentPerformerName">Performer or guest name<input id="talentPerformerName" maxlength="48" placeholder="Performer name"></label><label for="talentCategory">Talent category<select id="talentCategory"><option value="Singing">🎤 Singing</option><option value="Dance">💃 Dance</option><option value="Acting & Comedy">🎭 Acting & Comedy</option><option value="Magic & Illusions">✨ Magic & Illusions</option><option value="Art & Creativity">🎨 Art & Creativity</option><option value="Instrumental Music">🎸 Instrumental Music</option><option value="Special Talent">🌟 Special Talent</option></select></label></div>
+        <div class="talent-stage-actions"><button type="button" class="primary" id="startTalentSpotlightBtn">✦ Open the spotlight</button><button type="button" class="ghost" id="endTalentSpotlightBtn" disabled>Close spotlight</button></div>
+        <div class="talent-applause-row"><span>Audience applause</span><strong class="talent-applause-count" id="creatorTalentApplause">👏 0</strong></div>
+        <p class="talent-stage-status" id="creatorTalentStatus" role="status" aria-live="polite">Start a performance when your LIVE is ready. Audience applause is for fun and does not determine official winners.</p>
+      </section>
       <div class="live-power-card" style="margin-top:12px">
         <h4>📡 Live session status</h4>
         <div class="score-row"><span>Media room</span><span class="score" id="mediaRoomStatus">Not connected</span></div>
@@ -1703,6 +1745,54 @@ const LIVE_TRIVIA=[
 ];
 const LIVE_MEMORY_SYMBOLS=["🌙","⭐","💎","🔥","🍀","⚡","🦋","🌈"];
 let liveGameRound=null,liveGameQuestionIndex=0,liveGameTimers=[];
+let talentSpotlightActive=false,talentApplauseCount=0,talentLastApplauseAt=0,talentParticipantCooldowns=new Map();
+function talentNode(id){return document.getElementById(id);}
+function talentRender(active,name,category,count){
+ talentSpotlightActive=!!active;talentApplauseCount=Number(count)||0;
+ const host=!!isHost,card=talentNode(host?"creatorTalentStage":"viewerTalentStage");
+ const nameNode=talentNode(host?"creatorTalentSpotlightName":"viewerTalentSpotlightName");
+ const categoryNode=talentNode(host?"creatorTalentSpotlightCategory":"viewerTalentSpotlightCategory");
+ const countNode=talentNode(host?"creatorTalentApplause":"viewerTalentApplause");
+ const clap=talentNode("talentApplauseBtn"),start=talentNode("startTalentSpotlightBtn"),end=talentNode("endTalentSpotlightBtn");
+ if(card)card.classList.toggle("is-live",talentSpotlightActive);
+ if(nameNode)nameNode.textContent=active?(name||"LIVE Performer"):"The stage is waiting";
+ if(categoryNode)categoryNode.textContent=active?(category||"Special Talent"):"The spotlight will appear here during LIVE";
+ if(countNode)countNode.textContent="👏 "+talentApplauseCount.toLocaleString();
+ if(clap)clap.disabled=!active||host;
+ if(start)start.disabled=!host||active;
+ if(end)end.disabled=!host||!active;
+}
+async function talentSend(event){if(!room?.localParticipant||!activeSession)throw new Error("Join a LIVE broadcast first.");const packet=new TextEncoder().encode(JSON.stringify({...event,sessionId:activeSession.id}));return room.localParticipant.publishData(packet,{reliable:true,topic:"tiknation-talent-stage-v1"});}
+function receiveTalentEvent(event,participant,host){
+ if(!activeSession||event?.sessionId!==activeSession.id||!participant?.identity)return;
+ const creator=participant.identity===activeSession.creator_id;
+ if(event.type==="spotlight"&&creator&&typeof event.active==="boolean"){
+  talentRender(event.active,String(event.performer||"LIVE Performer").slice(0,48),String(event.category||"Special Talent").slice(0,40),0);
+  talentNode(host?"creatorTalentStatus":"viewerTalentStatus").textContent=event.active?"The Talent Stage is open. Let the performance begin! ✨":"The spotlight has closed.";
+  return;
+ }
+ if(event.type==="applause"&&!host&&creator&&Number.isInteger(event.count)&&event.count>=0){talentRender(talentSpotlightActive,"", "",event.count);return;}
+ if(event.type==="clap"&&host&&!creator&&talentSpotlightActive){
+  const now=Date.now(),last=talentParticipantCooldowns.get(participant.identity)||0;
+  if(now-last<650)return;talentParticipantCooldowns.set(participant.identity,now);
+  talentApplauseCount++;talentRender(true,talentNode("talentPerformerName")?.value.trim()||"LIVE Performer",talentNode("talentCategory")?.value||"Special Talent",talentApplauseCount);
+  void talentSend({type:"applause",count:talentApplauseCount}).catch(error=>console.warn("Talent applause count could not be shared:",error));
+ }
+}
+talentNode("startTalentSpotlightBtn")?.addEventListener("click",async()=>{
+ if(!isHost||!activeSession)return;
+ const performer=talentNode("talentPerformerName").value.trim()||"LIVE Performer",category=talentNode("talentCategory").value;
+ try{talentApplauseCount=0;talentParticipantCooldowns.clear();await talentSend({type:"spotlight",active:true,performer,category});talentRender(true,performer,category,0);talentNode("creatorTalentStatus").textContent="The spotlight is open. Your audience can applaud the performance!";}catch(error){talentNode("creatorTalentStatus").textContent=error.message;}
+});
+talentNode("endTalentSpotlightBtn")?.addEventListener("click",async()=>{
+ if(!isHost||!activeSession||!talentSpotlightActive)return;
+ try{await talentSend({type:"spotlight",active:false});talentRender(false,"","",0);talentNode("creatorTalentStatus").textContent="The performance has ended. Thank you for sharing the stage!";}catch(error){talentNode("creatorTalentStatus").textContent=error.message;}
+});
+talentNode("talentApplauseBtn")?.addEventListener("click",async()=>{
+ if(!activeSession||isHost||!talentSpotlightActive)return;
+ const now=Date.now();if(now-talentLastApplauseAt<650)return;talentLastApplauseAt=now;
+ try{await talentSend({type:"clap"});talentNode("viewerTalentStatus").textContent="Your applause is on its way! ✨";}catch(error){talentNode("viewerTalentStatus").textContent=error.message;}
+});
 function liveGameNode(id){return document.getElementById(id);}
 function liveGameClearTimers(){liveGameTimers.forEach(t=>clearTimeout(t));liveGameTimers=[];}
 function liveGameSend(event){if(!room?.localParticipant||!activeSession)throw new Error("Connect to a LIVE broadcast first.");const packet=new TextEncoder().encode(JSON.stringify({...event,sessionId:activeSession.id}));return room.localParticipant.publishData(packet,{reliable:true,topic:"tiknation-live-game-v1"});}
@@ -1768,7 +1858,7 @@ liveGameNode("viewerReactionTapBtn")?.addEventListener("click",async()=>{const q
 liveGameNode("revealLiveTriviaBtn")?.addEventListener("click",async()=>{const q=liveGameRound;if(!isHost||!q||q.type==="reaction"||q.revealed)return;try{await liveGameSend({type:"reveal",roundId:q.id,correctIndex:q.correctIndex});q.revealed=true;for(const [id,answer] of Object.entries(q.answeredBy))if(Number.isInteger(answer))q.scores[id]=answer===q.correctIndex?1:0;liveGameRender();}catch(e){liveGameNode("creatorLiveGameStatus").textContent=e.message;}});
 liveGameNode("endLiveTriviaBtn")?.addEventListener("click",async()=>{if(!isHost||!liveGameRound)return;try{await liveGameSend({type:"end",roundId:liveGameRound.id});liveGameClearTimers();liveGameRound=null;liveGameRender();}catch(e){liveGameNode("creatorLiveGameStatus").textContent=e.message;}});
 
-async function connectRoom(serverUrl,token,targetId,host,preparedTracks=null,guest=false){room=new Room({adaptiveStream:true,dynacast:true});const currentRoom=room;currentRoom.on(RoomEvent.ParticipantConnected,()=>{if(room===currentRoom)updateLiveViewerCount();});currentRoom.on(RoomEvent.ParticipantDisconnected,()=>{if(room===currentRoom)updateLiveViewerCount();});currentRoom.on(RoomEvent.DataReceived,(payload,participant,kind,topic)=>{if(room!==currentRoom||!activeSession)return;try{const event=JSON.parse(new TextDecoder().decode(payload));if(topic==="tiknation-live-game-v1"){receiveLiveGameEvent(event,participant,host);return;}if(topic!=="tiknation-live-like")return;const allowed=["❤️","💖","💗","💕"];if(event?.type!=="tiknation-live-like"||event.sessionId!==activeSession.id||!allowed.includes(event.emoji)||participant?.identity===currentRoom.localParticipant.identity)return;showLiveLikeReaction(event.emoji,host?"creatorVideo":"viewerVideo");if(window.TikNationGiftEngine&&typeof window.TikNationGiftEngine.react==="function")window.TikNationGiftEngine.react(event.emoji);}catch(error){console.warn("Ignored invalid LIVE data packet.",error);}});currentRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const isCreator=participant?.identity===activeSession?.creator_id;const destination=track.kind==="video"&&!isCreator?(host?"creatorGuestVideo":"guestVideo"):targetId;attachTrack(track,destination);});currentRoom.on(RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(el=>el.remove()));currentRoom.on(RoomEvent.Reconnecting,()=>{if(room===currentRoom)notice("Connection interrupted. TikNation Live is trying to reconnect…");});currentRoom.on(RoomEvent.Reconnected,()=>{if(room===currentRoom)notice("Connection restored.", "ok");});currentRoom.on(RoomEvent.TokenExpiring,()=>{if(room!==currentRoom||!activeSession)return;void (async()=>{try{const refreshed=await api("refresh",{session_id:activeSession.id});await currentRoom.updateToken(refreshed.token);notice("Live connection credentials refreshed.", "ok");}catch(refreshError){console.warn("Live token refresh failed:",refreshError.message);notice("Could not refresh the live connection. Please reconnect.", "error");}})();});currentRoom.on(RoomEvent.Disconnected,()=>{if(room!==currentRoom||!activeSession)return;const endedSession=activeSession;notice("Live connection ended. Cleaning up this session…","error");void (async()=>{if(host){try{await api("end",{session_id:endedSession.id});}catch(e){console.warn("Could not end disconnected broadcast:",e.message);}}if(room===currentRoom){await leaveStream(false);if(host)await loadStreams();notice(host?"Your broadcast connection ended. Start a new broadcast when you are ready.":"You were disconnected from the broadcast. Select Watch to try again.","error");}})();});await currentRoom.connect(serverUrl,token);updateLiveViewerCount();for(const p of currentRoom.remoteParticipants.values()){for(const pub of p.trackPublications.values())if(pub.track){const destination=pub.track.kind==="video"&&p.identity!==activeSession?.creator_id?(host?"creatorGuestVideo":"guestVideo"):targetId;attachTrack(pub.track,destination);}}if(host||guest){if(!preparedTracks)localTracks=await createLocalTracks({audio:true,video:true});for(const track of localTracks){if(guest&&track.kind==="video")attachTrack(track,"guestVideo");else if(host&&track.kind==="video")attachTrack(track,"creatorVideo");await currentRoom.localParticipant.publishTrack(track);}}}
+async function connectRoom(serverUrl,token,targetId,host,preparedTracks=null,guest=false){room=new Room({adaptiveStream:true,dynacast:true});const currentRoom=room;currentRoom.on(RoomEvent.ParticipantConnected,()=>{if(room===currentRoom)updateLiveViewerCount();});currentRoom.on(RoomEvent.ParticipantDisconnected,()=>{if(room===currentRoom)updateLiveViewerCount();});currentRoom.on(RoomEvent.DataReceived,(payload,participant,kind,topic)=>{if(room!==currentRoom||!activeSession)return;try{const event=JSON.parse(new TextDecoder().decode(payload));if(topic==="tiknation-live-game-v1"){receiveLiveGameEvent(event,participant,host);return;}if(topic==="tiknation-talent-stage-v1"){receiveTalentEvent(event,participant,host);return;}if(topic!=="tiknation-live-like")return;const allowed=["❤️","💖","💗","💕"];if(event?.type!=="tiknation-live-like"||event.sessionId!==activeSession.id||!allowed.includes(event.emoji)||participant?.identity===currentRoom.localParticipant.identity)return;showLiveLikeReaction(event.emoji,host?"creatorVideo":"viewerVideo");if(window.TikNationGiftEngine&&typeof window.TikNationGiftEngine.react==="function")window.TikNationGiftEngine.react(event.emoji);}catch(error){console.warn("Ignored invalid LIVE data packet.",error);}});currentRoom.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>{const isCreator=participant?.identity===activeSession?.creator_id;const destination=track.kind==="video"&&!isCreator?(host?"creatorGuestVideo":"guestVideo"):targetId;attachTrack(track,destination);});currentRoom.on(RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(el=>el.remove()));currentRoom.on(RoomEvent.Reconnecting,()=>{if(room===currentRoom)notice("Connection interrupted. TikNation Live is trying to reconnect…");});currentRoom.on(RoomEvent.Reconnected,()=>{if(room===currentRoom)notice("Connection restored.", "ok");});currentRoom.on(RoomEvent.TokenExpiring,()=>{if(room!==currentRoom||!activeSession)return;void (async()=>{try{const refreshed=await api("refresh",{session_id:activeSession.id});await currentRoom.updateToken(refreshed.token);notice("Live connection credentials refreshed.", "ok");}catch(refreshError){console.warn("Live token refresh failed:",refreshError.message);notice("Could not refresh the live connection. Please reconnect.", "error");}})();});currentRoom.on(RoomEvent.Disconnected,()=>{if(room!==currentRoom||!activeSession)return;const endedSession=activeSession;notice("Live connection ended. Cleaning up this session…","error");void (async()=>{if(host){try{await api("end",{session_id:endedSession.id});}catch(e){console.warn("Could not end disconnected broadcast:",e.message);}}if(room===currentRoom){await leaveStream(false);if(host)await loadStreams();notice(host?"Your broadcast connection ended. Start a new broadcast when you are ready.":"You were disconnected from the broadcast. Select Watch to try again.","error");}})();});await currentRoom.connect(serverUrl,token);updateLiveViewerCount();for(const p of currentRoom.remoteParticipants.values()){for(const pub of p.trackPublications.values())if(pub.track){const destination=pub.track.kind==="video"&&p.identity!==activeSession?.creator_id?(host?"creatorGuestVideo":"guestVideo"):targetId;attachTrack(pub.track,destination);}}if(host||guest){if(!preparedTracks)localTracks=await createLocalTracks({audio:true,video:true});for(const track of localTracks){if(guest&&track.kind==="video")attachTrack(track,"guestVideo");else if(host&&track.kind==="video")attachTrack(track,"creatorVideo");await currentRoom.localParticipant.publishTrack(track);}}}
 
 async function joinStream(s){isGuest=false;unlockLiveGiftAudio();try{await leaveStream(false);notice("Joining live broadcast…");const out=await api("join",{session_id:s.id});activeSession=out.session;isHost=false;void loadLiveEngagement();$("viewer").classList.remove("hide");$("creator").classList.add("hide");$("viewerTitle").textContent=out.session.title;$("viewerMeta").textContent="Live since "+new Date(out.session.started_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});resetVideo("viewerVideo","Connecting to live video…");await connectRoom(out.serverUrl,out.token,"viewerVideo",false);$("viewTitle").textContent="Watching live";await startChat();startLiveGiftPolling();startLivePowerPolling();notice("You’re watching TikNation Live.", "ok");$("viewer").scrollIntoView({behavior:"smooth",block:"start"});}catch(e){if(!isHost&&(activeSession||room))await leaveStream(false);notice(e.message,"error");}}
 async function leaveStream(showNotice=true){isGuest=false;isBattle=false;liveGameRound=null;liveGameRender();activeBattleInvite=null;battleReturnSession=null;clearBattleClock();$("leaveGuestStageBtn")?.classList.add("hide");stopLivePowerPolling();stopLiveGiftPolling();stopChat();const closingRoom=room;room=null;if(closingRoom){try{await closingRoom.disconnect();}catch{}}for(const t of localTracks){try{t.stop();t.detach().forEach(el=>el.remove());}catch{}}localTracks=[];activeSession=null;isHost=false;updateLiveViewerCount();$("viewer").classList.add("hide");$("creatorVideo").classList.add("hide");$("creatorControls").classList.add("hide");$("streamerModeration").classList.add("hide");$("startForm").classList.remove("hide");$("creator").classList.add("hide");$("chatInput").disabled=true;$("sendChat").disabled=true;$("chatMessages").innerHTML='<div class="small">Join a live stream to chat.</div>';resetVideo("viewerVideo","Select a live broadcast to watch.");if(showNotice)notice("You left the broadcast.");showOfflineCreatorGiftPreview();}
