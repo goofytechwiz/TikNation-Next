@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>TikNation Live</title><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("TikNation offline support could not start:",error)));}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../next-rebuild/gift-experience.js?v=20261204-live-video-overlay-v1"></script>
+<script src="../next-rebuild/gift-experience.js?v=20261204-live-two-mode-v2"></script>
 <script src="../next-rebuild/gifts.js?v=20261203-offline-preview-v17"></script>
 <style>
 :root{color-scheme:dark;--bg:#05050b;--panel:#10101d;--line:#29243d;--purple:#8d63ff;--cyan:#00c8ff;--muted:#a9a6bd;--red:#ff5277}
@@ -1248,6 +1248,12 @@ function ensureTikNationGiftEngine() {
 function showLiveGiftCelebration(event) {
   const gift=LIVE_GIFT_CATALOG[event.gift_code];if(!gift)return;
   const isPreview=String(event.id||"").startsWith("preview-");
+  // Free previews are always confined to the preview window. Real gift events
+  // must belong to an active session and must target that session's video stage.
+  if(!isPreview && !activeSession){
+    setLiveGiftStatus("Start or join a LIVE broadcast to display gifts over the video. Free previews do not require going LIVE.","error");
+    return;
+  }
   if(event.gift_code!=="asshole_of_death"){
     ensureTikNationGiftEngine().then(async engine=>{
       const sender=event.sender_name||"A TikNation member";
@@ -1262,7 +1268,7 @@ function showLiveGiftCelebration(event) {
       // The engine invokes onSound when this queued gift actually begins,
       // keeping audio aligned with the visual celebration instead of playing early.
       const effect=await engine.show({...gift,code:event.gift_code},{
-        stage:isPreview?$("giftPreviewStage"):((isHost||!activeSession)?$("creatorVideo"):$("viewerVideo")),
+        stage:isPreview?$("giftPreviewStage"):(isHost?$("creatorVideo"):$("viewerVideo")),
         meta:(isPreview?"FREE CREATOR PREVIEW · NO COINS SPENT":"TIKNATION LIVE · "+gift.cost+" TEST COINS"),
         senderName:sender,
         recipientName:recipient,
