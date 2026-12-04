@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>TikNation Live</title><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("TikNation offline support could not start:",error)));}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../next-rebuild/gift-experience.js?v=20261204-live-two-mode-v2"></script>
+<script src="../next-rebuild/gift-experience.js?v=20261204-private-video-test-v1"></script>
 <script src="../next-rebuild/gifts.js?v=20261203-offline-preview-v17"></script>
 <style>
 :root{color-scheme:dark;--bg:#05050b;--panel:#10101d;--line:#29243d;--purple:#8d63ff;--cyan:#00c8ff;--muted:#a9a6bd;--red:#ff5277}
@@ -785,6 +785,14 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
     <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><a href="#viewer" id="liveGiftClose" class="ghost" style="display:inline-block;padding:7px 11px;border:1px solid #51436f;border-radius:10px;color:#e7dcff;text-decoration:none">Close gifts ✕</a></div>
     <h3>🎁 Live Gifts</h3>
     <div class="live-gift-note">Send Musical, Magical, Special Effects, Visual Effects, Legendary, and Surprise gifts without leaving the livestream. During a Live Battle, choose which player receives each gift; its test-coin value counts as battle points. Test coins have no cash value or payouts.</div>
+    <section class="gift-preview-panel" aria-label="Private video overlay test stage">
+      <div class="gift-preview-heading"><strong>🎬 Video overlay test</strong><span>PRIVATE TEST · NO BROADCAST</span></div>
+      <div id="giftVideoTestStage" class="gift-preview-stage" style="aspect-ratio:9/16;max-width:300px;margin:0 auto">
+        <div class="gift-preview-placeholder"><span>▶</span><strong>Video overlay test stage</strong><small>Try a gift here without starting LIVE.</small></div>
+      </div>
+      <button type="button" class="primary" id="testGiftVideoOverlay" style="display:block;width:100%;margin-top:12px">Test 3D gift on video stage</button>
+      <p class="small" id="giftVideoTestStatus" role="status" aria-live="polite">Private visual test only. No broadcast, coins, or gift transaction.</p>
+    </section>
     <section class="gift-preview-panel" aria-label="Free gift preview stage">
       <div class="gift-preview-heading"><strong>✨ Gift preview stage</strong><span>FREE · NO COINS SPENT</span></div>
       <div id="giftPreviewStage" class="gift-preview-stage"><div class="gift-preview-placeholder"><span>✦</span><strong>Your gift will appear here</strong><small>Choose any gift below to preview its animation.</small></div></div>
@@ -1245,6 +1253,22 @@ function ensureTikNationGiftEngine() {
   }
   return Promise.reject(new Error("Gift animation engine did not load. Please refresh TikNation LIVE."));
 }
+async function runPrivateGiftVideoOverlayTest(){
+  const stage=$("giftVideoTestStage"),status=$("giftVideoTestStatus"),button=$("testGiftVideoOverlay");
+  if(!stage||!status||!button)return;
+  const gift=LIVE_GIFT_CATALOG.galaxy_gift||LIVE_GIFT_CATALOG[Object.keys(LIVE_GIFT_CATALOG).find(k=>k!=="asshole_of_death")];
+  if(!gift){status.textContent="No gift is available for the private test.";return;}
+  button.disabled=true;status.textContent="Loading the 3D gift for the private video-stage test…";
+  try{
+    const engine=await ensureTikNationGiftEngine();
+    const result=await engine.show({...gift,code:gift.code||"galaxy_gift"},{stage,meta:"PRIVATE VIDEO OVERLAY TEST",senderName:"TikNation",recipientName:"",isPreview:false,duration:7000,onSound:()=>playLiveGiftSound({id:"private-video-test"},gift),onError:error=>{status.textContent="Animation error: "+(error?.message||"Could not render.");}});
+    if(!result||(result!==true&&!result.isConnected))throw new Error("The test animation did not attach to the video-stage window.");
+    status.textContent="3D gift appeared in the private video-stage test. No broadcast or coins were used.";
+  }catch(error){console.error("Private gift video overlay test failed:",error);status.textContent=error?.message||"Could not run the private video-stage test.";}
+  finally{button.disabled=false;}
+}
+$("testGiftVideoOverlay")?.addEventListener("click",runPrivateGiftVideoOverlayTest);
+
 function showLiveGiftCelebration(event) {
   const gift=LIVE_GIFT_CATALOG[event.gift_code];if(!gift)return;
   const isPreview=String(event.id||"").startsWith("preview-");
