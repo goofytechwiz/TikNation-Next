@@ -10,15 +10,15 @@ class InlineScripts(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag.lower() == "script":
             attrs = dict(attrs)
-            self.current = None if attrs.get("src") else []
+            self.current = None if attrs.get("src") else {"code": [], "module": attrs.get("type", "").lower() == "module"}
     def handle_data(self, data):
         if self.current is not None:
-            self.current.append(data)
+            self.current["code"].append(data)
     def handle_endtag(self, tag):
         if tag.lower() == "script" and self.current is not None:
-            code = "".join(self.current).strip()
+            code = "".join(self.current["code"]).strip()
             if code:
-                self.parts.append(code)
+                self.parts.append((code, self.current["module"]))
             self.current = None
 
 core_pages = {
@@ -54,8 +54,8 @@ for html in files:
     except Exception as exc:
         print(f"HTML parse failed: {html}: {exc}", file=sys.stderr)
         sys.exit(1)
-    for index, code in enumerate(parser.parts, 1):
-        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as tmp:
+    for index, (code, is_module) in enumerate(parser.parts, 1):
+        with tempfile.NamedTemporaryFile("w", suffix=".mjs" if is_module else ".js", encoding="utf-8") as tmp:
             tmp.write(code)
             tmp.flush()
             result = subprocess.run(["node", "--check", tmp.name], capture_output=True, text=True)
