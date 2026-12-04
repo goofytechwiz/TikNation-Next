@@ -103,7 +103,8 @@ function render(item){install();const gift=item.gift,opts=item.opts||{},code=gif
  const kicker=document.createElement("div");kicker.className="kicker";kicker.textContent=opts.meta||"TIKNATION GIFT";
  const title=document.createElement("h2");title.textContent=d[1];const desc=document.createElement("p");desc.textContent=d[2];
  const sender=document.createElement("div");sender.className="sender";sender.textContent=(opts.senderName||"A TikNation member")+(opts.recipientName?" → "+opts.recipientName:"");
- copy.append(kicker,title,desc,sender);root.append(back,halo,orbit,obj,horizon,copy);\n const dispose3D=code==="galaxy_gift"?startNebula3D(root):null;
+ copy.append(kicker,title,desc,sender);root.append(back,halo,orbit,obj,horizon,copy);
+ const dispose3D=code==="galaxy_gift"?startNebula3D(root):null;
  for(let i=0;i<42;i++){const p=document.createElement("i");p.className="particle";p.style.setProperty("--x",Math.random()*100+"%");p.style.setProperty("--delay",Math.random()*2+"s");p.style.setProperty("--dur",2.2+Math.random()*3+"s");p.style.setProperty("--drift",(Math.random()-.5)*260+"px");p.style.setProperty("--size",3+Math.random()*7+"px");root.appendChild(p)}
  const candidates=[opts.stage,document.getElementById("viewerVideo"),document.getElementById("creatorVideo")].filter(Boolean);
  const stage=opts.isPreview?(opts.stage&&opts.stage.isConnected?opts.stage:null):candidates.find(node=>{if(!node.isConnected)return false;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>=120&&r.height>=100&&s.display!=="none"&&s.visibility!=="hidden";});
