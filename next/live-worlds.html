@@ -1234,7 +1234,7 @@ function ensureTikNationGiftEngine() {
 function showLiveGiftCelebration(event) {
   const gift=LIVE_GIFT_CATALOG[event.gift_code];if(!gift)return;
   const isPreview=String(event.id||"").startsWith("preview-");
-  if(event.gift_code!=="dragon_spirit" && event.gift_code!=="asshole_of_death"){
+  if(event.gift_code!=="asshole_of_death"){
     ensureTikNationGiftEngine().then(engine=>{
       const sender=event.sender_name||"A TikNation member";
       const recipient=event.recipient_name||"";
@@ -1247,7 +1247,7 @@ function showLiveGiftCelebration(event) {
       };
       // The engine invokes onSound when this queued gift actually begins,
       // keeping audio aligned with the visual celebration instead of playing early.
-      const effect=engine.show(gift,{
+      const effect=engine.show({...gift,code:event.gift_code},{
         meta:(isPreview?"FREE CREATOR PREVIEW · NO COINS SPENT":"TIKNATION LIVE · "+gift.cost+" TEST COINS"),
         senderName:sender,
         recipientName:recipient,
