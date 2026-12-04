@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>TikNation Live</title><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("TikNation offline support could not start:",error)));}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../next-rebuild/gift-experience.js?v=20261204-cinematic-gifts-v3"></script>
+<script src="../next-rebuild/gift-experience.js?v=20261204-cinematic-gifts-v4"></script>
 <script src="../next-rebuild/gifts.js?v=20261203-offline-preview-v17"></script>
 <style>
 :root{color-scheme:dark;--bg:#05050b;--panel:#10101d;--line:#29243d;--purple:#8d63ff;--cyan:#00c8ff;--muted:#a9a6bd;--red:#ff5277}
@@ -771,10 +771,24 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
     </section>
     <p class="small" id="creatorHint" style="margin-top:10px">To go LIVE: be 18+, have an account at least 7 days old, complete the age check, verify your email, add a username and profile picture, keep your account in good standing, and receive creator approval during beta. <a href="./age-check.html">Complete age check</a>.</p>
   </section>
+  <style>
+    .gift-preview-panel{margin:14px 0 18px;padding:12px;border:1px solid #65529b;border-radius:18px;background:linear-gradient(145deg,#15112b,#080f20);box-shadow:0 12px 32px #0005}
+    .gift-preview-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#eee8ff;font-size:13px}
+    .gift-preview-heading span{font-size:9px;letter-spacing:.12em;font-weight:900;color:#8feeff}
+    .gift-preview-stage{position:relative;width:100%;min-height:230px;aspect-ratio:16/9;overflow:hidden;border-radius:13px;border:1px solid #5c4d89;background:radial-gradient(ellipse at 50% 55%,#34265e,#0a1020 70%);isolation:isolate}
+    .gift-preview-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;color:#e9e1ff}
+    .gift-preview-placeholder span{font-size:36px;color:#9feeff;text-shadow:0 0 22px #8b7aff}
+    .gift-preview-placeholder strong{font-size:14px}.gift-preview-placeholder small{font-size:11px;color:#b8b2d2}
+    @media(max-width:520px){.gift-preview-stage{min-height:210px}.gift-preview-heading{font-size:12px}}
+  </style>
   <section id="liveGiftPanel" class="live-gifts hide" aria-label="Live gifts">
     <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><a href="#viewer" id="liveGiftClose" class="ghost" style="display:inline-block;padding:7px 11px;border:1px solid #51436f;border-radius:10px;color:#e7dcff;text-decoration:none">Close gifts ✕</a></div>
     <h3>🎁 Live Gifts</h3>
     <div class="live-gift-note">Send Musical, Magical, Special Effects, Visual Effects, Legendary, and Surprise gifts without leaving the livestream. During a Live Battle, choose which player receives each gift; its test-coin value counts as battle points. Test coins have no cash value or payouts.</div>
+    <section class="gift-preview-panel" aria-label="Free gift preview stage">
+      <div class="gift-preview-heading"><strong>✨ Gift preview stage</strong><span>FREE · NO COINS SPENT</span></div>
+      <div id="giftPreviewStage" class="gift-preview-stage"><div class="gift-preview-placeholder"><span>✦</span><strong>Your gift will appear here</strong><small>Choose any gift below to preview its animation.</small></div></div>
+    </section>
     <div id="liveGiftBalance" class="live-gift-balance">Loading test coin balance…</div>
     <label id="liveGiftRecipientWrap" class="small hide" for="liveGiftRecipient">Send battle gift to <select id="liveGiftRecipient" aria-label="Choose Live Battle player to receive gift"></select></label>
     <div id="liveGiftCategories" class="live-gift-categories"></div>
@@ -1248,7 +1262,7 @@ function showLiveGiftCelebration(event) {
       // The engine invokes onSound when this queued gift actually begins,
       // keeping audio aligned with the visual celebration instead of playing early.
       const effect=await engine.show({...gift,code:event.gift_code},{
-        stage:(isHost||!activeSession)?$("creatorVideo"):$("viewerVideo"),
+        stage:isPreview?$("giftPreviewStage"):((isHost||!activeSession)?$("creatorVideo"):$("viewerVideo")),
         meta:(isPreview?"FREE CREATOR PREVIEW · NO COINS SPENT":"TIKNATION LIVE · "+gift.cost+" TEST COINS"),
         senderName:sender,
         recipientName:recipient,
