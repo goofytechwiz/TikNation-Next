@@ -1248,7 +1248,8 @@ function showLiveGiftCelebration(event) {
       // The engine invokes onSound when this queued gift actually begins,
       // keeping audio aligned with the visual celebration instead of playing early.
       const effect=await engine.show({...gift,code:event.gift_code},{
-        stage:(isHost||!activeSession)?$("creatorVideo"):$("viewerVideo"),\n        meta:(isPreview?"FREE CREATOR PREVIEW · NO COINS SPENT":"TIKNATION LIVE · "+gift.cost+" TEST COINS"),
+        stage:(isHost||!activeSession)?$("creatorVideo"):$("viewerVideo"),
+        meta:(isPreview?"FREE CREATOR PREVIEW · NO COINS SPENT":"TIKNATION LIVE · "+gift.cost+" TEST COINS"),
         senderName:sender,
         recipientName:recipient,
         isPreview:isPreview,
