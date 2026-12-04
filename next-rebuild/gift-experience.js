@@ -54,7 +54,10 @@ function render(item){install();const gift=item.gift,opts=item.opts||{},code=gif
  const sender=document.createElement("div");sender.className="sender";sender.textContent=(opts.senderName||"A TikNation member")+(opts.recipientName?" → "+opts.recipientName:"");
  copy.append(kicker,title,desc,sender);root.append(back,halo,orbit,obj,horizon,copy);
  for(let i=0;i<42;i++){const p=document.createElement("i");p.className="particle";p.style.setProperty("--x",Math.random()*100+"%");p.style.setProperty("--delay",Math.random()*2+"s");p.style.setProperty("--dur",2.2+Math.random()*3+"s");p.style.setProperty("--drift",(Math.random()-.5)*260+"px");p.style.setProperty("--size",3+Math.random()*7+"px");root.appendChild(p)}
- const stage=document.querySelector(".video")||document.body;stage.appendChild(root);if(stage!==document.body){root.style.position="absolute";root.style.inset="0";root.style.zIndex="2147483647";}
+ const candidates=[opts.stage,document.getElementById("viewerVideo"),document.getElementById("creatorVideo")].filter(Boolean);
+ const stage=candidates.find(node=>{if(!node.isConnected)return false;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>=120&&r.height>=100&&s.display!=="none"&&s.visibility!=="hidden";});
+ if(stage){const r=stage.getBoundingClientRect(),left=Math.max(0,r.left),top=Math.max(0,r.top),width=Math.max(0,Math.min(window.innerWidth-left,r.width)),height=Math.max(0,Math.min(window.innerHeight-top,r.height));root.style.cssText="position:fixed!important;inset:auto!important;top:"+top+"px!important;left:"+left+"px!important;width:"+width+"px!important;height:"+height+"px!important;z-index:2147483647!important;display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:"+((getComputedStyle(stage).borderRadius)||"16px")+"!important;pointer-events:none!important;";document.body.appendChild(root);}
+ else{root.style.position="fixed";root.style.inset="0";document.body.appendChild(root);}
  if(opts.onSound)opts.onSound();else sound(code);
  const duration=Math.max(3500,Number(opts.duration)||6200);setTimeout(()=>{root.classList.add("out");setTimeout(()=>root.remove(),700)},duration);
  return {isConnected:root.isConnected,remove:()=>root.remove()};
