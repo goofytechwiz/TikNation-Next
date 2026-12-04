@@ -20,7 +20,7 @@ const css=[
 "#__ID__ .back{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 78%,var(--a),transparent 55%),linear-gradient(#03061144,#02030bc9);opacity:.7}",
 "#__ID__ .halo{position:absolute;width:min(78vw,680px);aspect-ratio:1;border:3px solid var(--b);border-radius:50%;box-shadow:0 0 35px var(--a),inset 0 0 55px var(--a);animation:gx-spin 8s linear infinite}",
 "#__ID__ .orbit{position:absolute;width:min(92vw,850px);height:min(35vw,310px);border:1px solid #ffffff88;border-radius:50%;transform:rotate(-24deg);box-shadow:0 0 22px var(--a);animation:gx-orbit 5s linear infinite}",
-"#__ID__ .object{position:absolute;top:39%;left:50%;width:min(50vw,350px);height:min(50vw,350px);display:grid;place-items:center;transform:translate(-50%,-50%);animation:gx-arrive 1.5s cubic-bezier(.16,1,.3,1) both}",
+"#__ID__ .nebula3d{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}#__ID__.cosmos .object{display:none}"#__ID__ .object{position:absolute;top:39%;left:50%;width:min(50vw,350px);height:min(50vw,350px);display:grid;place-items:center;transform:translate(-50%,-50%);animation:gx-arrive 1.5s cubic-bezier(.16,1,.3,1) both}",
 "#__ID__ .object:before{content:'';position:absolute;inset:8%;border-radius:40%;background:radial-gradient(circle,var(--a),transparent 68%);filter:blur(28px);animation:gx-pulse 2s ease-in-out infinite alternate}",
 "#__ID__ .symbol{position:relative;font-size:clamp(112px,27vw,230px);line-height:1;filter:drop-shadow(0 0 16px var(--a)) drop-shadow(0 0 35px var(--b));animation:gx-float 3s ease-in-out infinite}",
 "#__ID__ .horizon{position:absolute;left:-15%;right:-15%;bottom:-34%;height:58%;border-radius:50%;background:radial-gradient(ellipse,var(--a),transparent 65%);filter:blur(26px);opacity:.55}",
@@ -43,6 +43,57 @@ function sound(code){
  setTimeout(()=>g.disconnect(),4000);
  }catch(e){console.warn("Gift sound unavailable",e)}
 }
+let threeLoader;
+function loadThree(){
+ if(window.THREE)return Promise.resolve(window.THREE);
+ if(threeLoader)return threeLoader;
+ threeLoader=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js";
+  script.onload=()=>window.THREE?resolve(window.THREE):reject(new Error("Three.js did not initialize"));
+  script.onerror=()=>reject(new Error("3D renderer could not be loaded"));
+  document.head.appendChild(script);
+ });
+ return threeLoader;
+}
+function startNebula3D(root){
+ let renderer,frame,observer;
+ const host=document.createElement("div");host.className="nebula3d";root.appendChild(host);
+ loadThree().then(THREE=>{
+  if(!root.isConnected)return;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(38,1,.1,100);camera.position.set(0,0,7.2);
+  renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  renderer.setClearColor(0x000000,0);
+  host.appendChild(renderer.domElement);
+  const resize=()=>{const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};
+  observer=new ResizeObserver(resize);observer.observe(host);resize();
+  scene.add(new THREE.AmbientLight(0x8c9cff,1.5));
+  const key=new THREE.PointLight(0x78cfff,38,18);key.position.set(3,2,4);scene.add(key);
+  const violet=new THREE.PointLight(0x9b48ff,32,16);violet.position.set(-3,-1,2);scene.add(violet);
+  const coreGeo=new THREE.SphereGeometry(1.28,96,72);
+  const coreMat=new THREE.ShaderMaterial({
+   uniforms:{uTime:{value:0},uBlue:{value:new THREE.Color("#37bfff")},uViolet:{value:new THREE.Color("#9b4dff")}},
+   vertexShader:"varying vec3 vNormal; varying vec2 vUv; varying vec3 vPos; void main(){vNormal=normalize(normalMatrix*normal);vUv=uv;vPos=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+   fragmentShader:"uniform float uTime;uniform vec3 uBlue;uniform vec3 uViolet;varying vec3 vNormal;varying vec2 vUv;varying vec3 vPos;void main(){float flow=sin(vUv.x*19.0+uTime*0.7+sin(vUv.y*13.0-uTime)*2.0)*cos(vUv.y*17.0-uTime*0.55);float bands=smoothstep(-0.2,0.85,flow);float cloud=0.5+0.5*sin(vUv.x*31.0-vUv.y*21.0+uTime);vec3 col=mix(uViolet,uBlue,clamp(bands*0.75+cloud*0.25,0.0,1.0));float rim=pow(1.0-max(dot(normalize(vNormal),vec3(0.0,0.0,1.0)),0.0),2.2);col+=vec3(0.22,0.45,1.0)*rim*1.6;gl_FragColor=vec4(col,0.88);}"
+  });
+  const core=new THREE.Mesh(coreGeo,coreMat);scene.add(core);
+  const glass=new THREE.Mesh(new THREE.SphereGeometry(1.34,72,56),new THREE.MeshPhysicalMaterial({color:0x9bdfff,metalness:.08,roughness:.08,transparent:true,opacity:.16,clearcoat:1,clearcoatRoughness:.03,transmission:.12,thickness:.4}));scene.add(glass);
+  const ringMat=new THREE.MeshStandardMaterial({color:0x9feaff,metalness:.8,roughness:.18,emissive:0x246cff,emissiveIntensity:1.1});
+  const ring1=new THREE.Mesh(new THREE.TorusGeometry(1.72,.018,12,180),ringMat);ring1.rotation.set(.8,.25,.3);scene.add(ring1);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.9,.012,10,180),new THREE.MeshStandardMaterial({color:0xc38cff,metalness:.7,roughness:.22,emissive:0x6522bb,emissiveIntensity:1.3}));ring2.rotation.set(1.15,-.5,.8);scene.add(ring2);
+  const count=1100,positions=new Float32Array(count*3),sizes=new Float32Array(count);
+  for(let i=0;i<count;i++){const radius=1.48+Math.random()*1.5,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);positions[i*3]=radius*Math.sin(phi)*Math.cos(theta);positions[i*3+1]=radius*Math.sin(phi)*Math.sin(theta);positions[i*3+2]=radius*Math.cos(phi);sizes[i]=.5+Math.random()*1.7}
+  const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));
+  const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xc7f4ff,size:.035,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));scene.add(stars);
+  const clock=new THREE.Clock();
+  const animate=()=>{if(!root.isConnected){dispose();return}const t=clock.getElapsedTime();coreMat.uniforms.uTime.value=t;core.rotation.y=t*.28;core.rotation.x=Math.sin(t*.23)*.12;glass.rotation.y=-t*.12;ring1.rotation.z=t*.32;ring2.rotation.y=t*.22;stars.rotation.y=t*.035;stars.rotation.x=Math.sin(t*.1)*.08;camera.position.x=Math.sin(t*.18)*.12;camera.lookAt(0,0,0);renderer.render(scene,camera);frame=requestAnimationFrame(animate)};
+  animate();
+ }).catch(err=>{console.warn("TikNation 3D gift renderer unavailable; using visual fallback.",err);host.remove()});
+ function dispose(){if(frame)cancelAnimationFrame(frame);if(observer)observer.disconnect();if(renderer){renderer.dispose();renderer.domElement.remove()}host.remove()}
+ return dispose;
+}
 function render(item){install();const gift=item.gift,opts=item.opts||{},code=gift.code||gift.gift_code||Object.keys(data).find(k=>gift.style===k),d=data[code]||["✦",gift.name||"A gift arrives","A moment made spectacular","#8f7bff","#7ceaff","cosmos"];
  const old=document.getElementById(id);if(old)old.remove();
  const root=document.createElement("div");root.id=id;root.className=d[5];root.style.setProperty("--a",d[3]);root.style.setProperty("--b",d[4]);
@@ -52,7 +103,7 @@ function render(item){install();const gift=item.gift,opts=item.opts||{},code=gif
  const kicker=document.createElement("div");kicker.className="kicker";kicker.textContent=opts.meta||"TIKNATION GIFT";
  const title=document.createElement("h2");title.textContent=d[1];const desc=document.createElement("p");desc.textContent=d[2];
  const sender=document.createElement("div");sender.className="sender";sender.textContent=(opts.senderName||"A TikNation member")+(opts.recipientName?" → "+opts.recipientName:"");
- copy.append(kicker,title,desc,sender);root.append(back,halo,orbit,obj,horizon,copy);
+ copy.append(kicker,title,desc,sender);root.append(back,halo,orbit,obj,horizon,copy);\n const dispose3D=code==="galaxy_gift"?startNebula3D(root):null;
  for(let i=0;i<42;i++){const p=document.createElement("i");p.className="particle";p.style.setProperty("--x",Math.random()*100+"%");p.style.setProperty("--delay",Math.random()*2+"s");p.style.setProperty("--dur",2.2+Math.random()*3+"s");p.style.setProperty("--drift",(Math.random()-.5)*260+"px");p.style.setProperty("--size",3+Math.random()*7+"px");root.appendChild(p)}
  const candidates=[opts.stage,document.getElementById("viewerVideo"),document.getElementById("creatorVideo")].filter(Boolean);
  const stage=opts.isPreview?(opts.stage&&opts.stage.isConnected?opts.stage:null):candidates.find(node=>{if(!node.isConnected)return false;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>=120&&r.height>=100&&s.display!=="none"&&s.visibility!=="hidden";});
@@ -60,7 +111,7 @@ function render(item){install();const gift=item.gift,opts=item.opts||{},code=gif
  else if(stage){const r=stage.getBoundingClientRect(),left=Math.max(0,r.left),top=Math.max(0,r.top),width=Math.max(0,Math.min(window.innerWidth-left,r.width)),height=Math.max(0,Math.min(window.innerHeight-top,r.height));root.style.cssText="position:fixed!important;inset:auto!important;top:"+top+"px!important;left:"+left+"px!important;width:"+width+"px!important;height:"+height+"px!important;z-index:2147483647!important;display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:"+((getComputedStyle(stage).borderRadius)||"16px")+"!important;pointer-events:none!important;";document.body.appendChild(root);}
  else{throw new Error(opts.isPreview?"Gift preview stage is not visible. Open Live Gifts and try again.":"The LIVE video stage is not visible yet. Wait for the video to connect, then try again.");}
  if(opts.onSound)opts.onSound();else sound(code);
- const duration=Math.max(3500,Number(opts.duration)||6200);setTimeout(()=>{root.classList.add("out");setTimeout(()=>root.remove(),700)},duration);
+ const duration=Math.max(3500,Number(opts.duration)||6200);setTimeout(()=>{root.classList.add("out");setTimeout(()=>{if(dispose3D)dispose3D();root.remove()},700)},duration);
  return {isConnected:root.isConnected,remove:()=>root.remove()};
 }
 const queue=[];let busy=false;function drain(){if(busy||!queue.length)return;busy=true;const x=queue.shift();try{x.resolve(render(x))}catch(e){x.reject(e)}setTimeout(()=>{busy=false;drain()},Math.max(3900,Number(x.opts.duration)||6200)+250)}
