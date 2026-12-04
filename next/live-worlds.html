@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>TikNation Live</title><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("TikNation offline support could not start:",error)));}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../next-rebuild/gift-engine.js?v=20261203-full-gift-engine-v20"></script>
+<script src="../next-rebuild/gift-experience.js?v=20261204-cinematic-gifts-v1"></script>
 <script src="../next-rebuild/gifts.js?v=20261203-offline-preview-v17"></script>
 <style>
 :root{color-scheme:dark;--bg:#05050b;--panel:#10101d;--line:#29243d;--purple:#8d63ff;--cyan:#00c8ff;--muted:#a9a6bd;--red:#ff5277}
@@ -521,6 +521,32 @@ button.ghost,.ghost{border:1px solid #a0dfff3a;background:#ffffff08}
 #tiknation-gift-engine .stage{backdrop-filter:blur(10px);box-shadow:0 0 55px color-mix(in srgb,var(--accent),transparent 48%),inset 0 0 65px rgba(120,100,255,.2),0 22px 70px #000b!important}
 @media(max-width:600px){#liveGiftPanel .live-gift-choice{min-height:166px;padding:10px}#liveGiftPanel .gift-card-art-wrap{width:94px;height:92px}#liveGiftPanel .live-gift-art{width:84px;height:84px}}
 @media(prefers-reduced-motion:reduce){#liveGiftPanel .gift-card-art-wrap:before,#liveGiftPanel .live-gift-art{animation:none!important}}
+
+/* TikNation Gift Experience: collectible cinematic gift boutique */
+#liveGiftPanel.live-gifts{padding:clamp(14px,3vw,26px);border:1px solid #8069c9;border-radius:24px;background:radial-gradient(ellipse at 8% 0%,#6637a755,transparent 42%),radial-gradient(ellipse at 95% 10%,#147e9b44,transparent 38%),linear-gradient(145deg,#171329,#080d1b 76%);box-shadow:0 22px 70px #0009,inset 0 1px #fff2}
+#liveGiftPanel>h3{font-size:clamp(1.35rem,4vw,1.8rem);color:#fff;text-shadow:0 0 24px #9c7cff}
+#liveGiftPanel .live-gift-note{line-height:1.6;color:#c7c2dc}
+#liveGiftPanel .gift-shop-note{border-color:#8f7bff55;background:linear-gradient(100deg,#8f7bff18,#6cecff0b);border-radius:15px}
+#liveGiftPanel .gift-shop-toolbar{position:relative;top:auto;display:grid;gap:12px;padding:14px 0 18px;background:transparent;backdrop-filter:none}
+#liveGiftPanel .gift-search-wrap{border-radius:16px;background:#070a16;border-color:#7562ac;box-shadow:inset 0 1px #fff1,0 8px 25px #0005}
+#liveGiftPanel .gift-search-wrap input{padding:14px 0;font-size:1rem}
+#liveGiftPanel .gift-filter-row{gap:8px;padding:3px 1px 8px}
+#liveGiftPanel .gift-filter-chip{border-radius:999px;padding:9px 14px;background:#17142a;border-color:#51466f;font-weight:800}
+#liveGiftPanel .gift-filter-chip.is-active{background:linear-gradient(110deg,#7b51d9,#087c9b);border-color:#a7f4ff;box-shadow:0 0 22px #51ddff44}
+#liveGiftPanel .live-gift-category{padding:14px;margin:0 0 14px;border-radius:20px;border:1px solid #ffffff20;background:linear-gradient(140deg,#ffffff0b,#ffffff02)}
+#liveGiftPanel .live-gift-category h4{font-size:.9rem;color:#e9e3ff;letter-spacing:.1em}
+#liveGiftPanel .live-gift-grid{grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:12px}
+#liveGiftPanel .live-gift-choice{min-height:190px;padding:14px;border-radius:20px;border:1px solid #76639f;background:radial-gradient(ellipse at 50% 0%,#b19bff26,transparent 65%),linear-gradient(155deg,#211c39,#090f20 82%);box-shadow:inset 0 1px #ffffff20,0 12px 24px #0005;transition:transform .25s,border-color .25s,box-shadow .25s}
+#liveGiftPanel .live-gift-choice:hover:not(:disabled){transform:translateY(-5px) scale(1.02);border-color:#8ceeff;box-shadow:0 16px 36px #4c9bff30,inset 0 1px #fff4}
+#liveGiftPanel .gift-card-art-wrap{width:90px;height:84px;border-radius:23px;background:radial-gradient(ellipse,#a58cff40,transparent 72%),linear-gradient(145deg,#ffffff1c,#ffffff04);box-shadow:inset 0 1px #fff3,0 12px 24px #0005}
+#liveGiftPanel .live-gift-art{width:76px;height:76px;filter:drop-shadow(0 0 14px #a98bffbb)}
+#liveGiftPanel .live-gift-name{font-size:.9rem;min-height:2.3em;color:#fff}
+#liveGiftPanel .live-gift-cost{font-size:.76rem;color:#9aeaff}
+#liveGiftPanel .gift-rarity{padding:5px 8px;font-size:.58rem;background:#080b1bbd}
+#liveGiftPanel .gift-card-action{padding-top:7px;border-top:1px solid #ffffff18;color:#d5c4ff;font-size:.72rem}
+#liveGiftPanel .live-gift-choice:focus-visible{outline:3px solid #8ceeff;outline-offset:3px}
+@media(max-width:600px){#liveGiftPanel .live-gift-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#liveGiftPanel .live-gift-choice{min-height:174px;padding:11px}#liveGiftPanel .gift-card-art-wrap{width:76px;height:72px}#liveGiftPanel .live-gift-art{width:65px;height:65px}}
+
 </style>
 <style id="live-worlds-rebuild">
 :root{color-scheme:dark;--bg:#070813;--panel:#101326;--line:#292d4b;--purple:#9a72ff;--cyan:#36dcff;--muted:#a9aecb;--pink:#ff6db5}
