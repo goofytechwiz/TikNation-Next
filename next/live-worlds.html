@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <title>TikNation Live</title><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(error=>console.warn("TikNation offline support could not start:",error)));}</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../next-rebuild/gift-experience.js?v=20261204-private-video-test-v1"></script>
+<script src="../next-rebuild/gift-experience.js?v=20261204-overflow-fix-v1"></script>
 <script src="../next-rebuild/gifts.js?v=20261203-offline-preview-v17"></script>
 <style>
 :root{color-scheme:dark;--bg:#05050b;--panel:#10101d;--line:#29243d;--purple:#8d63ff;--cyan:#00c8ff;--muted:#a9a6bd;--red:#ff5277}
@@ -1261,7 +1261,7 @@ async function runPrivateGiftVideoOverlayTest(){
   button.disabled=true;status.textContent="Loading the 3D gift for the private video-stage test…";
   try{
     const engine=await ensureTikNationGiftEngine();
-    const result=await engine.show({...gift,code:gift.code||"galaxy_gift"},{stage,meta:"PRIVATE VIDEO OVERLAY TEST",senderName:"TikNation",recipientName:"",isPreview:false,duration:7000,onSound:()=>playLiveGiftSound({id:"private-video-test"},gift),onError:error=>{status.textContent="Animation error: "+(error?.message||"Could not render.");}});
+    const result=await engine.show({...gift,code:gift.code||"galaxy_gift"},{stage,meta:"PRIVATE VIDEO OVERLAY TEST",senderName:"TikNation",recipientName:"",isPreview:false,allowOverflow:true,duration:7000,onSound:()=>playLiveGiftSound({id:"private-video-test"},gift),onError:error=>{status.textContent="Animation error: "+(error?.message||"Could not render.");}});
     if(!result||(result!==true&&!result.isConnected))throw new Error("The test animation did not attach to the video-stage window.");
     status.textContent="3D gift appeared in the private video-stage test. No broadcast or coins were used.";
   }catch(error){console.error("Private gift video overlay test failed:",error);status.textContent=error?.message||"Could not run the private video-stage test.";}
