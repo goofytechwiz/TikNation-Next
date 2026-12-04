@@ -57,7 +57,7 @@ function render(item){install();const gift=item.gift,opts=item.opts||{},code=gif
  const candidates=[opts.stage,document.getElementById("viewerVideo"),document.getElementById("creatorVideo")].filter(Boolean);
  const stage=candidates.find(node=>{if(!node.isConnected)return false;const r=node.getBoundingClientRect(),s=getComputedStyle(node);return r.width>=120&&r.height>=100&&s.display!=="none"&&s.visibility!=="hidden";});
  if(stage){const r=stage.getBoundingClientRect(),left=Math.max(0,r.left),top=Math.max(0,r.top),width=Math.max(0,Math.min(window.innerWidth-left,r.width)),height=Math.max(0,Math.min(window.innerHeight-top,r.height));root.style.cssText="position:fixed!important;inset:auto!important;top:"+top+"px!important;left:"+left+"px!important;width:"+width+"px!important;height:"+height+"px!important;z-index:2147483647!important;display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:"+((getComputedStyle(stage).borderRadius)||"16px")+"!important;pointer-events:none!important;";document.body.appendChild(root);}
- else{root.style.position="fixed";root.style.inset="0";document.body.appendChild(root);}
+ else{throw new Error(opts.isPreview?"Gift preview stage is not visible. Open Live Gifts and try again.":"The LIVE video stage is not visible yet. Wait for the video to connect, then try again.");}
  if(opts.onSound)opts.onSound();else sound(code);
  const duration=Math.max(3500,Number(opts.duration)||6200);setTimeout(()=>{root.classList.add("out");setTimeout(()=>root.remove(),700)},duration);
  return {isConnected:root.isConnected,remove:()=>root.remove()};
