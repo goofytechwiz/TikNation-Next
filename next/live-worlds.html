@@ -2264,12 +2264,12 @@ const meshes=[upload(cube()),upload(sphere()),upload(cylinder()),upload(ring()),
 function mul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
 function persp(f,a,n,z){let q=1/Math.tan(f/2),d=1/(n-z);return new Float32Array([q/a,0,0,0,0,q,0,0,0,0,(z+n)*d,-1,0,0,2*z*n*d,0]);}
 function view(e,c){let z=e.map((x,i)=>x-c[i]),l=Math.hypot(...z);z=z.map(x=>x/l);let x=[z[2],0,-z[0]],xl=Math.hypot(...x);x=x.map(q=>q/xl);let y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-x.reduce((s,q,i)=>s+q*e[i],0),-y.reduce((s,q,i)=>s+q*e[i],0),-z.reduce((s,q,i)=>s+q*e[i],0),1]);}
-function model(o){let c=Math.cos(o.r||0),s=Math.sin(o.r||0),[x,y,z]=o.pos,[a,b,d]=o.size;return new Float32Array([c*a,0,-s*a,0,0,b,0,0,s*d,0,c*d,0,x,y,z,1]);}
+function model(o){let c=Math.cos(o.r||0),s=Math.sin(o.r||0),cr=Math.cos(o.rx||0),sr=Math.sin(o.rx||0),[x,y,z]=o.pos,[a,b,d]=o.size;return new Float32Array([c*a,0,-s*a,0,s*sr*b,cr*b,c*sr*b,0,s*cr*d,-sr*d,c*cr*d,0,x,y,z,1]);}
 const O=[];function add(type,x,y,z,sx,sy,sz,col,glow=[0,0,0],r=0){const o={type,pos:[x,y,z],size:[sx,sy,sz],col,glow,r};O.push(o);return o;}
 const blue=[.035,.16,.28],cyan=[.035,.42,.58],purple=[.2,.08,.42],gold=[.42,.22,.08],stone=[.12,.17,.25],light=[.05,.6,.82];
 // Plaza floor and layered inlaid paths
-add(0,0,-14,-4,56,.5,76,[.035,.055,.105],[.01,.025,.07]);
-add(0,0,-14,-4,42,.06,62,[.075,.09,.17],[.01,.02,.07]);
+add(0,0,-.25,-4,56,.5,76,[.035,.055,.105],[.01,.025,.07]);
+add(0,0,.02,-4,42,.06,62,[.075,.09,.17],[.01,.02,.07]);
 for(let x=-20;x<=20;x+=4){add(0,x,.04,-10,.045,.035,52,blue,[.015,.09,.18]);}
 for(let z=16;z>-42;z-=4){add(0,-22,.05,z,.055,.04,.12,cyan,[.02,.2,.35]);add(0,22,.05,z,.055,.04,.12,cyan,[.02,.2,.35]);}
 // Monumental arrival gates and layered illuminated architecture
@@ -2314,9 +2314,11 @@ for(let x=-11;x<=11;x+=.65){
  add(0,x,1.3,-24.3,.28,.1,.08,(Math.round(x*10)%2)?cyan:purple,[.05,.03,.15]);
 }
 // Broad central runway with illuminated borders.
-add(0,0,.62,-19.4,6,.28,10,[.055,.075,.16],[.02,.04,.1]);
-add(0,-2.85,.8,-19.4,.09,.08,10,cyan,[.025,.18,.32]);
-add(0,2.85,.8,-19.4,.09,.08,10,purple,[.12,.025,.2]);
+add(0,0,.2,-19.4,6,.28,10,[.055,.075,.16],[.02,.04,.1]);
+add(0,-2.85,.38,-19.4,.09,.08,10,cyan,[.025,.18,.32]);
+add(0,2.85,.38,-19.4,.09,.08,10,purple,[.12,.025,.2]);
+const stageRamp=add(0,0,.95,-26.5,6,.18,4.9,[.045,.085,.17],[.025,.12,.24]);stageRamp.rx=.28;stageRamp.walkable=true;
+add(0,0,.2,-21.9,5.7,.12,2.1,[.035,.12,.2],[.02,.1,.2]);
 // Side IMAG screens and sculptural sound wings.
 for(let side of [-1,1]){
  add(0,side*13,4.8,-31,4.6,6.6,.5,stone,[.02,.04,.1],-side*.12);
@@ -2480,6 +2482,7 @@ if(audience)audience.addEventListener("click",()=>{worldStopMove();px=8.5;pz=-8.
 if(reset)reset.addEventListener("click",()=>{worldStopMove();px=0;pz=13;yaw=0;pitch=-.08;if(label)label.textContent="✦ Arrival Plaza";if(hint)hint.textContent="Drag to look · Move to explore";});
 
 const worldColliders=O.filter(o=>{
+ if(o.walkable)return false;
  const bottom=o.pos[1]-o.size[1]/2,top=o.pos[1]+o.size[1]/2;
  if(top<.12||bottom>1.82||o.size[1]<.18)return false;
  if(o.size[1]<.46&&o.size[0]>2&&o.size[2]>2)return false;
