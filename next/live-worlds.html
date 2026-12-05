@@ -2244,12 +2244,20 @@ boot();
  const fallback=document.getElementById("liveWorldFallback");
  if(!canvas)return;
  let THREE;
- try{THREE=await import("https://esm.sh/three@0.170.0");}
- catch(error){console.warn("TikNation 3D LIVE World unavailable:",error);fallback.hidden=false;return;}
+ const showWorldError=(message)=>{console.warn("TikNation 3D LIVE World unavailable:",message);if(fallback){fallback.textContent="The 3D arena could not start ("+message+"). You can still watch the LIVE broadcast below.";fallback.hidden=false;}};
+ try{THREE=await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");}
+ catch(firstError){
+   console.warn("Primary 3D library address failed; trying backup:",firstError);
+   try{THREE=await import("https://esm.sh/three@0.170.0");}
+   catch(secondError){showWorldError("3D library could not be downloaded");return;}
+ }
  const frame=canvas.parentElement, locationLabel=document.getElementById("liveWorldLocation"),hint=document.getElementById("liveWorldHint");
  const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d20);scene.fog=new THREE.FogExp2(0x080d20,.018);
  const camera=new THREE.PerspectiveCamera(68,1,.1,180);camera.position.set(0,2.1,11);
- const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ let renderer;
+ try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});}
+ catch(error){showWorldError("this browser did not provide WebGL graphics");return;}
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  scene.add(new THREE.HemisphereLight(0x9acbff,0x17102c,2.1));
  const key=new THREE.PointLight(0x48dfff,95,70);key.position.set(0,10,2);scene.add(key);
  const violet=new THREE.PointLight(0x9664ff,110,55);violet.position.set(-12,6,-10);scene.add(violet);
