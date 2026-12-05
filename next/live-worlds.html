@@ -2288,7 +2288,67 @@ for(let z=-68;z<=-56;z+=4)add(1,23,3.8,z,.18,.18,.18,cyan,[.08,.4,.5]);
 const hall=add(0,8,.06,-78,44,.12,18,[.13,.14,.145],[.008,.01,.012]);hall.walkable=true;
 add(0,8,5.8,-87,44,.35,.35,steel,[.008,.01,.012]);
 for(const side of [-1,1]){const wx=8+side*11.2;add(0,wx,2.7,-66, .35,5.4,4,steel,[.008,.01,.012]);add(0,wx,2.7,-78,.35,5.4,4,steel,[.008,.01,.012]);add(0,wx,2.7,-87.5,.35,5.4,3,steel,[.008,.01,.012]);}
-for(const side of [-1,1]){const rx=8+side*17;for(const rz of [-73,-83]){const rf=add(0,rx,.055,rz,11.8,.11,7.6,[.14,.15,.155],[.008,.01,.012]);rf.walkable=true;add(0,rx,2.35,rz-3.8,11.8,4.7,.28,steel,[.008,.01,.012]);add(0,rx,2.35,rz+3.8,11.8,4.7,.28,steel,[.008,.01,.012]);add(0,rx+side*5.9,2.35,rz,.28,4.7,7.6,steel,[.008,.01,.012]);add(0,rx-side*1.8,.7,rz-1.5,3.5,1.2,1.1,[.16,.17,.18],[.01,.012,.014]);add(0,rx+side*2,1.05,rz+1.8,2.8,.18,1.15,steel,[.01,.012,.014]);}}
+for(const side of [-1,1]){const rx=8+side*17;for(const rz of [-73,-83]){const rf=add(0,rx,.055,rz,11.8,.11,7.6,[.14,.15,.155],[.008,.01,.012]);rf.walkable=true;add(0,rx,2.35,rz-3.8,11.8,4.7,.28,steel,[.008,.01,.012]);add(0,rx,2.35,rz+3.8,11.8,4.7,.28,steel,[.008,.01,.012]);add(0,rx+side*5.9,2.35,rz,.28,4.7,7.6,steel,[.008,.01,.012]);add(0,rx-side*1.8,.7,rz-1.5,3.5,1.2,1.1,[.16,.17,.18],[.01,.012,.014]);add(0,rx+side*2,1.05,rz+1.8,2.8,.18,1.15,steel,[.01,.012,.014]);
+ // Distinct backstage furniture sets, kept away from the doorway.
+ if(rz===-73&&side===-1){
+  // Green room: sectional seating, coffee table, refreshment counter and wall display.
+  add(0,rx-side*1.5,.62,rz+1.1,4.1,1.0,1.25,[.19,.2,.2],[.012,.014,.016]);
+  add(0,rx-side*1.5,1.15,rz+.45,4.1,.16,.18,[.23,.24,.24],[.012,.014,.016]);
+  add(0,rx+side*2.1,.48,rz-1.35,2.4,.18,1.2,[.23,.2,.16],[.015,.01,.006]);
+  add(0,rx+side*4.25,1.1,rz-2.35,1.4,2.1,.22,black,[.008,.01,.012]);
+  add(1,rx+side*4.25,1.55,rz-2.21,.95,.58,.08,cyan,[.06,.2,.24]);
+  for(let q=0;q<3;q++)add(0,rx-side*4.1,.8,rz-2.3+q*1.3,.48,1.5,.5,steel,[.008,.01,.012]);
+ }else if(rz===-73&&side===1){
+  // Creator dressing: three lit vanity mirrors, stools and a costume rail.
+  for(let q=0;q<3;q++){
+   const vx=rx-3.5+q*2.5;
+   add(0,vx,1.55,rz-2.65,1.35,1.45,.18,black,[.008,.01,.012]);
+   add(1,vx,1.65,rz-2.52,.82,1.05,.08,[.3,.42,.46],[.04,.1,.12]);
+   add(0,vx,.85,rz-1.85,1.55,.16,.85,steel,[.01,.012,.014]);
+   add(0,vx,.45,rz-.8,.65,.8,.65,black,[.006,.008,.01]);
+  }
+ }else if(rz===-83&&side===-1){
+  // Production workshop: flight cases, a long electronics bench and wall monitors.
+  add(0,rx+side*3.5,.65,rz+1.8,3.2,1.2,1.1,black,[.008,.01,.012]);
+  for(let q=0;q<4;q++){
+   const cx=rx-4.2+q*1.15;
+   add(0,cx,.85,rz-2.45,.88,1.65,.85,steel,[.008,.01,.012]);
+   add(0,cx,1.7,rz-2.45,.9,.12,.88,black,[.008,.01,.012]);
+   add(1,cx,1.25,rz-1.98,.22,.22,.08,q%2?cyan:gold,[.04,.08,.08]);
+  }
+  for(let q=0;q<2;q++){add(0,rx+side*4.4,2.1,rz+q*1.45,1.8,1.1,.16,black,[.008,.01,.012]);add(1,rx+side*4.4,2.1,rz+.12+q*1.45,1.35,.68,.06,cyan,[.04,.14,.18]);}
+ }else{
+  // Wardrobe and makeup storage: clothing rails, garment blocks and cabinets.
+  add(0,rx+side*3.8,1.5,rz-2.45,4.1,.12,.18,steel,[.008,.01,.012]);
+  add(0,rx+side*3.8,.85,rz-2.45,.12,1.3,.12,steel,[.008,.01,.012]);
+  for(let q=0;q<6;q++){
+   const gx=rx+side*(2.2+q*.62);
+   add(0,gx,1.25,rz-2.38,.42,.82,.12,[.2+(q%2)*.08,.12,.16],[.012,.008,.01]);
+   add(1,gx,1.72,rz-2.38,.1,.1,.1,gold,[.035,.02,.006]);
+  }
+  for(let q=0;q<3;q++)add(0,rx-side*4.1,.95,rz+1.1+q*1.25,1.1,1.8,.9,steel,[.008,.01,.012]);
+ }}}
+// Backstage hallway dressing: wayfinding signs, practical benches, fire cabinets and cable trays.
+for(let z=-85;z<=-69;z+=4){
+ add(0,8,.82,z,3.8,.12,.55,black,[.008,.01,.012]);
+ add(1,8,1.15,z,.16,.16,.16,cyan,[.08,.28,.32]);
+ add(0,-2.75,1.15,z,.55,1.15,.28,[.14,.15,.16],[.008,.01,.012]);
+ add(0,18.75,1.15,z,.55,1.15,.28,[.14,.15,.16],[.008,.01,.012]);
+}
+for(let q=0;q<5;q++){
+ const z=-70-q*3.2;
+ add(0,-1.4,.52,z,1.8,1.0,.7,[.16,.17,.18],[.008,.01,.012]);
+ add(0,17.4,.52,z,1.8,1.0,.7,[.16,.17,.18],[.008,.01,.012]);
+}
+ // Upper gallery production rail, storage lockers and a small break counter.
+for(let q=0;q<6;q++){
+ const x=-8+q*1.5;
+ add(0,x,4.15,-84.9,1.1,1.7,.55,steel,[.008,.01,.012]);
+ add(0,x,5.05,-84.9,.95,.08,.48,black,[.008,.01,.012]);
+ add(1,x,4.5,-84.58,.12,.12,.08,q%2?cyan:gold,[.04,.06,.04]);
+}
+add(0,8,3.85,-71.3,5.4,.18,1.1,steel,[.008,.01,.012]);
+for(let q=0;q<4;q++)add(1,6.1+q*1.25,4.2,-71.3,.12,.12,.12,gold,[.05,.03,.01]);
 // Walkable upper gallery, with a broad staircase and ten visible treads.
 const upper=add(0,8,3.22,-78,42,.14,16,[.17,.18,.19],[.01,.012,.014]);upper.walkable=true;
 for(const side of [-1,1])add(0,8+side*10.8,4.1,-78,.18,1.8,16,steel,[.008,.01,.012]);
