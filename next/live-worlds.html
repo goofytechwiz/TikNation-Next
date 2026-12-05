@@ -2287,6 +2287,43 @@ for(let j=0;j<7;j++){let x=-9+j*3;add(0,x,7,-34,.16,10,.16,cyan,[.03,.24,.4]);ad
 for(let j=0;j<3;j++){add(3,0,12+j*1.4,-15,12+j*2.5,.5,12+j*2.5,[.03,.22,.34],[.02,.2,.36],j*.35);}
 // benches and seating rows flanking the main walkway
 for(let side of [-1,1])for(let row=0;row<4;row++)for(let seat=0;seat<5;seat++){let x=side*(7+seat*1.8),z=-12-row*3;add(0,x,.65,z,1.35,.35,1.1,[.12,.09,.22],[.025,.035,.08]);add(0,x,.95,z-.42,1.35,.75,.2,stone,[.015,.025,.06]);}
+// Layered overhead canopy: suspended lanterns, cables, banners and light curtains
+// A sequence of cross-plaza arches creates a ceiling you can walk beneath.
+for(let row=0;row<5;row++){
+ const z=7-row*8.5, span=18-row*.8;
+ add(3,0,11.5,z,span,.42,span*.72,[.025,.16,.28],[.015,.12,.24],.12);
+ add(0,0,10.8,z,span,.12,.18,cyan,[.025,.18,.32]);
+ // Hanging luminous pendants, each with a visible drop cable and glowing lantern.
+ for(let col=0;col<7;col++){
+  const x=-span*.42+col*(span*.14),drop=2.2+(col%3)*.55;
+  add(0,x,10.1-drop/2,z,.045,drop,.045,[.11,.18,.3],[.025,.06,.12]);
+  add(1,x,10.1-drop,z,.48,.68,.48,col%2?purple:[.035,.28,.38],col%2?[.16,.025,.28]:[.02,.18,.24]);
+  add(3,x,10.1-drop-.42,z,.72,.14,.72,col%2?purple:cyan,col%2?[.12,.02,.2]:[.02,.16,.25],.2);
+ }
+ // Decorative suspended fabric-like banners, arranged in alternating colors.
+ for(let side of [-1,1]){
+  const x=side*(span*.31);
+  add(0,x,9.6,z,.06,1.4,.06,cyan,[.02,.15,.25]);
+  add(0,x,8.5,z,1.5,2.1,.12,side>0?purple:[.02,.22,.3],[.04,.025,.12],side*.08);
+  add(1,x,7.35,z,.34,.34,.34,gold,[.16,.07,.015]);
+ }
+}
+// Fine strings of warm/cool fairy lights between the main suspended arches.
+for(let row=0;row<4;row++){
+ const z=3-row*8.5;
+ for(let i=0;i<13;i++){
+  const x=-12+i*2;
+  add(1,x,8.3+Math.sin(i*.7+row)*.8,z,.16,.16,.16,i%3===0?gold:cyan,i%3===0?[.2,.1,.025]:[.025,.16,.28]);
+ }
+}
+// Suspended wayfinding signs at the plaza entrances.
+for(let side of [-1,1]){
+ for(let z of [9,-7,-23]){
+  add(0,side*8,8.7,z,.05,1.4,.05,cyan,[.02,.18,.3]);
+  add(0,side*8,7.8,z,2.7,1.05,.16,[.045,.07,.16],[.02,.08,.16],side*.05);
+  add(0,side*8,7.8,z-.1,2.15,.055,.035,side>0?cyan:purple,[.06,.03,.16]);
+ }
+}
 // Stars / suspended light sculptures
 for(let i=0;i<24;i++){let x=Math.sin(i*2.4)*19,y=7+(i%4)*1.3,z=-5-(i*2.1);add(1,x,y,z,.18+(i%3)*.1,.18+(i%3)*.1,.18+(i%3)*.1,i%2?cyan:purple,[.12,.08,.25]);}
 gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.012,.02,.055,1);
