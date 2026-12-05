@@ -739,12 +739,8 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
 <main class="live-main-panel">
   <div class="stream-head live-discover-head"><div><div class="live-section-kicker">DISCOVER</div><h2 id="viewTitle">Live now</h2><div class="sub">Watch: age 13+ with a completed age check. Broadcast, guest stage, and LIVE Battles: age 18+ and an account at least 7 days old.</div><div class="sub" style="margin-top:5px;color:#d9c9ff"><strong>Watch first. Follow if you want.</strong> Watching a public Live does not require following. Blocking and moderation restrictions still apply.</div></div><button class="ghost" id="refreshBtn" type="button">Refresh</button></div>
   <div id="liveList" class="list"><div class="small">Loading live broadcasts…</div></div>
-  <div class="divider"></div>
-  <section id="viewer" class="hide">
-    <div class="stream-head"><div><h2 id="viewerTitle">Watching live</h2><div class="small" id="viewerMeta"></div><div class="small" id="liveViewerCount" aria-live="polite">Connecting viewer count…</div></div><button class="danger" id="leaveBtn" type="button">Leave</button></div>
-    <div id="viewerVideo" class="video"><div class="placeholder">Connecting to broadcast…</div><div class="live-chat-overlay" id="viewerChatOverlay" aria-label="Live comments on video"></div><div id="guestVideo" class="guest-pip hide" aria-label="Guest video"><div class="placeholder">Guest stage</div></div></div>
     <section id="liveWorldExperience" class="live-world-experience" aria-label="Walkable LIVE World">
-      <div class="live-world-heading"><div><span class="live-world-kicker">TIKNATION WORLDS</span><h3>Step inside this LIVE</h3><p>Explore the arena while the broadcast plays on the world stage.</p></div><span class="live-world-live"><i></i> LIVE WORLD</span></div>
+      <div class="live-world-heading"><div><span class="live-world-kicker">TIKNATION WORLDS</span><h3>Explore a LIVE World</h3><p>Walk around the arena, discover the stage, and get a feel for TikNation Worlds.</p></div><span class="live-world-live"><i></i> LIVE WORLD</span></div>
       <div class="live-world-frame">
         <canvas id="liveWorldCanvas" aria-label="Interactive 3D LIVE World. Drag to look around and use movement controls to walk." tabindex="0"></canvas>
         <div class="live-world-hud"><span id="liveWorldLocation">✦ Arrival Plaza</span><span id="liveWorldHint">Drag to look · Move to explore</span></div>
@@ -756,6 +752,11 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
         <div class="live-world-control-actions"><button type="button" id="liveWorldStageBtn" class="primary">✦ Go to stage</button><button type="button" id="liveWorldResetBtn" class="ghost">Reset view</button><span class="live-world-help">WASD / arrow keys · drag to look</span></div>
       </div>
     </section>
+  <div class="divider"></div>
+  <section id="viewer" class="hide">
+    <div class="stream-head"><div><h2 id="viewerTitle">Watching live</h2><div class="small" id="viewerMeta"></div><div class="small" id="liveViewerCount" aria-live="polite">Connecting viewer count…</div></div><button class="danger" id="leaveBtn" type="button">Leave</button></div>
+    <div id="viewerVideo" class="video"><div class="placeholder">Connecting to broadcast…</div><div class="live-chat-overlay" id="viewerChatOverlay" aria-label="Live comments on video"></div><div id="guestVideo" class="guest-pip hide" aria-label="Guest video"><div class="placeholder">Guest stage</div></div></div>
+
     <div class="live-action-rail" aria-label="Live viewer actions">
       <button type="button" class="live-action-btn" id="liveLikeBtn" aria-label="Like this live"><span class="live-action-icon">❤️</span><span class="live-action-label">Like</span></button>
 <button type="button" class="live-action-btn" id="liveFollowBtn">＋ Follow</button>
