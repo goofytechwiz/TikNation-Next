@@ -1779,6 +1779,7 @@ function receiveTalentEvent(event,participant,host){
  if(!activeSession||event?.sessionId!==activeSession.id||!participant?.identity)return;
  const creator=participant.identity===activeSession.creator_id;
  if(event.type==="spotlight"&&creator&&typeof event.active==="boolean"){
+  if(event.active)talentHasRated=false;
   talentRender(event.active,String(event.performer||"LIVE Performer").slice(0,48),String(event.category||"Special Talent").slice(0,40),0);
   talentNode(host?"creatorTalentStatus":"viewerTalentStatus").textContent=event.active?"The Talent Stage is open. Let the performance begin! ✨":"The spotlight has closed.";
   return;
