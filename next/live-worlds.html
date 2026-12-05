@@ -2336,6 +2336,18 @@ for(let i=0;i<7;i++){
  add(1,x,9.9,-27,.6,.6,.6,i%2?purple:cyan,[.1,.03,.2]);
  add(4,x,8.8,-27,1.15,2.3,1.15,[.035,.1,.18],[.02,.09,.18]);
 }
+// Dynamic stage lighting: animated beams, sweeping spotlights and a live color wash.
+const stageLights=[];
+for(let i=0;i<8;i++){
+ const x=-10+i*(20/7);
+ const o={x,base:9.6+(i%3)*.45,z:-30,phase:i*.82,beam:null,glow:null};
+ stageLights.push(o);
+ // Visible suspended spotlight housing and luminous lens.
+ add(0,x,10.1,-30,.72,.28,.72,stone,[.025,.035,.08],i%2?.12:-.12);
+ add(1,x,9.88,-30,.34,.2,.34,i%2?purple:cyan,i%2?[.18,.025,.3]:[.025,.2,.34]);
+ // Floor markers define the lighting pool landing positions.
+ add(1,x*.8,.18,-21-(i%3)*2,.7,.12,.7,i%2?purple:cyan,i%2?[.08,.015,.18]:[.015,.1,.2]);
+}
 // Floating holographic halo above the stage.
 add(3,0,11.8,-31,10,.35,10,cyan,[.025,.22,.4],.15);
 add(3,0,12.35,-31,7.2,.22,7.2,purple,[.12,.025,.22],-.12);
@@ -2430,7 +2442,23 @@ window.addEventListener("keydown",e=>{let k=e.key.toLowerCase();keys[k]=true;if(
 let jp=null;function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.34,l=Math.hypot(dx,dy)||1,k=Math.min(1,lim/l);joyX=dx*k/lim;joyY=dy*k/lim;joy.style.setProperty("--joy-x",dx*k+"px");joy.style.setProperty("--joy-y",dy*k+"px");}
 if(joy){joy.addEventListener("pointerdown",e=>{jp=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);});joy.addEventListener("pointermove",e=>{if(jp===e.pointerId)joyMove(e);});let stop=()=>{jp=null;joyX=joyY=0;joy.style.setProperty("--joy-x","0px");joy.style.setProperty("--joy-y","0px");};joy.addEventListener("pointerup",stop);joy.addEventListener("pointercancel",stop);}
 if(stage)stage.addEventListener("click",()=>{px=0;pz=-19;yaw=0;});if(reset)reset.addEventListener("click",()=>{px=0;pz=13;yaw=0;pitch=-.08;});
-function frame(t){let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;px=Math.max(-23,Math.min(23,px+(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp));pz=Math.max(-43,Math.min(21,pz+(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp));let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);for(let o of O){let m=model(o);gl.uniformMatrix4fv(U.model,false,m);gl.uniformMatrix4fv(U.mvp,false,mul(vp,m));gl.uniform3fv(U.color,o.col);gl.uniform3fv(U.glow,o.glow);let g=meshes[o.type];gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.enableVertexAttribArray(U.p);gl.vertexAttribPointer(U.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,g.n);gl.enableVertexAttribArray(U.n);gl.vertexAttribPointer(U.n,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,g.count);}if(label)label.textContent=pz<-24?"✦ Main Stage":pz<0?"✦ Garden Promenade":"✦ Arrival Plaza";requestAnimationFrame(frame);}
+function frame(t){let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;px=Math.max(-23,Math.min(23,px+(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp));pz=Math.max(-43,Math.min(21,pz+(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp));let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
+// Animate the stage wash through a slow cyan-violet pulse and move the spotlights across the stage.
+const pulse=.5+.5*Math.sin(t*.00065);
+for(let i=0;i<stageLights.length;i++){
+ const l=stageLights[i],sweep=Math.sin(t*.00048+l.phase)*2.8;
+ const targetX=l.x+sweep,targetZ=-23-(i%3)*2;
+ const dx=targetX-px,dz=targetZ-pz,dist=Math.hypot(dx,dz)||1;
+ // Narrow luminous beam represented as a long tapered cone, aimed down toward the floor.
+ const ang=Math.atan2(dx,-dz);
+ const beamModel=model({pos:[(l.x+targetX)/2,5.05,(l.z+targetZ)/2],size:[.55,9.4,.55],r:ang});
+ const beamMvp=mul(vp,beamModel);
+ gl.uniformMatrix4fv(U.model,false,beamModel);gl.uniformMatrix4fv(U.mvp,false,beamMvp);
+ gl.uniform3fv(U.color,i%2?[.12,.035,.3]:[.025,.2,.32]);
+ gl.uniform3fv(U.glow,i%2?[.07,.018,.2+pulse*.08]:[.015,.1,.22+pulse*.1]);
+ const coneMesh=meshes[4];gl.bindBuffer(gl.ARRAY_BUFFER,coneMesh.b);gl.enableVertexAttribArray(U.p);gl.vertexAttribPointer(U.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,coneMesh.n);gl.enableVertexAttribArray(U.n);gl.vertexAttribPointer(U.n,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,coneMesh.count);
+}
+for(let o of O){let m=model(o);gl.uniformMatrix4fv(U.model,false,m);gl.uniformMatrix4fv(U.mvp,false,mul(vp,m));gl.uniform3fv(U.color,o.col);gl.uniform3fv(U.glow,o.glow);let g=meshes[o.type];gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.enableVertexAttribArray(U.p);gl.vertexAttribPointer(U.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,g.n);gl.enableVertexAttribArray(U.n);gl.vertexAttribPointer(U.n,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,g.count);}if(label)label.textContent=pz<-24?"✦ Main Stage":pz<0?"✦ Garden Promenade":"✦ Arrival Plaza";requestAnimationFrame(frame);}
 window.__tiknationWorldEngineStage="detailed-webgl-world-running";window.__tiknationWorldEngineStarted=true;if(fallback)fallback.hidden=true;if(hint)hint.textContent="Drag to look · Joystick or WASD to explore";requestAnimationFrame(frame);
 })();
 </script>
