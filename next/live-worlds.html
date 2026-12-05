@@ -2259,7 +2259,8 @@ function sphere(){let v=[],rings=12,segs=18;for(let y=0;y<rings;y++){let a=-Math
 function cylinder(){let v=[],s=20;for(let i=0;i<s;i++){let a=i*2*Math.PI/s,b=(i+1)*2*Math.PI/s,A=[Math.cos(a)*.5,-.5,Math.sin(a)*.5],B=[Math.cos(b)*.5,-.5,Math.sin(b)*.5],C=[B[0],.5,B[2]],D=[A[0],.5,A[2]];quad(v,A,B,C,D);quad(v,[0,.5,0],D,C,[0,.5,0]);quad(v,[0,-.5,0],B,A,[0,-.5,0]);}return geom(v);}
 function ring(){let v=[],major=1,minor=.075,rs=48,ts=8;for(let i=0;i<rs;i++)for(let j=0;j<ts;j++){const P=(a,b)=>[(major+minor*Math.cos(b))*Math.cos(a),minor*Math.sin(b),(major+minor*Math.cos(b))*Math.sin(a)],a=i*2*Math.PI/rs,c=(i+1)*2*Math.PI/rs,b=j*2*Math.PI/ts,d=(j+1)*2*Math.PI/ts;quad(v,P(a,b),P(c,b),P(c,d),P(a,d));}return geom(v);}
 function upload(g){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,g.P,gl.STATIC_DRAW);let n=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,n);gl.bufferData(gl.ARRAY_BUFFER,g.N,gl.STATIC_DRAW);return {b,n,count:g.count};}
-const meshes=[upload(cube()),upload(sphere()),upload(cylinder()),upload(ring())];
+function cone(){let v=[],segs=24;for(let i=0;i<segs;i++){let a=i*2*Math.PI/segs,b=(i+1)*2*Math.PI/segs,A=[Math.cos(a)*.5,-.5,Math.sin(a)*.5],B=[Math.cos(b)*.5,-.5,Math.sin(b)*.5],T=[0,.5,0];v.push(...A,...B,...T);v.push(0,-.5,0,...B,...A);}return geom(v);}
+const meshes=[upload(cube()),upload(sphere()),upload(cylinder()),upload(ring()),upload(cone())];
 function mul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
 function persp(f,a,n,z){let q=1/Math.tan(f/2),d=1/(n-z);return new Float32Array([q/a,0,0,0,0,q,0,0,0,0,(z+n)*d,-1,0,0,2*z*n*d,0]);}
 function view(e,c){let z=e.map((x,i)=>x-c[i]),l=Math.hypot(...z);z=z.map(x=>x/l);let x=[z[2],0,-z[0]],xl=Math.hypot(...x);x=x.map(q=>q/xl);let y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-x.reduce((s,q,i)=>s+q*e[i],0),-y.reduce((s,q,i)=>s+q*e[i],0),-z.reduce((s,q,i)=>s+q*e[i],0),1]);}
@@ -2274,8 +2275,17 @@ for(let z=16;z>-42;z-=4){add(0,-22,.05,z,.055,.04,.12,cyan,[.02,.2,.35]);add(0,2
 // Monumental arrival gates and layered illuminated architecture
 for(let side of [-1,1]){for(let k=0;k<3;k++){let x=side*(17-k*2.2),z=-2-k*5;add(0,x,4,z,1.1,8,1.1,stone,[.015,.045,.09]);add(0,x,8.1,z,1.8,.3,1.8,cyan,[.02,.2,.32]);add(1,x,9.1,z,1.1,1.1,1.1,purple,[.08,.02,.18]);}
 add(0,side*12,3,-23,1.5,6,1.5,blue,[.02,.08,.15]);add(0,side*12,6.2,-23,2.4,.32,2.4,cyan,[.02,.22,.35]);}
-// Decorative gardens, sculptural planters and luminous trees
-for(let side of [-1,1])for(let i=0;i<5;i++){let z=8-i*7,x=side*(12.5+(i%2)*1.4);add(2,x,.65,z,3,1.2,3,[.09,.12,.2],[.02,.04,.08]);add(2,x,2.4,z,.25,3.8,.25,[.15,.12,.28],[.03,.07,.13]);add(1,x,4.4,z,2.3,2.3,2.3,[.025,.25,.23],[.01,.14,.13]);for(let a=0;a<4;a++){let t=a*Math.PI/2;add(1,x+Math.cos(t)*1.1,3.3,z+Math.sin(t)*1.1,.9,1.4,.9,[.035,.3,.29],[.01,.12,.12]);}}
+// Decorative gardens and elegant tiered fantasy trees with distinct pointed silhouettes.
+for(let side of [-1,1])for(let i=0;i<5;i++){
+ let z=8-i*7,x=side*(12.5+(i%2)*1.4),h=3.7+(i%3)*.35;
+ add(2,x,.65,z,3,1.2,3,[.09,.12,.2],[.02,.04,.08]);
+ add(2,x,2.25,z,.28,3.4,.28,[.15,.12,.28],[.03,.07,.13]);
+ // Three separated, tapered evergreen tiers: no round clustered lobes.
+ add(4,x,3.75,z,3.05,2.35,3.05,[.018,.19,.17],[.008,.065,.07]);
+ add(4,x,4.75,z,2.35,2.05,2.35,[.02,.25,.21],[.008,.09,.08]);
+ add(4,x,5.62,z,1.55,1.85,1.55,[.035,.31,.25],[.012,.12,.1]);
+ add(1,x,6.58,z,.2,.34,.2,[.08,.55,.42],[.025,.2,.12]);
+}
 // Central performance pavilion with a broad stage, screens, lighting towers
 add(0,0,.5,-29,22,1,10,stone,[.02,.04,.1]);
 add(0,0,1.2,-30,18,.28,7,[.05,.22,.34],[.03,.24,.4]);
