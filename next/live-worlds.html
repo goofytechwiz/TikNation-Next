@@ -749,7 +749,7 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
       </div>
       <div class="live-world-controls">
         <div class="live-world-joystick-wrap"><div id="liveWorldJoystick" class="live-world-joystick" role="application" aria-label="Movement joystick"><span></span></div><small>MOVE</small></div>
-        <div class="live-world-control-actions"><button type="button" id="liveWorldStageBtn" class="primary">✦ Go to stage</button><button type="button" id="liveWorldLoungeBtn" class="ghost">✧ Creator lounge</button><button type="button" id="liveWorldAudienceBtn" class="ghost">♧ Join audience</button><button type="button" id="liveWorldResetBtn" class="ghost">Reset view</button><span class="live-world-help">WASD / arrow keys · drag to look</span></div>
+        <div class="live-world-control-actions"><button type="button" id="liveWorldStageBtn" class="primary">✦ Go to stage</button><button type="button" id="liveWorldLoungeBtn" class="ghost">✧ Creator lounge</button><button type="button" id="liveWorldAudienceBtn" class="ghost">♧ Join audience</button><button type="button" id="liveWorldBackstageBtn" class="ghost">▣ Backstage</button><button type="button" id="liveWorldResetBtn" class="ghost">Reset view</button><span class="live-world-help">WASD / arrow keys · drag to look</span></div>
       </div>
     </section>
   <div class="divider"></div>
@@ -2341,6 +2341,9 @@ for(const side of [-1,1]){
  add(0,cx,.92,-43.8,2.8,.18,.72,[.22,.23,.23],[.012,.014,.016]);
  add(0,cx-side*2.5,1.65,-57.5,2.1,1.15,.18,[.035,.045,.052],[.025,.04,.05]);
  add(0,cx-side*2.5,.9,-57.35,2.4,.22,.3,black,[.008,.01,.012]);
+ // Large, unmistakable backstage entry sign and illuminated doorway marker.
+ add(0,side*25.55,4.1,-49,3.8,.72,.22,[.018,.045,.055],[.015,.12,.16]);
+ add(0,side*25.42,4.1,-49,3.2,.16,.08,[.08,.72,.82],[.08,.55,.68]);
  // Door frame and warm practical lighting make the room legible from the aisle.
  add(0,side*25.75,2.4,-49,.22,4.8,.28,gold,[.08,.045,.012]);
  add(1,cx,3.95,-49,.22,.08,.22,[.95,.68,.32],[.18,.11,.035]);
@@ -2355,11 +2358,12 @@ let drag=null;canvas.addEventListener("pointerdown",e=>{drag={x:e.clientX,y:e.cl
 window.addEventListener("keydown",e=>{let k=e.key.toLowerCase();keys[k]=true;if(k.startsWith("arrow"))e.preventDefault();});window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 let jp=null;function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.34,l=Math.hypot(dx,dy)||1,k=Math.min(1,lim/l);joyX=dx*k/lim;joyY=dy*k/lim;joy.style.setProperty("--joy-x",dx*k+"px");joy.style.setProperty("--joy-y",dy*k+"px");}
 if(joy){joy.addEventListener("pointerdown",e=>{jp=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);});joy.addEventListener("pointermove",e=>{if(jp===e.pointerId)joyMove(e);});let stop=()=>{jp=null;joyX=joyY=0;joy.style.setProperty("--joy-x","0px");joy.style.setProperty("--joy-y","0px");};joy.addEventListener("pointerup",stop);joy.addEventListener("pointercancel",stop);}
-const lounge=document.getElementById("liveWorldLoungeBtn"),audience=document.getElementById("liveWorldAudienceBtn");
+const lounge=document.getElementById("liveWorldLoungeBtn"),audience=document.getElementById("liveWorldAudienceBtn"),backstage=document.getElementById("liveWorldBackstageBtn");
 function worldStopMove(){joyX=joyY=0;if(joy){joy.style.setProperty("--joy-x","0px");joy.style.setProperty("--joy-y","0px");}}
 if(stage)stage.addEventListener("click",()=>{worldStopMove();px=0;pz=-48;yaw=0;if(label)label.textContent="✦ Main Stage";if(hint)hint.textContent="You are on the main performance stage";});
 if(lounge)lounge.addEventListener("click",()=>{worldStopMove();px=21;pz=5;yaw=-.18;pitch=-.08;if(label)label.textContent="✧ Creator Lounge";if(hint)hint.textContent="Explore the creator check-in pod";});
 if(audience)audience.addEventListener("click",()=>{worldStopMove();px=12;pz=-5;yaw=0;pitch=-.08;if(label)label.textContent="♧ Audience Seating";if(hint)hint.textContent="You're beside the front audience row";});
+if(backstage)backstage.addEventListener("click",()=>{worldStopMove();px=30.4;pz=-49;yaw=Math.PI/2;pitch=-.04;if(label)label.textContent="▣ Backstage Production";if(hint)hint.textContent="Explore the production wing and green room";});
 if(reset)reset.addEventListener("click",()=>{worldStopMove();px=0;pz=13;yaw=0;pitch=-.08;if(label)label.textContent="✦ Arrival Plaza";if(hint)hint.textContent="Drag to look · Move to explore";});
 
 const worldColliders=O.filter(o=>{
