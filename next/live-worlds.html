@@ -2247,7 +2247,7 @@ const fail=m=>{if(fallback){fallback.textContent="The 3D world could not start: 
 const gl=canvas.getContext("webgl2",{antialias:true,alpha:false})||canvas.getContext("webgl",{antialias:true,alpha:false});
 if(!gl){fail("WebGL is unavailable in this browser");return;}
 const vs=`attribute vec3 p;attribute vec3 n;uniform mat4 mvp;uniform mat4 model;varying vec3 N;varying vec3 W;varying float H;void main(){vec4 w=model*vec4(p,1.);W=w.xyz;N=normalize(mat3(model)*n);H=w.y;gl_Position=mvp*vec4(p,1.);}`;
-const fs=`precision mediump float;uniform vec3 color;uniform vec3 glow;uniform vec3 eye;varying vec3 N;varying vec3 W;varying float H;void main(){vec3 L=normalize(vec3(-.35,.92,.22));vec3 V=normalize(eye-W);vec3 R=reflect(-L,normalize(N));float dif=max(dot(normalize(N),L),0.);float spec=pow(max(dot(R,V),0.),32.)*.12;float fill=.18+max(dot(normalize(N),normalize(vec3(.5,.25,-.7))),0.)*.12;float fog=smoothstep(42.,92.,distance(eye,W));vec3 c=color*(fill+.72*dif)+glow+spec;vec3 haze=vec3(.035,.043,.05);gl_FragColor=vec4(mix(c,haze,fog),1.);}`;
+const fs=`precision mediump float;uniform vec3 color;uniform vec3 glow;uniform vec3 eye;varying vec3 N;varying vec3 W;varying float H;void main(){vec3 L=normalize(vec3(-.35,.92,.22));vec3 V=normalize(eye-W);vec3 R=reflect(-L,normalize(N));float dif=max(dot(normalize(N),L),0.);float spec=pow(max(dot(R,V),0.),32.)*.12;float fill=.48+max(dot(normalize(N),normalize(vec3(.5,.25,-.7))),0.)*.24;float fog=smoothstep(58.,112.,distance(eye,W));vec3 c=color*(fill+.82*dif)*1.28+glow*1.22+spec;vec3 haze=vec3(.105,.115,.12);gl_FragColor=vec4(mix(c,haze,fog),1.);}`;
 function sh(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x;}
 let prog;try{prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));}catch(e){fail("graphics setup failed");return;}
 gl.useProgram(prog);
@@ -2268,7 +2268,7 @@ function model(o){let c=Math.cos(o.r||0),s=Math.sin(o.r||0),cr=Math.cos(o.rx||0)
 const O=[];function add(type,x,y,z,sx,sy,sz,col,glow=[0,0,0],r=0){const o={type,pos:[x,y,z],size:[sx,sy,sz],col,glow,r};O.push(o);return o;}
 
 
-const blue=[.035,.07,.12],cyan=[.025,.32,.42],violet=[.16,.11,.25],pink=[.38,.08,.16],gold=[.42,.28,.11],steel=[.09,.11,.13],black=[.012,.016,.022],white=[.52,.55,.53];
+const blue=[.075,.13,.18],cyan=[.045,.42,.52],violet=[.24,.18,.32],pink=[.52,.15,.22],gold=[.62,.42,.17],steel=[.17,.19,.2],black=[.035,.04,.045],white=[.72,.74,.72];
 const audienceActors=[],ambientMotes=[],colorFixtures=[],stageLights=[];
 const floor=add(0,0,-.28,-19,100,.56,112,[.055,.061,.066],[.004,.006,.009]);floor.walkable=true;
 // Concrete arena apron, expansion joints and subtle floor markings.
@@ -2325,7 +2325,7 @@ for(const side of [-1,1])for(let row=0;row<7;row++){
 add(0,0,18,-28,76,1.1,72,[.035,.041,.045],[.003,.004,.005]);
 for(const side of [-1,1])for(let z=-57;z<=18;z+=15){add(2,side*37,8,z,1.1,16,1.1,steel,[.004,.005,.006]);add(0,side*37,16,z,1.4,.25,1.4,[.12,.13,.13],[.006,.007,.008]);}
 for(let i=0;i<24;i++){const x=Math.sin(i*12.989)*33,z=-8-(i*5.13)%48,y=2+(i%6)*.8;const o=add(1,x,y,z,.025,.025,.025,i%2?gold:cyan,[.015,.012,.006]);o.ambient=true;ambientMotes.push({o,x,y,phase:i*.7});}
-gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.035,.043,.05,1);
+gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.105,.12,.135,1);
 let px=0,pz=13,yaw=0,pitch=-.08,joyX=0,joyY=0,last=0;const keys={};
 const label=document.getElementById("liveWorldLocation"),hint=document.getElementById("liveWorldHint"),joy=document.getElementById("liveWorldJoystick"),stage=document.getElementById("liveWorldStageBtn"),reset=document.getElementById("liveWorldResetBtn");
 function resize(){let d=Math.min(devicePixelRatio||1,1.5),w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);gl.viewport(0,0,canvas.width,canvas.height);}
