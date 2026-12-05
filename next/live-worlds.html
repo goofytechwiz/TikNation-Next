@@ -701,7 +701,7 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
 @keyframes talentOrbit{to{transform:rotate(360deg)}}@keyframes talentBeam{0%,100%{opacity:.2;translate:-35% 0}50%{opacity:.8;translate:35% 0}}@keyframes talentFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @media(max-width:560px){.talent-stage-form{grid-template-columns:1fr}.talent-spotlight{min-height:135px}}
 @media(prefers-reduced-motion:reduce){.talent-stage-card:before,.talent-spotlight:before,.talent-spotlight:after,.talent-spotlight-icon{animation:none}}
-.talent-vote-panel{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid #a78bfa66;border-radius:14px;background:linear-gradient(135deg,#ffffff0b,#0a1020)}.talent-vote-actions{display:flex;gap:6px;flex-wrap:wrap}.talent-vote-actions button{padding:8px 10px;background:#211a3c;color:#ffe3a2;border:1px solid #a78bfa66}.talent-judge-result{padding:9px;border-radius:10px;background:#080b18;color:#ffe3a2;white-space:pre-wrap}
+.talent-vote-panel{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid #a78bfa66;border-radius:14px;background:linear-gradient(135deg,#ffffff0b,#0a1020)}.talent-vote-actions{display:flex;gap:6px;flex-wrap:wrap}.talent-vote-actions button{padding:8px 10px;background:#211a3c;color:#ffe3a2;border:1px solid #a78bfa66}.talent-judge-result{padding:9px;border-radius:10px;background:#080b18;color:#ffe3a2;white-space:pre-wrap}.talent-audition-panel textarea{width:100%;resize:vertical}.talent-audition-entry{padding:9px;margin:7px 0;border:1px solid #ffffff22;border-radius:10px;background:#10162a}.talent-audition-entry button{margin:5px 5px 0 0}.talent-stage-card .talent-vote-panel label{display:block;margin-top:5px}
 </style>
 </head></style>
 </head>
@@ -783,6 +783,9 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
         <button type="button" class="talent-applause-button" id="talentApplauseBtn" disabled>👏 Applaud performer</button>
         <div class="talent-vote-panel"><strong>Audience rating</strong><div class="talent-vote-actions"><button type="button" data-talent-vote="1" disabled>★</button><button type="button" data-talent-vote="2" disabled>★★</button><button type="button" data-talent-vote="3" disabled>★★★</button><button type="button" data-talent-vote="4" disabled>★★★★</button><button type="button" data-talent-vote="5" disabled>★★★★★</button></div><p class="small" id="viewerTalentVoteStatus">Voting opens with the performance.</p><div id="viewerTalentJudgeResult" class="talent-judge-result">Golden Spotlight results appear here.</div></div>
         <p class="talent-stage-status" id="viewerTalentStatus" role="status" aria-live="polite">When a performance begins, send the creator some applause.</p>
+        <div class="talent-vote-panel talent-audition-panel"><strong>✦ Audition for the Talent Stage</strong><p class="small">Tell the host what you'd like to perform. Your audition details are shared with the LIVE host and current audience.</p><label for="talentAuditionName">Performer name</label><input id="talentAuditionName" maxlength="48" placeholder="Your stage name"><label for="talentAuditionCategory">Talent category</label><select id="talentAuditionCategory"><option>Singing</option><option>Dance</option><option>Acting & Comedy</option><option>Magic & Illusions</option><option>Art & Creativity</option><option>Instrumental Music</option><option>Special Talent</option></select><label for="talentAuditionPitch">Your performance (short description)</label><textarea id="talentAuditionPitch" maxlength="180" rows="2" placeholder="What would you like to share?"></textarea><button type="button" class="primary" id="submitTalentAuditionBtn" disabled>Submit audition</button><p class="small" id="talentAuditionStatus" aria-live="polite">Join a LIVE broadcast to audition.</p></div>
+        <div class="talent-vote-panel"><strong>🏆 Golden Spotlight award</strong><div id="viewerTalentAward" class="talent-judge-result">Award announcements appear here.</div></div>
+
       </div>
       <p class="tiny-note">LIVE challenges run inside the stream. This first version is a live audience game: round scores are temporary and are not account points, badges, trophies, or redeemable rewards.</p>
       <p class="tiny-note">Guest requests and battle invitations are saved in TikNation. You can accept or decline invitations here; the inbox checks for updates every few seconds while you are connected. Approved guests can now join with camera and microphone; Live Battle scores are calculated from test-coin gifts received by each player. Test coins have no cash value.</p>
@@ -850,6 +853,10 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
         <div class="talent-applause-row"><span>Audience applause</span><strong class="talent-applause-count" id="creatorTalentApplause">👏 0</strong></div>
         <div class="talent-vote-panel"><strong>✦ Golden Spotlight · Judges' panel</strong><label for="talentJudgeScore">Judge score (1–10)</label><select id="talentJudgeScore"><option value="10">10 · Outstanding</option><option value="9">9 · Excellent</option><option value="8">8 · Great</option><option value="7">7 · Very good</option><option value="6">6 · Good</option><option value="5">5 · Promising</option><option value="4">4 · Developing</option><option value="3">3 · Needs practice</option><option value="2">2 · Early progress</option><option value="1">1 · First steps</option></select><label for="talentJudgeFeedback">Judge feedback</label><input id="talentJudgeFeedback" maxlength="180" placeholder="Share something encouraging"><button type="button" class="primary" id="publishTalentJudgeBtn" disabled>Publish Golden Spotlight score</button><p class="small" id="creatorTalentJudgeStatus">Open the spotlight to enable judging.</p></div>
         <p class="talent-stage-status" id="creatorTalentStatus" role="status" aria-live="polite">Start a performance when your LIVE is ready. Audience applause is for fun and does not determine official winners.</p>
+        <div class="talent-vote-panel"><strong>🎟️ Audition desk</strong><p class="small">Review audience auditions and invite a performer to the spotlight. Auditions are temporary for this LIVE session.</p><div id="talentAuditionQueue" class="talent-judge-result">No auditions submitted yet.</div></div>
+        <div class="talent-vote-panel"><strong>📅 Talent showcase announcement</strong><label for="talentShowcaseTitle">Showcase title</label><input id="talentShowcaseTitle" maxlength="70" placeholder="TikNation Friday Talent Night"><label for="talentShowcaseWhen">Date and time</label><input id="talentShowcaseWhen" type="datetime-local"><button type="button" class="ghost" id="announceTalentShowcaseBtn">Announce showcase</button><p class="small" id="talentShowcaseStatus" aria-live="polite">Announcements are shared with viewers in this LIVE session; permanent event listings are a later step.</p></div>
+        <div class="talent-vote-panel"><strong>🏆 Golden Spotlight award ceremony</strong><label for="talentAwardWinner">Winner / featured creator</label><input id="talentAwardWinner" maxlength="48" placeholder="Performer name"><label for="talentAwardTitle">Award title</label><select id="talentAwardTitle"><option>Golden Spotlight</option><option>Audience Favorite</option><option>Rising Star</option><option>Creative Vision</option><option>Stage Presence</option></select><label for="talentAwardNote">Recognition message</label><input id="talentAwardNote" maxlength="140" placeholder="A few words about this performance"><button type="button" class="primary" id="announceTalentAwardBtn">Present award ✨</button><p class="small" id="talentAwardStatus" aria-live="polite">Awards announced here are recognition only, not prizes or cash rewards.</p></div>
+
       </section>
       <div class="live-power-card" style="margin-top:12px">
         <h4>📡 Live session status</h4>
@@ -1749,7 +1756,7 @@ const LIVE_TRIVIA=[
 ];
 const LIVE_MEMORY_SYMBOLS=["🌙","⭐","💎","🔥","🍀","⚡","🦋","🌈"];
 let liveGameRound=null,liveGameQuestionIndex=0,liveGameTimers=[];
-let talentSpotlightActive=false,talentApplauseCount=0,talentLastApplauseAt=0,talentParticipantCooldowns=new Map();
+let talentSpotlightActive=false,talentApplauseCount=0,talentLastApplauseAt=0,talentParticipantCooldowns=new Map(),talentRatingParticipants=new Set(),talentAuditionIds=new Set();
 function talentNode(id){return document.getElementById(id);}
 function talentRender(active,name,category,count){
  talentSpotlightActive=!!active;talentApplauseCount=Number(count)||0;
@@ -1776,13 +1783,19 @@ function receiveTalentEvent(event,participant,host){
   return;
  }
  if(event.type==="applause"&&!host&&creator&&Number.isInteger(event.count)&&event.count>=0){talentApplauseCount=event.count;const countNode=talentNode("viewerTalentApplause");if(countNode)countNode.textContent="👏 "+talentApplauseCount.toLocaleString();return;}
+ if(event.type==="audition"&&host&&!creator&&typeof event.name==="string"&&typeof event.category==="string"&&typeof event.pitch==="string"&&event.name.length<=48&&event.pitch.length<=180&&!talentAuditionIds.has(participant.identity)){
+  talentAuditionIds.add(participant.identity);const queue=talentNode("talentAuditionQueue");if(queue){if(queue.textContent==="No auditions submitted yet.")queue.textContent="";const entry=document.createElement("div");entry.className="talent-audition-entry";const details=document.createElement("p");details.textContent=event.name+" · "+event.category+" — "+event.pitch;entry.appendChild(details);const select=document.createElement("button");select.type="button";select.className="primary";select.textContent="Invite to spotlight";select.addEventListener("click",()=>{talentNode("talentPerformerName").value=event.name;talentNode("talentCategory").value=event.category;talentNode("creatorTalentJudgeStatus").textContent="Audition selected. Open the spotlight when ready.";});entry.appendChild(select);queue.appendChild(entry);}
+ }
+ if(event.type==="showcase-announcement"&&!host&&creator&&typeof event.title==="string"&&typeof event.when==="string"){const status=talentNode("talentAuditionStatus");if(status)status.textContent="📅 "+event.title+" · "+event.when;const result=talentNode("viewerTalentAward");if(result)result.textContent="Upcoming showcase: "+event.title+" · "+event.when;}
+ if(event.type==="award-announcement"&&!host&&creator&&typeof event.winner==="string"&&typeof event.award==="string"){const result=talentNode("viewerTalentAward");if(result)result.textContent="🏆 "+event.award+" · "+event.winner+(event.note?"\n"+String(event.note).slice(0,140):"");}
+
  if(event.type==="clap"&&host&&!creator&&talentSpotlightActive){
   const now=Date.now(),last=talentParticipantCooldowns.get(participant.identity)||0;
   if(now-last<650)return;talentParticipantCooldowns.set(participant.identity,now);
   talentApplauseCount++;talentRender(true,talentNode("talentPerformerName")?.value.trim()||"LIVE Performer",talentNode("talentCategory")?.value||"Special Talent",talentApplauseCount);
   void talentSend({type:"applause",count:talentApplauseCount}).catch(error=>console.warn("Talent applause count could not be shared:",error));
  }
- if(event.type==="audience-rating"&&host&&!creator&&talentSpotlightActive&&Number.isInteger(event.score)&&event.score>=1&&event.score<=5){
+ if(event.type==="audience-rating"&&host&&!creator&&talentSpotlightActive&&Number.isInteger(event.score)&&event.score>=1&&event.score<=5){if(talentRatingParticipants.has(participant.identity))return;talentRatingParticipants.add(participant.identity);
   const tally=talentNode("creatorTalentVoteSummary");if(tally){const n=Number(tally.dataset.count||0)+1,total=Number(tally.dataset.total||0)+event.score;tally.dataset.count=String(n);tally.dataset.total=String(total);tally.textContent="⭐ "+(total/n).toFixed(1)+" / 5 · "+n+" ratings";}
   void talentSend({type:"audience-rating-tally",score:event.score}).catch(()=>{});
  }
@@ -1793,13 +1806,33 @@ function receiveTalentEvent(event,participant,host){
 talentNode("startTalentSpotlightBtn")?.addEventListener("click",async()=>{
  if(!isHost||!activeSession)return;
  const performer=talentNode("talentPerformerName").value.trim()||"LIVE Performer",category=talentNode("talentCategory").value;
- try{talentApplauseCount=0;talentParticipantCooldowns.clear();await talentSend({type:"spotlight",active:true,performer,category});talentRender(true,performer,category,0);talentNode("creatorTalentStatus").textContent="The spotlight is open. Your audience can applaud the performance!";}catch(error){talentNode("creatorTalentStatus").textContent=error.message;}
+ try{talentApplauseCount=0;talentParticipantCooldowns.clear();await talentSend({type:"spotlight",active:true,performer,category});talentRatingParticipants.clear();talentRender(true,performer,category,0);talentNode("creatorTalentStatus").textContent="The spotlight is open. Your audience can applaud the performance!";}catch(error){talentNode("creatorTalentStatus").textContent=error.message;}
 });
 talentNode("endTalentSpotlightBtn")?.addEventListener("click",async()=>{
  if(!isHost||!activeSession||!talentSpotlightActive)return;
  try{await talentSend({type:"spotlight",active:false});talentRender(false,"","",0);talentNode("creatorTalentStatus").textContent="The performance has ended. Thank you for sharing the stage!";}catch(error){talentNode("creatorTalentStatus").textContent=error.message;}
 });
-talentNode("talentApplauseBtn")?.addEventListener("click",async()=>{
+talentNode("talentApplauseBtn")?.addEventListener("click",async()=>{talentNode("submitTalentAuditionBtn")?.addEventListener("click",async()=>{
+ if(!activeSession||isHost)return;const name=String(talentNode("talentAuditionName")?.value||"").trim().slice(0,48),category=String(talentNode("talentAuditionCategory")?.value||"Special Talent"),pitch=String(talentNode("talentAuditionPitch")?.value||"").trim().slice(0,180);
+ if(!name||!pitch){talentNode("talentAuditionStatus").textContent="Add your performer name and a short description first.";return;}
+ const button=talentNode("submitTalentAuditionBtn");button.disabled=true;
+ try{await talentSend({type:"audition",name,category,pitch});talentNode("talentAuditionStatus").textContent="Your audition has been sent to the host. Good luck! ✨";}
+ catch(error){button.disabled=false;talentNode("talentAuditionStatus").textContent=error.message;}
+});
+talentNode("announceTalentShowcaseBtn")?.addEventListener("click",async()=>{
+ if(!isHost||!activeSession)return;const title=String(talentNode("talentShowcaseTitle")?.value||"").trim().slice(0,70),when=String(talentNode("talentShowcaseWhen")?.value||"");
+ if(!title||!when){talentNode("talentShowcaseStatus").textContent="Enter a showcase title and date/time.";return;}
+ const date=new Date(when);if(!Number.isFinite(date.getTime())||date.getTime()<=Date.now()){talentNode("talentShowcaseStatus").textContent="Choose a future date and time.";return;}
+ try{await talentSend({type:"showcase-announcement",title,when:date.toLocaleString()});talentNode("talentShowcaseStatus").textContent="Showcase announcement shared with this LIVE audience.";}
+ catch(error){talentNode("talentShowcaseStatus").textContent=error.message;}
+});
+talentNode("announceTalentAwardBtn")?.addEventListener("click",async()=>{
+ if(!isHost||!activeSession)return;const winner=String(talentNode("talentAwardWinner")?.value||"").trim().slice(0,48),award=String(talentNode("talentAwardTitle")?.value||"Golden Spotlight"),note=String(talentNode("talentAwardNote")?.value||"").trim().slice(0,140);
+ if(!winner){talentNode("talentAwardStatus").textContent="Enter the creator or performer receiving the award.";return;}
+ try{await talentSend({type:"award-announcement",winner,award,note});talentNode("talentAwardStatus").textContent="🏆 "+award+" presented to "+winner+"!";}
+ catch(error){talentNode("talentAwardStatus").textContent=error.message;}
+});
+
  if(!activeSession||isHost||!talentSpotlightActive)return;
  const now=Date.now();if(now-talentLastApplauseAt<650)return;talentLastApplauseAt=now;
  try{await talentSend({type:"clap"});talentNode("viewerTalentStatus").textContent="Your applause is on its way! ✨";}catch(error){talentNode("viewerTalentStatus").textContent=error.message;}
