@@ -2265,7 +2265,7 @@ function mul(a,b){let o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4
 function persp(f,a,n,z){let q=1/Math.tan(f/2),d=1/(n-z);return new Float32Array([q/a,0,0,0,0,q,0,0,0,0,(z+n)*d,-1,0,0,2*z*n*d,0]);}
 function view(e,c){let z=e.map((x,i)=>x-c[i]),l=Math.hypot(...z);z=z.map(x=>x/l);let x=[z[2],0,-z[0]],xl=Math.hypot(...x);x=x.map(q=>q/xl);let y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-x.reduce((s,q,i)=>s+q*e[i],0),-y.reduce((s,q,i)=>s+q*e[i],0),-z.reduce((s,q,i)=>s+q*e[i],0),1]);}
 function model(o){let c=Math.cos(o.r||0),s=Math.sin(o.r||0),[x,y,z]=o.pos,[a,b,d]=o.size;return new Float32Array([c*a,0,-s*a,0,0,b,0,0,s*d,0,c*d,0,x,y,z,1]);}
-const O=[];function add(type,x,y,z,sx,sy,sz,col,glow=[0,0,0],r=0){O.push({type,pos:[x,y,z],size:[sx,sy,sz],col,glow,r});}
+const O=[];function add(type,x,y,z,sx,sy,sz,col,glow=[0,0,0],r=0){const o={type,pos:[x,y,z],size:[sx,sy,sz],col,glow,r};O.push(o);return o;}
 const blue=[.035,.16,.28],cyan=[.035,.42,.58],purple=[.2,.08,.42],gold=[.42,.22,.08],stone=[.12,.17,.25],light=[.05,.6,.82];
 // Plaza floor and layered inlaid paths
 add(0,0,-14,-4,56,.5,76,[.035,.055,.105],[.01,.025,.07]);
@@ -2391,15 +2391,17 @@ for(let j=0;j<3;j++){add(3,0,12+j*1.4,-15,12+j*2.5,.5,12+j*2.5,[.03,.22,.34],[.0
 // benches and seating rows flanking the main walkway
 for(let side of [-1,1])for(let row=0;row<4;row++)for(let seat=0;seat<5;seat++){let x=side*(7+seat*1.8),z=-12-row*3;add(0,x,.65,z,1.35,.35,1.1,[.12,.09,.22],[.025,.035,.08]);add(0,x,.95,z-.42,1.35,.75,.2,stone,[.015,.025,.06]);}
 // Local audience silhouettes bring the seating bowl to life (networked guests are added separately).
+const audienceActors=[];
 const audiencePalette=[[.08,.32,.48],[.28,.12,.48],[.48,.22,.12],[.12,.38,.3],[.32,.18,.38],[.12,.28,.42]];
 for(let side of [-1,1])for(let row=0;row<3;row++)for(let seat=0;seat<3;seat++){
  const x=side*(7.9+seat*3.05),z=-12-row*3.1+(seat%2)*.18;
  const c=audiencePalette[(row*3+seat+(side>0?2:0))%audiencePalette.length];
  // Seated avatar: torso, head, shoulders, and lower legs, scaled as a stylized 3D person.
- add(0,x,1.48,z,.62,.82,.42,c,[.012,.025,.045]);
- add(1,x,2.13,z-.04,.43,.43,.43,[.48,.32,.24],[.025,.018,.012]);
- add(0,x-.39,1.52,z,.18,.62,.2,c,[.012,.025,.045],-.12);
- add(0,x+.39,1.52,z,.18,.62,.2,c,[.012,.025,.045],.12);
+ const torso=add(0,x,1.48,z,.62,.82,.42,c,[.012,.025,.045]);
+ const head=add(1,x,2.13,z-.04,.43,.43,.43,[.48,.32,.24],[.025,.018,.012]);
+ const leftArm=add(0,x-.39,1.52,z,.18,.62,.2,c,[.012,.025,.045],-.12);
+ const rightArm=add(0,x+.39,1.52,z,.18,.62,.2,c,[.012,.025,.045],.12);
+ audienceActors.push({torso,head,leftArm,rightArm,baseX:x,phase:side*1.7+row*.9+seat*.65});
  add(0,x-.2,.88,z-.12,.2,.58,.22,stone,[.012,.018,.035],-.12);
  add(0,x+.2,.88,z-.12,.2,.58,.22,stone,[.012,.018,.035],.12);
  // A small luminous shoulder accent makes each silhouette readable from a distance.
@@ -2476,7 +2478,7 @@ if(stage)stage.addEventListener("click",()=>{worldStopMove();px=0;pz=-19;yaw=0;i
 if(lounge)lounge.addEventListener("click",()=>{worldStopMove();px=14;pz=-8;yaw=-.18;pitch=-.08;if(label)label.textContent="✧ Creator Lounge";if(hint)hint.textContent="Explore the creator check-in pod";});
 if(audience)audience.addEventListener("click",()=>{worldStopMove();px=8.5;pz=-8.5;yaw=0;pitch=-.08;if(label)label.textContent="♧ Audience Seating";if(hint)hint.textContent="You're beside the front audience row";});
 if(reset)reset.addEventListener("click",()=>{worldStopMove();px=0;pz=13;yaw=0;pitch=-.08;if(label)label.textContent="✦ Arrival Plaza";if(hint)hint.textContent="Drag to look · Move to explore";});
-function frame(t){let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=-joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;px=Math.max(-23,Math.min(23,px+(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp));pz=Math.max(-43,Math.min(21,pz+(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp));let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
+function frame(t){for(const a of audienceActors){const wave=Math.sin(t*.0015+a.phase),breath=Math.sin(t*.002+a.phase);a.torso.pos[1]=1.48+breath*.025;a.head.pos[1]=2.13+breath*.045;a.head.pos[0]=a.baseX+wave*.018;a.rightArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase))*.12;a.leftArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase+2.4))*.07;}let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=-joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;px=Math.max(-23,Math.min(23,px+(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp));pz=Math.max(-43,Math.min(21,pz+(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp));let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
 // Animate the stage wash through a slow cyan-violet pulse and move the spotlights across the stage.
 const pulse=.5+.5*Math.sin(t*.00065);
 for(let i=0;i<stageLights.length;i++){
