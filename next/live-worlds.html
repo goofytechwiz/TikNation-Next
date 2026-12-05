@@ -2404,6 +2404,31 @@ for(let i=0;i<9;i++){
 }
 // Hovering halo rings above the plaza
 for(let j=0;j<3;j++){add(3,0,12+j*1.4,-15,12+j*2.5,.5,12+j*2.5,[.03,.22,.34],[.02,.2,.36],j*.35);}
+// Grounded garden beds, crystal flowers and path lanterns add a finished arrival atmosphere.
+const ambientMotes=[];
+for(const side of [-1,1]){
+ for(let bed=0;bed<4;bed++){
+  const x=side*(15.5+(bed%2)*1.1),z=10-bed*8.2;
+  add(0,x,.22,z,3.2,.38,4.6,[.035,.085,.095],[.008,.035,.045]);
+  add(0,x,.43,z,2.9,.08,4.25,[.045,.12,.13],[.012,.055,.07]);
+  for(let flower=0;flower<5;flower++){
+   const fx=x+(flower-2)*.48,fz=z+Math.sin(flower*1.7)*.8;
+   add(0,fx,.78,fz,.075,.65,.075,flower%2?cyan:purple,[.02,.1,.18]);
+   add(1,fx,.99,fz,.3,.22,.3,flower%2?cyan:gold,flower%2?[.035,.18,.28]:[.15,.07,.015]);
+  }
+ }
+ for(let z=13;z>-34;z-=7.5){
+  add(0,side*8.3,.34,z,.32,.62,.32,stone,[.015,.025,.06]);
+  add(1,side*8.3,.72,z,.22,.18,.22,side>0?gold:cyan,side>0?[.16,.075,.015]:[.025,.14,.24]);
+ }
+}
+// Tiny atmospheric lights drift slowly above the garden edges and stage approach.
+for(let i=0;i<34;i++){
+ const side=i%2?1:-1,x=side*(6.8+(i%6)*2.15),z=11-(i%12)*4.1,y=1.7+(i%5)*.72;
+ const mote=add(1,x,y,z,.09,.09,.09,i%3?cyan:gold,i%3?[.025,.16,.26]:[.16,.08,.015]);
+ mote.ambient=true;
+ ambientMotes.push({o:mote,x,y,z,phase:i*.91,side});
+}
 // benches and seating rows flanking the main walkway
 for(let side of [-1,1])for(let row=0;row<4;row++)for(let seat=0;seat<5;seat++){let x=side*(7+seat*1.8),z=-12-row*3;add(0,x,.65,z,1.35,.35,1.1,[.12,.09,.22],[.025,.035,.08]);add(0,x,.95,z-.42,1.35,.75,.2,stone,[.015,.025,.06]);}
 // Local audience silhouettes bring the seating bowl to life (networked guests are added separately).
@@ -2496,7 +2521,7 @@ if(audience)audience.addEventListener("click",()=>{worldStopMove();px=8.5;pz=-8.
 if(reset)reset.addEventListener("click",()=>{worldStopMove();px=0;pz=13;yaw=0;pitch=-.08;if(label)label.textContent="✦ Arrival Plaza";if(hint)hint.textContent="Drag to look · Move to explore";});
 
 const worldColliders=O.filter(o=>{
- if(o.walkable)return false;
+ if(o.walkable||o.ambient)return false;
  const bottom=o.pos[1]-o.size[1]/2,top=o.pos[1]+o.size[1]/2;
  if(top<.12||bottom>1.82||o.size[1]<.18)return false;
  if(o.size[1]<.46&&o.size[0]>2&&o.size[2]>2)return false;
@@ -2514,7 +2539,7 @@ function worldBlocked(x,z){
  }
  return false;
 }
-function frame(t){for(const a of audienceActors){const wave=Math.sin(t*.0015+a.phase),breath=Math.sin(t*.002+a.phase);a.torso.pos[1]=1.48+breath*.025;a.head.pos[1]=2.13+breath*.045;a.head.pos[0]=a.baseX+wave*.018;a.rightArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase))*.12;a.leftArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase+2.4))*.07;}let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=-joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;const moveX=(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp,moveZ=(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp;const nextX=Math.max(-23,Math.min(23,px+moveX)),nextZ=Math.max(-43,Math.min(21,pz+moveZ));if(!worldBlocked(nextX,pz))px=nextX;if(!worldBlocked(px,nextZ))pz=nextZ;let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
+function frame(t){for(const m of ambientMotes){m.o.pos[1]=m.y+Math.sin(t*.0008+m.phase)*.28;m.o.pos[0]=m.x+Math.sin(t*.00055+m.phase)*.16;}for(const a of audienceActors){const wave=Math.sin(t*.0015+a.phase),breath=Math.sin(t*.002+a.phase);a.torso.pos[1]=1.48+breath*.025;a.head.pos[1]=2.13+breath*.045;a.head.pos[0]=a.baseX+wave*.018;a.rightArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase))*.12;a.leftArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase+2.4))*.07;}let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=-joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;const moveX=(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp,moveZ=(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp;const nextX=Math.max(-23,Math.min(23,px+moveX)),nextZ=Math.max(-43,Math.min(21,pz+moveZ));if(!worldBlocked(nextX,pz))px=nextX;if(!worldBlocked(px,nextZ))pz=nextZ;let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
 // Animate the stage wash through a slow cyan-violet pulse and move the spotlights across the stage.
 const pulse=.5+.5*Math.sin(t*.00065);
 for(let i=0;i<stageLights.length;i++){
