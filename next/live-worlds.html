@@ -829,6 +829,7 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
         <h4>🎮 LIVE Challenge Control</h4>
         <p class="small">Launch a game for the audience, or choose Guest Stage Duel to compete face-to-face with the creator you invited onto this same LIVE broadcast.</p>
         <div id="creatorLiveGameQuestion" class="live-game-question" aria-live="polite">No LIVE challenge running.</div>
+        <div id="creatorLiveGameChoices" class="live-game-choices" aria-label="Host answers"></div>
         <label for="liveGameMode" class="small">Choose the LIVE game</label>
         <select id="liveGameMode" class="live-game-select">
           <option value="trivia">Quick Quiz · Trivia</option>
@@ -1865,7 +1866,7 @@ function liveGameRender(){
  const q=liveGameRound,host=!!isHost;
  const qNode=liveGameNode(host?"creatorLiveGameQuestion":"viewerLiveGameQuestion");
  const status=liveGameNode(host?"creatorLiveGameStatus":"viewerLiveGameStatus");
- const choices=liveGameNode("viewerLiveGameChoices"),tap=liveGameNode("viewerReactionTapBtn");
+ const choices=liveGameNode(host?"creatorLiveGameChoices":"viewerLiveGameChoices"),tap=liveGameNode("viewerReactionTapBtn");
  const scores=liveGameNode(host?"creatorLiveGameScores":"viewerLiveGameScores");
  const reveal=liveGameNode("revealLiveTriviaBtn"),end=liveGameNode("endLiveTriviaBtn");
  if(!q){if(qNode)qNode.textContent=host?"No LIVE challenge running.":"Waiting for the host to launch a LIVE challenge…";if(status)status.textContent="When a round begins, your game appears here.";if(choices)choices.replaceChildren();if(tap)tap.classList.add("hide");if(scores)scores.textContent=host?"No answers yet.":"";if(reveal)reveal.disabled=true;if(end)end.disabled=true;return;}
