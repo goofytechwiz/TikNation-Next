@@ -974,7 +974,7 @@ function observeRealmPostViews(holder){
  const timers=new WeakMap();
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
   const card=entry.target;
-  if(entry.isIntersecting&&entry.intersectionRatio>=0.6){
+  if(entry.isIntersecting&&entry.intersectionRatio>=0.35){
    if(timers.has(card))return;
    const timer=setTimeout(async()=>{timers.delete(card);observer.unobserve(card);try{await tikSupabase.rpc("tiknation_record_creator_post_view",{p_post_id:card.dataset.postId});}catch(error){console.warn("Post view could not be recorded.");}},1200);
    timers.set(card,timer);
