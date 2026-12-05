@@ -2280,10 +2280,10 @@ for(let x=-26;x<=26;x+=2.6)add(0,x,1.68,-43,.035,.025,25,x%5?cyan:violet,[.015,.
 const runway=add(0,0,.26,-19,12,.45,27,[.028,.035,.065],[.012,.02,.055]);runway.walkable=true;
 add(0,0,.5,-19,11.4,.08,26,[.06,.065,.1],[.025,.03,.09]);
 for(const side of [-1,1]){add(0,side*6.25,.25,-19,.35,.45,27,steel,[.02,.025,.06]);for(let z=-7;z>=-31;z-=4)add(1,side*6.4,.75,z,.22,.22,.22,side>0?cyan:violet,[.05,.08,.18]);}
-const ringDeck=add(0,0,.85,-1,12,.35,12,[.65,.68,.72],[.08,.09,.12]);ringDeck.walkable=true;
-add(0,0,1.06,-1,11.4,.12,11.4,[.12,.15,.2],[.025,.035,.06]);
-for(const x of [-5.2,5.2])for(const z of [-6.2,4.2]){add(2,x,2.15,z,.34,2.3,.34,steel,[.025,.035,.055]);add(1,x,3.35,z,.42,.42,.42,pink,[.22,.025,.06]);}
-for(const y of [1.55,2.1,2.65]){for(const z of [-6.2,4.2])add(0,0,y,z,10.6,.12,.12,pink,[.18,.018,.04]);for(const x of [-5.2,5.2])add(0,x,y,-1,.12,.12,10.4,pink,[.18,.018,.04]);}
+// Open concert audience floor: no ring, ropes, or fighting platform.
+add(0,0,.035,-1,26,.045,24,[.022,.03,.052],[.012,.02,.045]);
+for(let x=-12;x<=12;x+=4)add(0,x,.07,-1,.035,.025,22,x%8===0?cyan:violet,[.02,.035,.08]);
+for(let z=-10;z<=8;z+=6)add(0,0,.075,z,24,.025,.035,steel,[.015,.02,.04]);
 add(0,0,7,-57,42,12,1.2,black,[.02,.035,.09]);add(0,0,7,-56.25,37,9.5,.16,[.035,.045,.09],[.05,.07,.2]);
 for(const side of [-1,1]){add(0,side*23,6.5,-51,5.4,10,1.4,steel,[.025,.035,.08]);add(0,side*23,6.5,-50.2,4.7,8.5,.15,side>0?blue:violet,[.035,.055,.18]);add(0,side*29,5,-43,1.2,9,1.2,black,[.02,.025,.05]);}
 for(const z of [-29,-38,-47,-55])add(2,0,13,z,.34,.34,64,steel,[.025,.03,.06]);
@@ -2305,7 +2305,7 @@ let jp=null;function joyMove(e){let r=joy.getBoundingClientRect(),dx=e.clientX-r
 if(joy){joy.addEventListener("pointerdown",e=>{jp=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);});joy.addEventListener("pointermove",e=>{if(jp===e.pointerId)joyMove(e);});let stop=()=>{jp=null;joyX=joyY=0;joy.style.setProperty("--joy-x","0px");joy.style.setProperty("--joy-y","0px");};joy.addEventListener("pointerup",stop);joy.addEventListener("pointercancel",stop);}
 const lounge=document.getElementById("liveWorldLoungeBtn"),audience=document.getElementById("liveWorldAudienceBtn");
 function worldStopMove(){joyX=joyY=0;if(joy){joy.style.setProperty("--joy-x","0px");joy.style.setProperty("--joy-y","0px");}}
-if(stage)stage.addEventListener("click",()=>{worldStopMove();px=0;pz=-29;yaw=0;if(label)label.textContent="✦ Main Stage";if(hint)hint.textContent="You are at the performance runway";});
+if(stage)stage.addEventListener("click",()=>{worldStopMove();px=0;pz=-38;yaw=0;if(label)label.textContent="✦ Main Stage";if(hint)hint.textContent="You are on the main performance stage";});
 if(lounge)lounge.addEventListener("click",()=>{worldStopMove();px=14;pz=-8;yaw=-.18;pitch=-.08;if(label)label.textContent="✧ Creator Lounge";if(hint)hint.textContent="Explore the creator check-in pod";});
 if(audience)audience.addEventListener("click",()=>{worldStopMove();px=8.5;pz=-8.5;yaw=0;pitch=-.08;if(label)label.textContent="♧ Audience Seating";if(hint)hint.textContent="You're beside the front audience row";});
 if(reset)reset.addEventListener("click",()=>{worldStopMove();px=0;pz=13;yaw=0;pitch=-.08;if(label)label.textContent="✦ Arrival Plaza";if(hint)hint.textContent="Drag to look · Move to explore";});
