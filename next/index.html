@@ -883,6 +883,32 @@ Special member recognition</textarea>
 </section>
 <section class="view" id="view-settings">
 <div class="section-head"><div><div class="eyebrow">MAKE TIKNATION YOURS</div><h2>Settings &amp; Control Center</h2><p class="muted">Your account, your experience, your boundaries.</p></div></div>
+<style>
+.platform-upgrade{margin:18px 0 22px;padding:20px;border:1px solid #ffffff20;border-radius:24px;background:radial-gradient(ellipse at 90% 0%,#a58aff22,transparent 45%),linear-gradient(130deg,#15152f,#142b3b)}
+.platform-upgrade-head{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap;margin-bottom:14px}
+.platform-upgrade-head h3{margin:3px 0 5px;font-size:20px}
+.platform-upgrade-head p{margin:0;color:var(--muted);font-size:13px}
+.platform-upgrade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.platform-upgrade-card{display:flex;gap:12px;align-items:flex-start;min-width:0;padding:14px;border:1px solid #ffffff20;border-radius:16px;background:#ffffff09;color:var(--ink);text-decoration:none;transition:transform .18s,border-color .18s,background .18s}
+.platform-upgrade-card:hover{transform:translateY(-2px);border-color:#8deaff88;background:#ffffff12}
+.platform-upgrade-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#72f5ed30,#a58aff35,#ff76c830);font-size:20px}
+.platform-upgrade-card b{display:block;font-size:14px}
+.platform-upgrade-card small{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:3px}
+.platform-upgrade-note{margin:12px 2px 0;color:#aaa6c7;font-size:11px}
+@media(max-width:520px){.platform-upgrade-grid{grid-template-columns:1fr}.platform-upgrade{padding:15px}}
+</style>
+<div class="platform-upgrade" aria-labelledby="platformUpgradeTitle">
+  <div class="platform-upgrade-head"><div><div class="eyebrow">TIKNATION DEVELOPMENT</div><h3 id="platformUpgradeTitle">Platform Upgrade Center</h3><p>Quick access to the six areas we're strengthening.</p></div><span class="tag">SIX WORKSTREAMS</span></div>
+  <div class="platform-upgrade-grid">
+    <a class="platform-upgrade-card" href="../next-rebuild/safety-center.html"><span class="platform-upgrade-icon" aria-hidden="true">🛡️</span><span><b>1 · Security &amp; Safety</b><small>Safety Shield, privacy controls, account security and reporting.</small></span></a>
+    <a class="platform-upgrade-card" href="./live-worlds.html"><span class="platform-upgrade-icon" aria-hidden="true">✨</span><span><b>2 · LIVE Effects Studio</b><small>Open the broadcast studio and its current camera filters and production tools.</small></span></a>
+    <a class="platform-upgrade-card" href="../next-rebuild/creator-workspace.html"><span class="platform-upgrade-icon" aria-hidden="true">🎨</span><span><b>3 · Creator Workspace</b><small>Creator tools, portfolios and ways to build your presence.</small></span></a>
+    <a class="platform-upgrade-card" href="#" onclick="event.preventDefault();navigate('messages')"><span class="platform-upgrade-icon" aria-hidden="true">💬</span><span><b>4 · Messages &amp; Community</b><small>Open your TikNation inbox and community conversations.</small></span></a>
+    <a class="platform-upgrade-card" href="../next-rebuild/creator-analytics.html"><span class="platform-upgrade-icon" aria-hidden="true">📊</span><span><b>5 · Creator Analytics</b><small>Review the creator metrics currently available in the analytics workspace.</small></span></a>
+    <a class="platform-upgrade-card" href="./beta-feedback.html"><span class="platform-upgrade-icon" aria-hidden="true">⚙️</span><span><b>6 · App Polish &amp; Feedback</b><small>Report bugs and help us validate the mobile experience.</small></span></a>
+  </div>
+  <p class="platform-upgrade-note">Note: advanced face-tracked masks, virtual backgrounds and deeper audience-retention analytics are future upgrades—not features this panel claims are already live.</p>
+</div>
 <div class="settings-list">
 <section class="settings-appearance-panel" id="settings-appearance" aria-labelledby="settings-appearance-title">
   <div class="appearance-panel-heading">
