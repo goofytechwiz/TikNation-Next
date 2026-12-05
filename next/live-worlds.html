@@ -2287,13 +2287,13 @@ for(let z=-68;z<=-56;z+=4)add(1,23,3.8,z,.18,.18,.18,cyan,[.08,.4,.5]);
 // Grand backstage hall and room wings.
 const hall=add(0,8,.06,-78,44,.12,18,[.13,.14,.145],[.008,.01,.012]);hall.walkable=true;
 add(0,8,5.8,-87,44,.35,.35,steel,[.008,.01,.012]);
-for(const side of [-1,1])add(0,8+side*22.1,2.7,-78,.35,5.4,18,steel,[.008,.01,.012]);
-for(const side of [-1,1]){const rx=8+side*15.3;for(const rz of [-73,-83]){const rf=add(0,rx,.055,rz,11.8,.11,7.6,[.14,.15,.155],[.008,.01,.012]);rf.walkable=true;add(0,rx,2.35,rz-3.8,11.8,4.7,.28,steel,[.008,.01,.012]);add(0,rx,2.35,rz+3.8,11.8,4.7,.28,steel,[.008,.01,.012]);add(0,rx+side*5.9,2.35,rz,.28,4.7,7.6,steel,[.008,.01,.012]);add(0,rx-side*1.8,.7,rz-1.5,3.5,1.2,1.1,[.16,.17,.18],[.01,.012,.014]);add(0,rx+side*2,1.05,rz+1.8,2.8,.18,1.15,steel,[.01,.012,.014]);}}
+for(const side of [-1,1]){const wx=8+side*11.2;add(0,wx,2.7,-68.5,.35,5.4,3,steel,[.008,.01,.012]);add(0,wx,2.7,-78,.35,5.4,4,steel,[.008,.01,.012]);add(0,wx,2.7,-87.5,.35,5.4,3,steel,[.008,.01,.012]);}
+for(const side of [-1,1]){const rx=8+side*17;for(const rz of [-73,-83]){const rf=add(0,rx,.055,rz,11.8,.11,7.6,[.14,.15,.155],[.008,.01,.012]);rf.walkable=true;add(0,rx,2.35,rz-3.8,11.8,4.7,.28,steel,[.008,.01,.012]);add(0,rx,2.35,rz+3.8,11.8,4.7,.28,steel,[.008,.01,.012]);add(0,rx+side*5.9,2.35,rz,.28,4.7,7.6,steel,[.008,.01,.012]);add(0,rx-side*1.8,.7,rz-1.5,3.5,1.2,1.1,[.16,.17,.18],[.01,.012,.014]);add(0,rx+side*2,1.05,rz+1.8,2.8,.18,1.15,steel,[.01,.012,.014]);}}
 // Walkable upper gallery, with a broad staircase and ten visible treads.
 const upper=add(0,8,3.22,-78,42,.14,16,[.17,.18,.19],[.01,.012,.014]);upper.walkable=true;
-for(const side of [-1,1])add(0,8+side*21,4.1,-78,.18,1.8,16,steel,[.008,.01,.012]);
+for(const side of [-1,1])add(0,8+side*10.8,4.1,-78,.18,1.8,16,steel,[.008,.01,.012]);
 for(let k=0;k<10;k++){const x=2.5+k,y=.16+k*.32;const step=add(0,x,y,-78,.98,.32,5.2,[.22,.23,.235],[.012,.014,.016]);step.walkable=true;add(0,x,y+.18,-80.55,.98,.36,.12,steel,[.008,.01,.012]);}
-for(const side of [-1,1]){const x=8+side*15.3;const f=add(0,x,3.27,-78,11.4,.12,7,[.15,.16,.17],[.008,.01,.012]);f.walkable=true;add(0,x,5.65,-81.5,11.4,4.7,.25,steel,[.008,.01,.012]);add(0,x+side*5.7,5.65,-78,.25,4.7,7,steel,[.008,.01,.012]);add(0,x-side*5.7,5.65,-78,.25,4.7,7,steel,[.008,.01,.012]);add(0,x,4.15,-76.5,3.6,1.5,1.1,[.13,.14,.15],[.01,.012,.014]);}
+for(const side of [-1,1]){const x=8+side*17;const f=add(0,x,3.27,-78,11.4,.12,7,[.15,.16,.17],[.008,.01,.012]);f.walkable=true;add(0,x,5.65,-81.5,11.4,4.7,.25,steel,[.008,.01,.012]);add(0,x+side*5.7,5.65,-78,.25,4.7,7,steel,[.008,.01,.012]);add(0,x,4.15,-76.5,3.6,1.5,1.1,[.13,.14,.15],[.01,.012,.014]);}
 for(let z=-84;z<=-72;z+=3){add(1,8,4.9,z,.22,.22,.22,cyan,[.12,.42,.5]);add(1,-7,4.9,z,.18,.18,.18,gold,[.1,.06,.02]);}
 for(let k=0;k<4;k++){const z=-66+k*2.1;add(0,26.7,.72,z,1.35,1.35,1.25,[.09,.1,.11],[.008,.01,.012]);}
 for(let i=0;i<24;i++){const x=Math.sin(i*12.989)*33,z=-8-(i*5.13)%48,y=2+(i%6)*.8;const o=add(1,x,y,z,.025,.025,.025,i%2?gold:cyan,[.015,.012,.006]);o.ambient=true;ambientMotes.push({o,x,y,phase:i*.7});}
@@ -2309,14 +2309,16 @@ if(joy){joy.addEventListener("pointerdown",e=>{jp=e.pointerId;joy.setPointerCapt
 const worldColliders=O.filter(o=>{
  if(o.walkable||o.ambient)return false;
  const bottom=o.pos[1]-o.size[1]/2,top=o.pos[1]+o.size[1]/2;
- if(top<feet+.12||bottom>feet+1.82||o.size[1]<.18)return false;
+ if(o.size[1]<.18)return false;
  if(o.size[1]<.46&&o.size[0]>2&&o.size[2]>2)return false;
  return true;
 });
-function floorHeight(x,z){if(x>=12&&x<=30&&z>=-87&&z<=-69)return 3.2;if(x>=2&&x<12&&z>=-80.8&&z<=-75.2)return Math.max(0,Math.min(3.2,(x-2)/10*3.2));return 0;}
+function floorHeight(x,z){if(x>=-12&&x<=29.5&&z>=-87&&z<=-69)return 3.2;if(x>=2&&x<12&&z>=-80.8&&z<=-75.2)return Math.max(0,Math.min(3.2,(x-2)/10*3.2));return 0;}
 function worldBlocked(x,z,feet){
  const radius=.43;
  for(const o of worldColliders){
+  const bottom=o.pos[1]-o.size[1]/2,top=o.pos[1]+o.size[1]/2;
+  if(top<feet+.12||bottom>feet+1.82)continue;
   const c=Math.cos(o.r||0),sn=Math.sin(o.r||0);
   const hx=(Math.abs(c)*o.size[0]+Math.abs(sn)*o.size[2])/2;
   const hz=(Math.abs(sn)*o.size[0]+Math.abs(c)*o.size[2])/2;
