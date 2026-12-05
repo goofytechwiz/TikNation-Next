@@ -7,7 +7,21 @@
 <section class="section"><h2>Featured creations</h2><p class="muted">Published work shared with the TikNation community.</p><div class="posts" id="posts"><div class="empty">Loading creations…</div></div></section>
 <div class="note">Achievement badges are calculated from published posts, likes and followers. TikNation does not currently track views, watch time or reach, so those are not used for achievements.</div></main>
 <script>
-(async()=>{const db=window.supabase.createClient("https://mekzfezaefcimxncklfj.supabase.co","sb_publishable_Cr0ssF3pEz5lE08KwvyacQ_dKC2IUbQ");const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const fmt=n=>new Intl.NumberFormat().format(n||0);
+(async()=>{const db=window.supabase.createClient("https://mekzfezaefcimxncklfj.supabase.co","sb_publishable_Cr0ssF3pEz5lE08KwvyacQ_dKC2IUbQ");const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));const fmt=n=>new Intl.NumberFormat().format(n||0);function observeShowcasePostViews(viewerId){
+ if(!viewerId||!window.IntersectionObserver)return;
+ const cards=[...$("posts").querySelectorAll("[data-post-id]")];if(!cards.length)return;
+ const timers=new WeakMap();
+ const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+  const card=entry.target;
+  if(entry.isIntersecting&&entry.intersectionRatio>=0.35){
+   if(timers.has(card))return;
+   const timer=setTimeout(async()=>{timers.delete(card);observer.unobserve(card);try{await db.rpc("tiknation_record_creator_post_view",{p_post_id:card.dataset.postId});}catch(error){console.warn("Showcase view could not be recorded.");}},1200);
+   timers.set(card,timer);
+  }else if(timers.has(card)){clearTimeout(timers.get(card));timers.delete(card);}
+ }),{threshold:[0,0.35]});
+ cards.forEach(card=>observer.observe(card));
+}
+
 function setStatus(v){$("status").textContent=v}
 function safeUrl(v){try{const u=new URL(v);return u.protocol==="https:"?u.href:""}catch{return""}}
 function renderBadges(posts,followers,likes,comments){const items=[["✦","First creation","Publish your first creation",posts>=1],["🌟","Rising creator","Publish 10 creations",posts>=10],["💫","Creative streak","Publish 25 creations",posts>=25],["🤝","First connection","Welcome your first follower",followers>=1],["✨","Growing circle","Reach 10 followers",followers>=10],["💎","Community favorite","Receive 100 likes",likes>=100],["💬","Conversation starter","Receive 25 comments",comments>=25],["🏆","Creator milestone","Publish 100 creations",posts>=100]];$("badges").innerHTML=items.map(x=>'<article class="badge '+(x[3]?"":"locked")+'"><span>'+x[0]+'</span><strong>'+x[1]+'</strong><small>'+(x[3]?"Unlocked · ":"Locked · ")+x[2]+'</small></article>').join("")}
@@ -17,7 +31,8 @@ const p=await db.from("creator_posts").select("id,title,description,media_url,me
 const f=await db.from("follows").select("id",{count:"exact",head:true}).eq("following_id",profile.id);if(f.error)throw f.error;
 let likes=0,comments=0;for(let i=0;i<posts.length;i+=50){const ids=posts.slice(i,i+50).map(x=>x.id);if(!ids.length)continue;const [l,c]=await Promise.all([db.from("post_likes").select("id",{count:"exact",head:true}).in("post_id",ids),db.from("post_comments").select("id",{count:"exact",head:true}).in("post_id",ids)]);if(!l.error)likes+=l.count||0;if(!c.error)comments+=c.count||0}
 $("postCount").textContent=fmt(posts.length);$("followerCount").textContent=fmt(f.count||0);$("likesCount").textContent=fmt(likes);renderBadges(posts.length,f.count||0,likes,comments);
-$("posts").innerHTML=posts.length?posts.slice(0,12).map(p=>{const url=safeUrl(p.media_url);let media="";if(url&&(p.media_type||"").startsWith("video/"))media='<video controls preload="metadata" src="'+esc(url)+'"></video>';else if(url&&(p.media_type||"").startsWith("audio/"))media='<audio controls preload="metadata" src="'+esc(url)+'"></audio>';else if(url)media='<img loading="lazy" src="'+esc(url)+'" alt="'+esc(p.title||"Creator artwork")+'">';else media='<div style="aspect-ratio:4/3;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#211b43,#10303b)">✦</div>';return '<article class="post">'+media+'<div class="postcopy"><strong>'+esc(p.title||"Untitled creation")+'</strong><p>'+esc((p.description||"").slice(0,180))+'</p><div class="counts">'+esc(p.creative_realm||"Creator")+' · '+esc(new Date(p.created_at).toLocaleDateString())+'</div></div></article>'}).join(""):'<div class="empty" style="grid-column:1/-1">No published creations are available to showcase yet.</div>';
+$("posts").innerHTML=posts.length?posts.slice(0,12).map(p=>{const url=safeUrl(p.media_url);let media="";if(url&&(p.media_type||"").startsWith("video/"))media='<video controls preload="metadata" src="'+esc(url)+'"></video>';else if(url&&(p.media_type||"").startsWith("audio/"))media='<audio controls preload="metadata" src="'+esc(url)+'"></audio>';else if(url)media='<img loading="lazy" src="'+esc(url)+'" alt="'+esc(p.title||"Creator artwork")+'">';else media='<div style="aspect-ratio:4/3;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#211b43,#10303b)">✦</div>';return '<article class="post" data-post-id="'+esc(p.id)+'">'+media+'<div class="postcopy"><strong>'+esc(p.title||"Untitled creation")+'</strong><p>'+esc((p.description||"").slice(0,180))+'</p><div class="counts">'+esc(p.creative_realm||"Creator")+' · '+esc(new Date(p.created_at).toLocaleDateString())+'</div></div></article>'}).join(""):'<div class="empty" style="grid-column:1/-1">No published creations are available to showcase yet.</div>';
+observeShowcasePostViews(session?.user?.id);
 setStatus("Showcase updated from published TikNation activity.");}
 try{await run()}catch(e){setStatus("Could not load this showcase: "+e.message);$("posts").innerHTML='<div class="empty">Please refresh and try again.</div>'}
 })();
