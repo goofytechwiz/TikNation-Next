@@ -27,6 +27,15 @@ main{max-width:760px;margin:30px auto}.brand{color:var(--cyan);font-weight:800;l
 <div class="row"><button class="btn" id="verifyEnroll">Verify and enable</button><button class="btn secondary" id="cancelEnroll">Cancel</button></div>
 <div id="enrollError" class="error"></div>
 </section>
+<section class="card" id="backend-security-review" style="border-color:#ffcf7a66;background:linear-gradient(135deg,#2a211b,#17152b)">
+<h2>🧭 TikNation backend security review</h2>
+<p class="muted">A read-only review of the connected TikNation Supabase project found a few items to address. This is a review snapshot, not a live status monitor.</p>
+<div class="factor"><span><b>Leaked-password protection</b><br><small class="muted">Supabase currently reports this protection as disabled. Supabase documents this feature as available on Pro plans and above. Until plan eligibility changes, require unique strong passwords and keep authenticator verification enabled.</small><br><a href="https://supabase.com/docs/guides/auth/password-security" target="_blank" rel="noopener">Supabase password security guidance ↗</a></span><span style="color:#ffd27d;font-weight:800">Needs attention</span></div>
+<div class="factor"><span><b>Two SECURITY DEFINER database functions</b><br><small class="muted">The database advisor flagged two functions as executable by signed-in users. Their current definitions check the signed-in user and use an empty search path, but their execute grants and authorization boundaries still need a deliberate review before changing them.</small></span><span style="color:#ffd27d;font-weight:800">Review grants</span></div>
+<div class="factor"><span><b>Tables with RLS but no policies</b><br><small class="muted">Eleven tables were reported with row-level security enabled and no policies. This normally denies client-role access by default; verify that each table is intentionally server-only or private before adding any policy.</small></span><span class="muted">Verify intent</span></div>
+<p class="muted">No automatic database permission changes were made during this review. We will not loosen access or change function privileges without checking how the app depends on them.</p>
+<a class="btn secondary" href="https://supabase.com/dashboard/project/mekzfezaefcimxncklfj/advisors/security" target="_blank" rel="noopener">Open Supabase Security Advisor ↗</a>
+</section>
 <section class="card"><h2>More account protection</h2><p class="muted">We are expanding account security carefully. These protections must be connected to verified server-side authentication before they can be switched on.</p>
 <div class="factor"><span><b>New sign-in alerts</b><br><small class="muted">Notify you when a new device or browser signs in.</small></span><span class="muted">Planned</span></div>
 <div class="factor"><span><b>Passkeys</b><br><small class="muted">Sign in with a device passkey where supported.</small></span><span class="muted">Planned</span></div>
