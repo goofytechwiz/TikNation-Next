@@ -2390,6 +2390,21 @@ for(let i=0;i<9;i++){
 for(let j=0;j<3;j++){add(3,0,12+j*1.4,-15,12+j*2.5,.5,12+j*2.5,[.03,.22,.34],[.02,.2,.36],j*.35);}
 // benches and seating rows flanking the main walkway
 for(let side of [-1,1])for(let row=0;row<4;row++)for(let seat=0;seat<5;seat++){let x=side*(7+seat*1.8),z=-12-row*3;add(0,x,.65,z,1.35,.35,1.1,[.12,.09,.22],[.025,.035,.08]);add(0,x,.95,z-.42,1.35,.75,.2,stone,[.015,.025,.06]);}
+// Local audience silhouettes bring the seating bowl to life (networked guests are added separately).
+const audiencePalette=[[.08,.32,.48],[.28,.12,.48],[.48,.22,.12],[.12,.38,.3],[.32,.18,.38],[.12,.28,.42]];
+for(let side of [-1,1])for(let row=0;row<3;row++)for(let seat=0;seat<3;seat++){
+ const x=side*(7.9+seat*3.05),z=-12-row*3.1+(seat%2)*.18;
+ const c=audiencePalette[(row*3+seat+(side>0?2:0))%audiencePalette.length];
+ // Seated avatar: torso, head, shoulders, and lower legs, scaled as a stylized 3D person.
+ add(0,x,1.48,z,.62,.82,.42,c,[.012,.025,.045]);
+ add(1,x,2.13,z-.04,.43,.43,.43,[.48,.32,.24],[.025,.018,.012]);
+ add(0,x-.39,1.52,z,.18,.62,.2,c,[.012,.025,.045],-.12);
+ add(0,x+.39,1.52,z,.18,.62,.2,c,[.012,.025,.045],.12);
+ add(0,x-.2,.88,z-.12,.2,.58,.22,stone,[.012,.018,.035],-.12);
+ add(0,x+.2,.88,z-.12,.2,.58,.22,stone,[.012,.018,.035],.12);
+ // A small luminous shoulder accent makes each silhouette readable from a distance.
+ add(1,x,1.84,z-.225,.12,.12,.08,seat%2?cyan:purple,[.025,.12,.2]);
+}
 // Layered overhead canopy: suspended lanterns, cables, banners and light curtains
 // A sequence of cross-plaza arches creates a ceiling you can walk beneath.
 for(let row=0;row<5;row++){
