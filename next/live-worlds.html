@@ -2337,7 +2337,51 @@ for(const side of [-1,1]){
  // Corridor floor, side walls and ceiling continue the backstage route.
  const hallFloor=add(0,cx,.035,-29,9.2,.12,20,[.085,.095,.105],[.006,.008,.01]);hallFloor.walkable=true;
  add(0,side*35.1,2.25,-29, .35,4.5,20,steel,[.008,.01,.012]);
- add(0,side*25.8,2.25,-29, .35,4.5,20,steel,[.008,.01,.012]);
+ // Two open doorways branch from the corridor into proper creator rooms.
+ // Keep solid wall sections between the openings so the rooms feel enclosed.
+ add(0,side*25.8,2.25,-37.5,.35,4.5,3,steel,[.008,.01,.012]);
+ add(0,side*25.8,2.25,-29, .35,4.5,6,steel,[.008,.01,.012]);
+ add(0,side*25.8,2.25,-20.5,.35,4.5,3,steel,[.008,.01,.012]);
+ for(const room of [{z:-34.5,name:"CREATOR DRESSING",kind:"dressing"},{z:-24.5,name:"WARDROBE & MAKEUP",kind:"wardrobe"}]){
+   const rx=side*20.9,rz=room.z;
+   const rf=add(0,rx,.035,rz,9.8,.12,8.6,[.105,.11,.115],[.006,.007,.008]);rf.walkable=true;
+   // Enclosed room shell; the corridor-facing side remains open at the doorway.
+   add(0,side*16,2.25,rz,.3,4.5,8.6,steel,[.008,.01,.012]);
+   add(0,rx,2.25,rz-4.3,9.8,4.5,.3,steel,[.008,.01,.012]);
+   add(0,rx,2.25,rz+4.3,9.8,4.5,.3,steel,[.008,.01,.012]);
+   add(0,rx,4.55,rz,9.8,.3,8.6,[.07,.078,.084],[.004,.005,.006]);
+   // Wide, clearly marked entrance with warm frame lights.
+   add(0,side*25.72,2.35,rz-2.05,.18,4.7,.2,gold,[.07,.04,.012]);
+   add(0,side*25.72,2.35,rz+2.05,.18,4.7,.2,gold,[.07,.04,.012]);
+   add(0,side*25.72,4.55,rz, .18,.2,4.3,steel,[.008,.01,.012]);
+   add(0,side*25.55,4.05,rz, .12,.12,3.2,[.08,.58,.68],[.05,.32,.42]);
+   if(room.kind==="dressing"){
+     // Dressing mirrors, illuminated vanity counter, seats and creator sofa.
+     add(0,side*18.2,1.15,rz-2.9,3.4,.18,1.1,[.18,.19,.2],[.012,.014,.016]);
+     for(let k=0;k<3;k++){
+       const mx=side*(17.2+k*1.05);
+       add(0,mx,2.45,rz-3.85,.82,2.1,.12,[.035,.06,.07],[.025,.08,.1]);
+       add(1,mx,2.45,rz-3.72,.08,.08,.08,[.9,.72,.42],[.15,.1,.035]);
+       add(0,mx,.68,rz-2.9,.62,.75,.62,black,[.004,.005,.006]);
+     }
+     add(0,side*22.1,.75,rz+2.2,2.2,1.35,1.15,[.12,.13,.14],[.008,.009,.01]);
+     add(0,side*22.1,1.48,rz+2.2,2.2,.22,1.15,[.16,.17,.18],[.008,.01,.012]);
+   }else{
+     // Wardrobe rails, hanging garments, makeup station and labeled storage.
+     add(0,side*18.3,2.35,rz-2.8,4.2,.12,.18,steel,[.008,.01,.012]);
+     for(let k=0;k<6;k++){
+       const gx=side*(16.8+k*.58);
+       add(0,gx,1.75,rz-2.8,.38,1.15,.12,k%2?[.19,.12,.16]:[.12,.16,.2],[.008,.01,.014]);
+     }
+     for(let k=0;k<3;k++){
+       const bx=side*(22.2+k*.9);
+       add(0,bx,1.05,rz+2.7,.72,2.05,1.15,[.075,.085,.09],[.006,.008,.01]);
+       add(0,bx,2.12,rz+2.7,.74,.08,1.17,[.15,.16,.17],[.008,.01,.012]);
+     }
+     add(0,side*18.1,1.15,rz+2.7,2.7,.18,1.05,[.18,.19,.2],[.012,.014,.016]);
+     for(let k=0;k<3;k++)add(1,side*(17.2+k*.9),2.05,rz+2.0,.12,.12,.12,[.95,.68,.32],[.16,.1,.025]);
+   }
+ }
  add(0,cx,4.55,-29,9.2,.3,20,[.07,.078,.084],[.004,.005,.006]);
  // A lit cross-door at the far end hints at more production rooms beyond.
  add(0,cx-side*3.05,2.25,-19,3.1,4.5,.35,steel,[.008,.01,.012]);
