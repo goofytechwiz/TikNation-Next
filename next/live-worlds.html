@@ -2405,6 +2405,20 @@ for(let side of [-1,1])for(let row=0;row<3;row++)for(let seat=0;seat<3;seat++){
  // A small luminous shoulder accent makes each silhouette readable from a distance.
  add(1,x,1.84,z-.225,.12,.12,.08,seat%2?cyan:purple,[.025,.12,.2]);
 }
+// Creator lounge pods sit at the outer edges of the plaza, clear of the central walking route.
+for(let side of [-1,1]){
+ const x=side*17,z=-8;
+ add(0,x,.24,z,5.2,.42,4.8,[.055,.075,.16],[.02,.045,.12]);
+ add(0,x,.48,z-2.05,4.7,.12,.16,side>0?cyan:purple,[.025,.16,.28]);
+ // Open-sided illuminated portal and a compact creator check-in display.
+ add(0,x-2.15,2.1,z, .16,3.4,.16,cyan,[.025,.16,.28]);
+ add(0,x+2.15,2.1,z, .16,3.4,.16,purple,[.1,.025,.2]);
+ add(0,x,3.75,z,4.45,.18,.18,cyan,[.025,.16,.28]);
+ add(0,x,1.55,z-1.65,1.5,1.35,.18,[.025,.12,.2],[.025,.12,.2]);
+ add(0,x,1.55,z-1.52,1.22,1.05,.07,side>0?[.035,.16,.25]:[.12,.055,.22],[.035,.12,.25]);
+ add(1,x,2.35,z-1.58,.16,.16,.16,gold,[.12,.055,.015]);
+ add(3,x,4.35,z,2.1,.12,2.1,side>0?cyan:purple,[.025,.12,.24]);
+}
 // Layered overhead canopy: suspended lanterns, cables, banners and light curtains
 // A sequence of cross-plaza arches creates a ceiling you can walk beneath.
 for(let row=0;row<5;row++){
