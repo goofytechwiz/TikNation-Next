@@ -2267,86 +2267,33 @@ function view(e,c){let z=e.map((x,i)=>x-c[i]),l=Math.hypot(...z);z=z.map(x=>x/l)
 function model(o){let c=Math.cos(o.r||0),s=Math.sin(o.r||0),cr=Math.cos(o.rx||0),sr=Math.sin(o.rx||0),[x,y,z]=o.pos,[a,b,d]=o.size;return new Float32Array([c*a,0,-s*a,0,s*sr*b,cr*b,c*sr*b,0,s*cr*d,-sr*d,c*cr*d,0,x,y,z,1]);}
 const O=[];function add(type,x,y,z,sx,sy,sz,col,glow=[0,0,0],r=0){const o={type,pos:[x,y,z],size:[sx,sy,sz],col,glow,r};O.push(o);return o;}
 
-const blue=[.025,.12,.28],cyan=[.02,.48,.68],violet=[.24,.08,.48],pink=[.58,.08,.28],gold=[.5,.28,.07],steel=[.055,.085,.15],white=[.55,.68,.82];
+
+const blue=[.025,.12,.28],cyan=[.02,.48,.68],violet=[.24,.08,.48],pink=[.58,.08,.28],gold=[.5,.28,.07],steel=[.055,.065,.085],black=[.012,.016,.028],white=[.55,.68,.82];
 const audienceActors=[],ambientMotes=[],colorFixtures=[],pyroJets=[];
-const floor=add(0,0,-.28,-12,76,.55,88,[.018,.035,.075],[.008,.02,.055]);floor.walkable=true;
-// Grand arrival boulevard with luminous inlays and broad side terraces.
-add(0,0,.015,2,48,.07,22,[.035,.055,.105],[.012,.025,.07]);
-for(let x=-22;x<=22;x+=2.75)add(0,x,.07,2,.035,.025,18,cyan,[.015,.11,.2]);
-for(let z=-3;z>=-13;z-=2.5){add(0,-23,.07,z,.045,.03,.18,violet,[.06,.02,.16]);add(0,23,.07,z,.045,.03,.18,cyan,[.015,.12,.2]);}
-for(const side of [-1,1]){
- add(0,side*28,.2,-4,5,.4,24,[.025,.06,.12],[.008,.025,.08]);
- for(let z=4;z>-14;z-=4){add(2,side*24,.8,z,.5,1.5,.5,steel,[.015,.025,.06]);add(1,side*24,1.65,z,.42,.42,.42,side>0?cyan:violet,[.03,.2,.35]);}
-}
-// Main festival stage: a genuinely broad, continuous deck with a walkable approach ramp.
-const deck=add(0,0,1.22,-34,54,.56,28,[.025,.035,.085],[.018,.025,.1]);deck.walkable=true;
-add(0,0,1.52,-34,49,.08,24,[.045,.055,.13],[.02,.035,.12]);
-for(let x=-23;x<=23;x+=2.3)add(0,x,1.58,-34,.035,.025,23,x%4?cyan:violet,[.015,.14,.24]);
-const ramp=add(0,0,.72,-18,22,.45,11,[.035,.055,.12],[.015,.035,.12]);ramp.rx=.14;ramp.walkable=true;
-add(0,0,.98,-18,21,.06,10,[.055,.075,.15],[.018,.055,.15]).rx=.14;
-for(const side of [-1,1]){
- add(0,side*27,2.6,-34,1.1,2.6,28,steel,[.015,.035,.08]);
- add(0,side*26.2,4.1,-34,.25,.22,28,side>0?cyan:violet,[.02,.16,.3]);
-}
-// Monumental LED wall, side screens and layered stage fascia.
-add(0,0,6.5,-47,43,11,.9,[.018,.035,.09],[.02,.08,.2]);
-add(0,0,6.5,-46.35,38,8.4,.12,[.045,.055,.16],[.04,.06,.2]);
-for(let x=-17;x<=17;x+=4.25){add(1,x,6.4,-46,.24,.24,.24,x%2?cyan:violet,[.1,.04,.22]);}
-for(const side of [-1,1]){
- add(0,side*22,5.2,-34,3.2,8,1.2,steel,[.02,.035,.08]);
- add(0,side*22,5.2,-33.3,2.65,6.8,.12,side>0?blue:violet,[.025,.06,.22]);
-}
-// Heavy festival truss: overhead grid, front arch and suspended moving-light fixtures.
-for(const z of [-24,-32,-40,-46]){add(2,0,11,z,.32,.32,54,steel,[.02,.04,.09]);for(const x of [-25,-17,-9,0,9,17,25])add(2,x,10.75,z,.16,.6,.16,white,[.02,.04,.08]);}
-for(const x of [-25,-17,-9,0,9,17,25]){add(2,x,10,-24,.3,2,.3,steel,[.015,.035,.08]);add(2,x,11,-24,.55,.3,.55,steel,[.02,.04,.1]);}
-for(let i=0;i<17;i++){
- const x=-24+i*3,z=-26-(i%3)*6;
- const fixture=add(1,x,9.5,z,.55,.42,.55,i%3===0?pink:i%3===1?cyan:violet,[.12,.05,.22]);
- colorFixtures.push({o:fixture,phase:i*.57,index:i});
- const beam=add(4,x,5.9,z,.7,7,.7,i%3===0?pink:i%3===1?cyan:violet,[.025,.04,.12]);beam.rx=Math.PI;
-}
-// Hanging color-changing festoon strands over the audience and stage.
-for(let row=0;row<4;row++){
- const z=-5-row*5.5;
- for(let i=0;i<13;i++){
-  const x=-22+i*3.65,y=8.2+Math.sin(i*.55+row)*.85;
-  const bulb=add(1,x,y,z,.3,.3,.3,[.3,.12,.5],[.16,.04,.28]);
-  colorFixtures.push({o:bulb,phase:i*.62+row*1.2,index:i+row});
- }
-}
-// Pyrotechnic show line: stylized, animated flame columns and spark fountains (visual effects only).
-for(let i=0;i<11;i++){
- const x=-22+i*4.4,z=-22;
- const base=add(2,x,2.1,z,.55,2.8,.55,steel,[.02,.03,.07]);
- const flame=add(4,x,3.35,z,.9,2.6,.9,i%2?gold:pink,[.4,.12,.025]);
- const spark=add(1,x,4.8,z,.38,.65,.38,i%2?gold:cyan,[.4,.18,.025]);
- pyroJets.push({base,flame,spark,phase:i*.71});
- add(1,x,1.65,z,.7,.22,.7,gold,[.25,.08,.01]);
-}
-// Audience risers and seated local preview avatars, safely outside the main stage deck.
-for(const side of [-1,1]){
- for(let row=0;row<3;row++)for(let seat=0;seat<5;seat++){
-  const x=side*(17+seat*1.65),z=-8-row*4;
-  add(0,x,.45,z,1.35,.5,1.25,[.065,.07,.14],[.02,.025,.07]);
-  add(0,x,.9,z-.4,1.2,.85,.2,steel,[.015,.025,.06]);
-  const c=[[.08,.32,.48],[.28,.12,.48],[.48,.22,.12],[.12,.38,.3],[.32,.18,.38]][(row+seat)%5];
-  const torso=add(0,x,1.55,z,.55,.75,.4,c,[.012,.025,.045]);
-  const head=add(1,x,2.08,z-.03,.4,.4,.4,[.48,.32,.24],[.025,.018,.012]);
-  const leftArm=add(0,x-.34,1.55,z,.16,.58,.18,c,[.012,.025,.045],-.12);
-  const rightArm=add(0,x+.34,1.55,z,.16,.58,.18,c,[.012,.025,.045],.12);
-  audienceActors.push({torso,head,leftArm,rightArm,baseX:x,phase:side*1.7+row*.9+seat*.65});
- }
-}
-// Sculptural side pylons, floor strips and drifting sparkle motes finish the festival grounds.
-for(const side of [-1,1])for(let z=8;z>-43;z-=8){
- add(0,side*34,2.4,z,1.2,4.8,1.2,steel,[.015,.035,.08]);
- add(1,side*34,5,z,.8,.8,.8,side>0?cyan:violet,[.04,.16,.3]);
-}
-for(let i=0;i<48;i++){
- const x=Math.sin(i*12.989)*30,z=-2-(i*7.13)%43,y=2+(i%7)*1.15;
- const o=add(1,x,y,z,.07+(i%3)*.035,.07+(i%3)*.035,.07+(i%3)*.035,i%2?cyan:violet,[.08,.05,.2]);
- o.ambient=true;ambientMotes.push({o,x,y,phase:i*.7});
-}
+const floor=add(0,0,-.3,-15,90,.6,100,[.018,.023,.04],[.006,.012,.03]);floor.walkable=true;
+add(0,0,.02,2,66,.07,28,[.032,.04,.065],[.01,.02,.05]);
+for(let x=-31;x<=31;x+=3)add(0,x,.065,2,.035,.025,24,[.1,.12,.17],[.015,.02,.04]);
+const deck=add(0,0,1.25,-43,58,.7,30,black,[.025,.03,.08]);deck.walkable=true;
+add(0,0,1.62,-43,54,.08,27,[.045,.052,.075],[.02,.025,.07]);
+add(0,0,.55,-27,24,.22,9,steel,[.02,.025,.055]).walkable=true;
+for(let x=-26;x<=26;x+=2.6)add(0,x,1.68,-43,.035,.025,25,x%5?cyan:violet,[.015,.12,.2]);
+const runway=add(0,0,.26,-19,12,.45,27,[.028,.035,.065],[.012,.02,.055]);runway.walkable=true;
+add(0,0,.5,-19,11.4,.08,26,[.06,.065,.1],[.025,.03,.09]);
+for(const side of [-1,1]){add(0,side*6.25,.25,-19,.35,.45,27,steel,[.02,.025,.06]);for(let z=-7;z>=-31;z-=4)add(1,side*6.4,.75,z,.22,.22,.22,side>0?cyan:violet,[.05,.08,.18]);}
+const ringDeck=add(0,0,.85,-1,12,.35,12,[.65,.68,.72],[.08,.09,.12]);ringDeck.walkable=true;
+add(0,0,1.06,-1,11.4,.12,11.4,[.12,.15,.2],[.025,.035,.06]);
+for(const x of [-5.2,5.2])for(const z of [-6.2,4.2]){add(2,x,2.15,z,.34,2.3,.34,steel,[.025,.035,.055]);add(1,x,3.35,z,.42,.42,.42,pink,[.22,.025,.06]);}
+for(const y of [1.55,2.1,2.65]){for(const z of [-6.2,4.2])add(0,0,y,z,10.6,.12,.12,pink,[.18,.018,.04]);for(const x of [-5.2,5.2])add(0,x,y,-1,.12,.12,10.4,pink,[.18,.018,.04]);}
+add(0,0,7,-57,42,12,1.2,black,[.02,.035,.09]);add(0,0,7,-56.25,37,9.5,.16,[.035,.045,.09],[.05,.07,.2]);
+for(const side of [-1,1]){add(0,side*23,6.5,-51,5.4,10,1.4,steel,[.025,.035,.08]);add(0,side*23,6.5,-50.2,4.7,8.5,.15,side>0?blue:violet,[.035,.055,.18]);add(0,side*29,5,-43,1.2,9,1.2,black,[.02,.025,.05]);}
+for(const z of [-29,-38,-47,-55])add(2,0,13,z,.34,.34,64,steel,[.025,.03,.06]);
+for(const x of [-30,-22,-14,-6,6,14,22,30])add(2,x,12.8,-42,.28,.28,27,steel,[.02,.025,.05]);
+for(let i=0;i<21;i++){const x=-30+i*3,z=-30-(i%4)*6;const fixture=add(1,x,12.3,z,.48,.36,.48,i%3===0?pink:i%3===1?cyan:violet,[.14,.05,.2]);colorFixtures.push({o:fixture,phase:i*.61});const beam=add(4,x,7.2,z,.62,8,.62,i%3===0?pink:i%3===1?cyan:violet,[.025,.035,.1]);beam.rx=Math.PI;}
+for(let row=0;row<5;row++)for(let i=0;i<15;i++){const x=-29+i*4.15,z=-4-row*8,y=10+Math.sin(i*.5+row)*.9;const bulb=add(1,x,y,z,.24,.24,.24,cyan,[.12,.12,.22]);colorFixtures.push({o:bulb,phase:i*.8+row*1.1});}
+for(let i=0;i<13;i++){const side=i%2?1:-1,x=side*(7.5+Math.floor(i/2)*2.1),z=-30-(i%3)*5;const base=add(2,x,.8,z,.48,1.5,.48,steel,[.025,.03,.05]);const flame=add(4,x,2.3,z,.72,2.6,.72,i%2?gold:pink,[.4,.12,.025]);const spark=add(1,x,3.7,z,.3,.5,.3,i%2?gold:cyan,[.4,.18,.025]);pyroJets.push({base,flame,spark,phase:i*.73});}
+for(const side of [-1,1]){for(let row=0;row<7;row++){const z=10-row*7.4;add(0,side*22,.65,z,17,.8,6.8,[.035,.043,.07],[.008,.012,.03]);add(0,side*22,1.15,z-3.1,17,.16,.16,steel,[.025,.03,.05]);for(let seat=0;seat<10;seat++){const sx=side*(15.5+seat*1.45),sz=z+(seat%2)*.35;add(0,sx,1.05,sz,1.05,.38,1.1,[.075,.08,.12],[.01,.015,.03]);if(row<3&&seat%2===0){const c=[[.08,.32,.48],[.28,.12,.48],[.48,.22,.12],[.12,.38,.3],[.32,.18,.38]][(row+seat)%5];const torso=add(0,sx,1.85,sz,.42,.62,.34,c,[.012,.025,.045]);const head=add(1,sx,2.27,sz-.02,.32,.32,.32,[.48,.32,.24],[.025,.018,.012]);const leftArm=add(0,sx-.26,1.85,sz,.13,.48,.15,c,[.012,.025,.045],-.12);const rightArm=add(0,sx+.26,1.85,sz,.13,.48,.15,c,[.012,.025,.045],.12);audienceActors.push({torso,head,leftArm,rightArm,baseX:sx,phase:side*1.7+row*.9+seat*.65});}}}}
+for(const side of [-1,1]){for(let z=12;z>-58;z-=14){add(2,side*34,7,z,.8,14,.8,steel,[.025,.03,.06]);add(1,side*34,14,z,.85,.85,.85,side>0?cyan:violet,[.05,.14,.24]);}for(let z=-13;z>=-30;z-=5)add(0,side*7.2,.55,z,.25,1.1,1.2,gold,[.08,.035,.008]);}
+for(let i=0;i<52;i++){const x=Math.sin(i*12.989)*34,z=-3-(i*7.13)%53,y=3+(i%8)*1.15;const o=add(1,x,y,z,.055+(i%3)*.025,.055+(i%3)*.025,.055+(i%3)*.025,i%2?cyan:violet,[.08,.05,.2]);o.ambient=true;ambientMotes.push({o,x,y,phase:i*.7});}
 gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.012,.02,.055,1);
 let px=0,pz=13,yaw=0,pitch=-.08,joyX=0,joyY=0,last=0;const keys={};
 const label=document.getElementById("liveWorldLocation"),hint=document.getElementById("liveWorldHint"),joy=document.getElementById("liveWorldJoystick"),stage=document.getElementById("liveWorldStageBtn"),reset=document.getElementById("liveWorldResetBtn");
