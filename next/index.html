@@ -1033,7 +1033,7 @@ async function loadTikMessages(){
  const p=ids.length?await tikSupabase.from("profiles").select("id,username,display_name").in("id",ids):{data:[],error:null};
  tikMessageProfiles=new Map((p.data||[]).map(x=>[x.id,x]));const latest=new Map();
  tikMessageRows.forEach(m=>{const other=m.sender_id===session.user.id?m.recipient_id:m.sender_id;if(!latest.has(other))latest.set(other,m);});
- list.innerHTML=latest.size?[...latest.entries()].map(([id,m])=>{const person=tikMessageProfiles.get(id)||{};return '<button type="button" class="action" data-open-thread="'+tikEscape(id)+'" style="display:block;width:100%;text-align:left;padding:12px;margin:0 0 8px"><strong>'+tikEscape(person.display_name||person.username||"TikNation member")+'</strong><small style="display:block;color:#aaa6c7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+tikEscape(m.body)+'</small><small style="color:#aaa6c7">'+tikEscape(new Date(m.created_at).toLocaleString())+'</small></button>';}).join(""):'<div class="empty">No conversations yet. Search for a creator above to start one.</div>';
+ list.innerHTML=latest.size?[...latest.entries()].map(([id,m])=>{const person=tikMessageProfiles.get(id)||{},name=person.display_name||person.username||"TikNation member",preview=(m.sender_id===session.user.id?"You: ":"")+m.body,when=new Date(m.created_at);return '<button type="button" class="action tn-dm-conversation '+(tikActiveConversation===id?'is-active':'')+'" data-open-thread="'+tikEscape(id)+'"><span class="tn-dm-avatar" aria-hidden="true">'+tikEscape((name.trim()[0]||"✦").toUpperCase())+'</span><span class="tn-dm-copy"><strong>'+tikEscape(name)+'</strong><small>'+tikEscape(preview)+'</small><time datetime="'+tikEscape(when.toISOString())+'">'+tikEscape(when.toLocaleString())+'</time></span><span class="tn-dm-chevron" aria-hidden="true">›</span></button>';}).join(""):'<div class="empty tn-dm-empty"><div class="account-empty-icon">✉</div><strong>Your conversations start here</strong><p>Search for a creator above to send your first private message.</p></div>';
  list.querySelectorAll("[data-open-thread]").forEach(b=>b.addEventListener("click",()=>openTikConversation(b.dataset.openThread)));filterTikConversations();
  if(tikActiveConversation&&latest.has(tikActiveConversation))await openTikConversation(tikActiveConversation);else if(!tikActiveConversation&&latest.size)await openTikConversation(latest.keys().next().value);
  if(status)status.textContent="";
@@ -1043,22 +1043,31 @@ async function openTikConversation(id){
  document.getElementById("tikMessageThreadHeading").innerHTML='<h3>'+tikEscape(name)+'</h3><p class="muted">@'+tikEscape(p.username||"member")+'</p>';
  const thread=document.getElementById("tikMessageThread"),mine=tikSession?.user?.id;
  const rows=tikMessageRows.filter(m=>(m.sender_id===mine&&m.recipient_id===id)||(m.sender_id===id&&m.recipient_id===mine)).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
- thread.innerHTML=rows.length?rows.map(m=>'<article class="item" style="max-width:88%;margin-left:'+(m.sender_id===mine?'auto':'0')+';background:'+(m.sender_id===mine?'#72f5ed12':'#ffffff08')+'"><p style="margin:0;white-space:pre-wrap">'+tikEscape(m.body)+'</p><small class="muted">'+tikEscape(new Date(m.created_at).toLocaleString())+'</small></article>').join(""):'<div class="empty">Start the conversation with a friendly hello.</div>';
+ thread.innerHTML=rows.length?rows.map(m=>'<article class="item tn-dm-bubble '+(m.sender_id===mine?'mine':'theirs')+'"><p>'+tikEscape(m.body)+'</p><time datetime="'+tikEscape(new Date(m.created_at).toISOString())+'">'+(m.sender_id===mine?'You · ':'')+tikEscape(new Date(m.created_at).toLocaleString())+'</time></article>').join(""):'<div class="empty tn-dm-thread-empty"><span>✧</span><strong>A new conversation</strong><p>Say hello and start connecting.</p></div>';
  document.getElementById("tikMessageForm").hidden=false;thread.scrollTop=thread.scrollHeight;
 }
 async function searchTikMessageUsers(){
  const input=document.getElementById("tikMessageSearch"),host=document.getElementById("tikMessageSearchResults"),q=input.value.trim().replace(/^@/,"");
- if(q.length<2){host.innerHTML="";return;}if(!tikSession){host.innerHTML='<div class="muted">Sign in first.</div>';return;}
- const r=await tikSupabase.from("profiles").select("id,username,display_name").ilike("username","%"+q+"%").neq("id",tikSession.user.id).limit(8);
- if(r.error){host.innerHTML='<div class="muted">Search unavailable.</div>';return;}
- host.innerHTML=(r.data||[]).length?r.data.map(p=>'<button type="button" class="action" data-start-chat="'+tikEscape(p.id)+'" style="width:100%;text-align:left;margin:4px 0">'+tikEscape(p.display_name||p.username)+' · @'+tikEscape(p.username)+'</button>').join(""):'<div class="muted">No matching creators found.</div>';
- host.querySelectorAll("[data-start-chat]").forEach(b=>b.addEventListener("click",()=>{const p=r.data.find(x=>x.id===b.dataset.startChat);tikMessageProfiles.set(p.id,p);tikActiveConversation=p.id;document.getElementById("tikMessageThreadHeading").innerHTML='<h3>'+tikEscape(p.display_name||p.username)+'</h3><p class="muted">@'+tikEscape(p.username)+'</p>';document.getElementById("tikMessageThread").innerHTML='<div class="empty">Start the conversation with a friendly hello.</div>';document.getElementById("tikMessageForm").hidden=false;document.getElementById("tikMessageBody").focus();}));
+ const requestId=searchTikMessageUsers.requestId=(searchTikMessageUsers.requestId||0)+1;
+ if(q.length<2){host.innerHTML=q.length?'<small class="muted">Enter at least 2 characters to search.</small>':"";return;}
+ if(!tikSession){host.innerHTML='<div class="muted">Sign in first.</div>';return;}
+ host.innerHTML='<div class="muted tn-dm-searching">Searching creators…</div>';
+ const r=await tikSupabase.from("profiles").select("id,username,display_name").ilike("username","%"+q+"%").neq("id",tikSession.user.id).is("deactivated_at",null).limit(8);
+ if(requestId!==searchTikMessageUsers.requestId)return;
+ if(r.error){host.innerHTML='<div class="muted">Search unavailable. Please try again.</div>';return;}
+ const matches=r.data||[];
+ host.innerHTML=matches.length?matches.map(p=>'<button type="button" class="action tn-dm-search-result" data-start-chat="'+tikEscape(p.id)+'"><span class="tn-dm-avatar" aria-hidden="true">'+tikEscape((p.display_name||p.username||"✦").trim()[0].toUpperCase())+'</span><span><strong>'+tikEscape(p.display_name||p.username)+'</strong><small>@'+tikEscape(p.username)+'</small></span><span class="tn-dm-start">Message ›</span></button>').join(""):'<div class="muted">No matching creators found.</div>';
+ host.querySelectorAll("[data-start-chat]").forEach(b=>b.addEventListener("click",()=>{const p=matches.find(x=>x.id===b.dataset.startChat);if(!p)return;tikMessageProfiles.set(p.id,p);tikActiveConversation=p.id;document.getElementById("tikMessageThreadHeading").innerHTML='<h3>'+tikEscape(p.display_name||p.username)+'</h3><p class="muted">@'+tikEscape(p.username)+'</p>';document.getElementById("tikMessageThread").innerHTML='<div class="empty tn-dm-thread-empty"><span>✧</span><strong>A new conversation</strong><p>Say hello and start connecting.</p></div>';document.getElementById("tikMessageForm").hidden=false;document.getElementById("tikMessageBody").focus();document.getElementById("tikMessageStatus").textContent="New private conversation with @"+p.username;}));
 }
 async function sendTikMessage(e){
- e.preventDefault();if(!tikSession||!tikActiveConversation)return;const box=document.getElementById("tikMessageBody"),body=box.value.trim();if(!body)return;
- const status=document.getElementById("tikMessageStatus");status.textContent="Sending…";
- const r=await tikSupabase.from("direct_messages").insert({sender_id:tikSession.user.id,recipient_id:tikActiveConversation,body});
- if(r.error){const message=r.error.message||"Please try again.";const mapped=[["message_rate_limited","You are sending messages too quickly. Please wait a minute and try again."],["sender_account_restricted","Your account cannot send messages right now."],["recipient_account_unavailable","This account cannot receive messages right now."],["message_sender_mismatch","Please sign in again before sending a message."]].find(([code])=>message.includes(code));status.textContent="Message not sent: "+(mapped?mapped[1]:message);return;}box.value="";await loadTikMessages();status.textContent="Message sent.";
+ e.preventDefault();if(!tikSession||!tikActiveConversation)return;const box=document.getElementById("tikMessageBody"),form=document.getElementById("tikMessageForm"),send=form?.querySelector('button[type="submit"]'),body=box.value.trim();if(!body)return;
+ const status=document.getElementById("tikMessageStatus");status.textContent="Sending securely…";if(send)send.disabled=true;box.disabled=true;
+ try{
+  const r=await tikSupabase.from("direct_messages").insert({sender_id:tikSession.user.id,recipient_id:tikActiveConversation,body});
+  if(r.error){const message=r.error.message||"Please try again.";const mapped=[["message_rate_limited","You are sending messages too quickly. Please wait a minute and try again."],["sender_account_restricted","Your account cannot send messages right now."],["recipient_account_unavailable","This account cannot receive messages right now."],["message_sender_mismatch","Please sign in again before sending a message."]].find(([code])=>message.includes(code));status.textContent="Message not sent: "+(mapped?mapped[1]:message);return;}
+  box.value="";await loadTikMessages();status.textContent="Message sent.";
+ }catch(error){status.textContent="Message not sent. Check your connection and try again.";}
+ finally{box.disabled=false;if(send)send.disabled=false;}
 }
 async function loadTikEventReminderPreference(userId){
  const toggle=document.getElementById("tikEventRemindersToggle"),note=document.getElementById("tikEventReminderStatus"),label=document.getElementById("tikEventReminderToggleLabel");
@@ -1830,4 +1839,37 @@ body:before{opacity:.25!important;background-size:42px 42px,79px 79px!important}
 .tn-main-nav .navbtn .tn-live-mark{display:block!important;font-size:17px!important;line-height:1!important;color:#ff5d78!important}
 .tn-main-nav .navbtn.active{border:1px solid #79f4ebaa!important;background:linear-gradient(180deg,#72f5ed2b,#a58aff20)!important}
 }
+
+/* Private messaging refresh — responsive inbox, clear conversation hierarchy */
+#view-messages .creative-grid{align-items:stretch;gap:16px}
+#view-messages .creative-realm{min-width:0;border:1px solid #ffffff20;border-radius:22px;background:radial-gradient(ellipse at 90% 0%,#a58aff16,transparent 45%),linear-gradient(145deg,#1c1834,#111a2c);box-shadow:0 14px 36px #0003}
+#view-messages #tikConversationList{display:grid;gap:9px;margin-top:12px;max-height:560px;overflow:auto;padding-right:3px}
+#view-messages .tn-dm-conversation{display:flex;align-items:center;gap:11px;width:100%;min-width:0;text-align:left;margin:0;padding:12px;border:1px solid #ffffff18;border-radius:16px;background:#ffffff08;color:var(--ink);transition:border-color .2s,background .2s,transform .2s}
+#view-messages .tn-dm-conversation:hover,#view-messages .tn-dm-conversation.is-active{border-color:#72f5ed88;background:linear-gradient(110deg,#72f5ed14,#a58aff12);transform:translateY(-1px)}
+#view-messages .tn-dm-avatar{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:15px;color:#100d25;font-weight:950;font-size:18px;background:linear-gradient(135deg,var(--cyan),var(--violet) 58%,var(--pink));box-shadow:0 0 18px #a58aff25}
+#view-messages .tn-dm-copy{display:grid;gap:3px;min-width:0;flex:1}
+#view-messages .tn-dm-copy strong{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-messages .tn-dm-copy small{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view-messages .tn-dm-copy time,#view-messages .tn-dm-bubble time{font-size:10px;color:#aaa6c7}
+#view-messages .tn-dm-chevron{font-size:23px;color:var(--cyan)}
+#view-messages .tn-dm-search-result{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:6px 0;padding:10px;border-radius:14px;background:#ffffff09}
+#view-messages .tn-dm-search-result>span:nth-child(2){display:grid;gap:2px;min-width:0}
+#view-messages .tn-dm-search-result small{color:var(--muted);font-size:11px}
+#view-messages .tn-dm-start{margin-left:auto;color:var(--cyan);font-size:12px;white-space:nowrap}
+#view-messages #tikMessageThread{display:flex;flex-direction:column;gap:10px;max-height:540px;min-height:280px;overflow:auto;padding:12px 4px;scroll-behavior:smooth}
+#view-messages .tn-dm-bubble{max-width:min(86%,560px);padding:12px 14px;border:1px solid #ffffff18;border-radius:17px;background:#ffffff0a;overflow-wrap:anywhere}
+#view-messages .tn-dm-bubble.mine{align-self:flex-end;border-color:#72f5ed55;background:linear-gradient(130deg,#72f5ed18,#a58aff17);border-bottom-right-radius:5px}
+#view-messages .tn-dm-bubble.theirs{align-self:flex-start;border-bottom-left-radius:5px}
+#view-messages .tn-dm-bubble p{margin:0 0 7px;white-space:pre-wrap;line-height:1.55}
+#view-messages .tn-dm-bubble time{display:block;text-align:right}
+#view-messages .tn-dm-thread-empty,#view-messages .tn-dm-empty{display:grid;justify-items:center;gap:8px;padding:26px 16px;text-align:center}
+#view-messages .tn-dm-thread-empty>span{font-size:28px;color:var(--cyan)}
+#view-messages .tn-dm-thread-empty p,#view-messages .tn-dm-empty p{margin:0;color:var(--muted);font-size:13px}
+#view-messages #tikMessageForm{position:sticky;bottom:8px;margin-top:10px;padding:14px;border:1px solid #72f5ed33;border-radius:17px;background:#100e23ed;backdrop-filter:blur(14px)}
+#view-messages #tikMessageBody{min-height:76px;resize:vertical;line-height:1.5}
+#view-messages #tikMessageBody:focus,#view-messages #tikMessageSearch:focus,#view-messages #tikInboxFilter:focus{outline:2px solid #72f5ed66;outline-offset:1px;border-color:#72f5ed88}
+#view-messages #tikMessageStatus{min-height:20px}
+#view-messages button:disabled{opacity:.55;cursor:wait}
+@media(max-width:800px){#view-messages .creative-grid{grid-template-columns:minmax(0,1fr)!important}#view-messages #tikConversationList{max-height:340px}#view-messages #tikMessageThread{max-height:52vh;min-height:220px}#view-messages .tn-dm-bubble{max-width:92%}}
+@media(prefers-reduced-motion:reduce){#view-messages #tikMessageThread{scroll-behavior:auto}#view-messages .tn-dm-conversation{transition:none}}
 </style>
