@@ -703,6 +703,19 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
 @media(prefers-reduced-motion:reduce){.talent-stage-card:before,.talent-spotlight:before,.talent-spotlight:after,.talent-spotlight-icon{animation:none}}
 .talent-vote-panel{display:grid;gap:8px;margin-top:12px;padding:12px;border:1px solid #a78bfa66;border-radius:14px;background:linear-gradient(135deg,#ffffff0b,#0a1020)}.talent-vote-actions{display:flex;gap:6px;flex-wrap:wrap}.talent-vote-actions button{padding:8px 10px;background:#211a3c;color:#ffe3a2;border:1px solid #a78bfa66}.talent-judge-result{padding:9px;border-radius:10px;background:#080b18;color:#ffe3a2;white-space:pre-wrap}.talent-audition-panel textarea{width:100%;resize:vertical}.talent-audition-entry{padding:9px;margin:7px 0;border:1px solid #ffffff22;border-radius:10px;background:#10162a}.talent-audition-entry button{margin:5px 5px 0 0}.talent-stage-card .talent-vote-panel label{display:block;margin-top:5px}
 </style>
+ 
+<style id="tiknation-live-world-3d">
+.live-world-experience{margin:18px 0;padding:16px;border:1px solid #554b91;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#5441a933,transparent 55%),linear-gradient(145deg,#12172c,#090d19);box-shadow:0 18px 45px #0006,inset 0 1px #ffffff14}
+.live-world-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.live-world-heading h3{margin:5px 0;font-size:1.25rem}.live-world-heading p{margin:0;color:#aeb4d0;font-size:.82rem}.live-world-kicker{font-size:.65rem;font-weight:950;letter-spacing:.2em;color:#7eeaff}.live-world-live{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #50d9ff55;border-radius:99px;background:#102b3c;color:#a8efff;font-size:.65rem;font-weight:900;white-space:nowrap}.live-world-live i{width:7px;height:7px;border-radius:50%;background:#ff5e9c;box-shadow:0 0 10px #ff5e9c}
+.live-world-frame{position:relative;overflow:hidden;height:clamp(290px,48vw,500px);min-height:290px;border:1px solid #6b65a0;border-radius:17px;background:radial-gradient(ellipse at 50% 25%,#273b67,#070a17 72%);isolation:isolate}
+#liveWorldCanvas{display:block;width:100%;height:100%;touch-action:none;outline:none}#liveWorldCanvas:focus-visible{box-shadow:inset 0 0 0 2px #8eeaff}
+.live-world-hud{position:absolute;left:12px;right:12px;top:11px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.live-world-hud span{padding:6px 9px;border:1px solid #ffffff24;border-radius:9px;background:#070b19bb;color:#e9e6ff;font-size:.7rem;backdrop-filter:blur(8px)}.live-world-crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#c5f8ff99;font-size:18px;pointer-events:none;text-shadow:0 0 10px #00cfff}
+.live-world-fallback{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#080c19;color:#e6e1ff}
+.live-world-controls{display:flex;align-items:center;gap:20px;padding:12px 3px 0}.live-world-joystick-wrap{display:grid;justify-items:center;gap:4px;flex:none}.live-world-joystick{width:82px;height:82px;display:grid;place-items:center;border:1px solid #8b7ddd88;border-radius:50%;background:radial-gradient(circle,#29345b,#11182c 68%);box-shadow:inset 0 0 18px #7c74ff22,0 5px 18px #0006;touch-action:none;user-select:none}.live-world-joystick span{width:34px;height:34px;border:1px solid #b4f3ff;border-radius:50%;background:linear-gradient(145deg,#8f82ff,#28cde9);box-shadow:0 0 18px #50dfff88;pointer-events:none}.live-world-joystick-wrap small{font-size:.58rem;letter-spacing:.18em;color:#8e9cbe;font-weight:900}.live-world-control-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.live-world-control-actions button{min-height:42px}.live-world-help{width:100%;color:#929bb8;font-size:.7rem}
+@media(max-width:560px){.live-world-experience{padding:11px;margin:14px 0}.live-world-heading{align-items:flex-start}.live-world-heading h3{font-size:1.08rem}.live-world-heading p{max-width:230px;font-size:.74rem}.live-world-live{font-size:.56rem;padding:6px 7px}.live-world-frame{height:340px;min-height:300px}.live-world-controls{gap:12px}.live-world-joystick{width:76px;height:76px}.live-world-control-actions{gap:6px}.live-world-control-actions button{padding:10px 11px;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){.live-world-joystick span{transition:none}}
+</style>
+
 </head></style>
 </head>
 <body>
@@ -730,6 +743,19 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
   <section id="viewer" class="hide">
     <div class="stream-head"><div><h2 id="viewerTitle">Watching live</h2><div class="small" id="viewerMeta"></div><div class="small" id="liveViewerCount" aria-live="polite">Connecting viewer count…</div></div><button class="danger" id="leaveBtn" type="button">Leave</button></div>
     <div id="viewerVideo" class="video"><div class="placeholder">Connecting to broadcast…</div><div class="live-chat-overlay" id="viewerChatOverlay" aria-label="Live comments on video"></div><div id="guestVideo" class="guest-pip hide" aria-label="Guest video"><div class="placeholder">Guest stage</div></div></div>
+    <section id="liveWorldExperience" class="live-world-experience" aria-label="Walkable LIVE World">
+      <div class="live-world-heading"><div><span class="live-world-kicker">TIKNATION WORLDS</span><h3>Step inside this LIVE</h3><p>Explore the arena while the broadcast plays on the world stage.</p></div><span class="live-world-live"><i></i> LIVE WORLD</span></div>
+      <div class="live-world-frame">
+        <canvas id="liveWorldCanvas" aria-label="Interactive 3D LIVE World. Drag to look around and use movement controls to walk." tabindex="0"></canvas>
+        <div class="live-world-hud"><span id="liveWorldLocation">✦ Arrival Plaza</span><span id="liveWorldHint">Drag to look · Move to explore</span></div>
+        <div class="live-world-crosshair" aria-hidden="true">＋</div>
+        <div id="liveWorldFallback" class="live-world-fallback" hidden>3D world could not load on this device. You can still watch the LIVE broadcast below.</div>
+      </div>
+      <div class="live-world-controls">
+        <div class="live-world-joystick-wrap"><div id="liveWorldJoystick" class="live-world-joystick" role="application" aria-label="Movement joystick"><span></span></div><small>MOVE</small></div>
+        <div class="live-world-control-actions"><button type="button" id="liveWorldStageBtn" class="primary">✦ Go to stage</button><button type="button" id="liveWorldResetBtn" class="ghost">Reset view</button><span class="live-world-help">WASD / arrow keys · drag to look</span></div>
+      </div>
+    </section>
     <div class="live-action-rail" aria-label="Live viewer actions">
       <button type="button" class="live-action-btn" id="liveLikeBtn" aria-label="Like this live"><span class="live-action-icon">❤️</span><span class="live-action-label">Like</span></button>
 <button type="button" class="live-action-btn" id="liveFollowBtn">＋ Follow</button>
@@ -2207,6 +2233,65 @@ boot();
     }
   },10000);
 
+})();
+</script>
+
+
+<script type="module" id="tiknation-live-world-3d-engine">
+(async function(){
+ const canvas=document.getElementById("liveWorldCanvas");
+ const fallback=document.getElementById("liveWorldFallback");
+ if(!canvas)return;
+ let THREE;
+ try{THREE=await import("https://esm.sh/three@0.170.0");}
+ catch(error){console.warn("TikNation 3D LIVE World unavailable:",error);fallback.hidden=false;return;}
+ const frame=canvas.parentElement, locationLabel=document.getElementById("liveWorldLocation"),hint=document.getElementById("liveWorldHint");
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0x080d20);scene.fog=new THREE.FogExp2(0x080d20,.018);
+ const camera=new THREE.PerspectiveCamera(68,1,.1,180);camera.position.set(0,2.1,11);
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ scene.add(new THREE.HemisphereLight(0x9acbff,0x17102c,2.1));
+ const key=new THREE.PointLight(0x48dfff,95,70);key.position.set(0,10,2);scene.add(key);
+ const violet=new THREE.PointLight(0x9664ff,110,55);violet.position.set(-12,6,-10);scene.add(violet);
+ const pink=new THREE.PointLight(0xff4fb5,80,45);pink.position.set(13,5,-8);scene.add(pink);
+ const mat=(color,emissive=0x000000,roughness=.5,metalness=.2)=>new THREE.MeshStandardMaterial({color,emissive,roughness,metalness});
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(46,96),mat(0x111a32,0x101b3b,.8,.25));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);
+ const grid=new THREE.GridHelper(90,90,0x397bba,0x25345c);grid.position.y=.015;scene.add(grid);
+ const ringMat=mat(0x63eaff,0x21bfff, .24,.7);
+ for(let i=0;i<5;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(5.5+i*.68,.035,8,120),ringMat);ring.position.set(0,4.4,-15);ring.rotation.x=.15+i*.05;scene.add(ring);}
+ const stage=new THREE.Mesh(new THREE.CylinderGeometry(6.5,7.2,.65,64),mat(0x28234b,0x4731a0,.3,.7));stage.position.set(0,.32,-15);scene.add(stage);
+ const stageTop=new THREE.Mesh(new THREE.CylinderGeometry(5.9,6.3,.12,64),mat(0x172c4c,0x126c99,.25,.65));stageTop.position.set(0,.72,-15);scene.add(stageTop);
+ const screenFrame=new THREE.Mesh(new THREE.BoxGeometry(12.8,7.35,.45),mat(0x25224c,0x4634a0,.25,.7));screenFrame.position.set(0,5.1,-16);scene.add(screenFrame);
+ const screenMat=new THREE.MeshBasicMaterial({color:0x11182d});
+ const screen=new THREE.Mesh(new THREE.PlaneGeometry(12.25,6.85),screenMat);screen.position.set(0,5.1,-15.74);scene.add(screen);
+ function bindBroadcastVideo(){const video=document.querySelector("#viewerVideo video");if(!video||video.readyState<2||screen.userData.video===video)return;if(screen.userData.texture)screen.userData.texture.dispose();try{const texture=new THREE.VideoTexture(video);texture.colorSpace=THREE.SRGBColorSpace;screen.material.map=texture;screen.material.color.set(0xffffff);screen.material.needsUpdate=true;screen.userData.video=video;screen.userData.texture=texture;}catch(e){console.warn("Could not mirror LIVE video onto world stage:",e);}}
+ const observer=new MutationObserver(bindBroadcastVideo);const videoHost=document.getElementById("viewerVideo");if(videoHost)observer.observe(videoHost,{childList:true,subtree:true});bindBroadcastVideo();
+ const columnMat=mat(0x28365c,0x2748a0,.28,.6);
+ for(let side of [-1,1])for(let i=0;i<5;i++){const z=-4-i*6;const col=new THREE.Mesh(new THREE.CylinderGeometry(.24,.42,4.2+i%2,12),columnMat);col.position.set(side*(9+(i%2)*2),2,z);scene.add(col);const orb=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),mat(0x70eaff,0x22bfff,.2,.2));orb.position.set(col.position.x,4.4+i%2,z);scene.add(orb);}
+ const islandMat=mat(0x25264a,0x342c82,.55,.35);
+ for(let i=0;i<14;i++){const angle=i/14*Math.PI*2,r=17+(i%3)*2;const island=new THREE.Mesh(new THREE.CylinderGeometry(1.1+(i%3)*.35,1.8+(i%2),.55,7),islandMat);island.position.set(Math.cos(angle)*r,.1+(i%3)*.6,Math.sin(angle)*r-8);island.rotation.y=angle;scene.add(island);const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.65+(i%3)*.18),mat(i%2?0x65eaff:0xb58bff,i%2?0x178fbd:0x7145c5,.2,.45));crystal.position.set(island.position.x,1.1+(i%3)*.6,island.position.z);scene.add(crystal);}
+ const starsGeo=new THREE.BufferGeometry(),starPositions=[];for(let i=0;i<600;i++)starPositions.push((Math.random()-.5)*100,Math.random()*35+2,(Math.random()-.5)*100-10);starsGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));const stars=new THREE.Points(starsGeo,new THREE.PointsMaterial({color:0x9acbff,size:.12,transparent:true,opacity:.85}));scene.add(stars);
+ const avatar=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.85,4,8),mat(0x283a69,0x386bff,.35,.5));body.position.y=.85;avatar.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),mat(0xb9eaff,0x56cfff,.3,.35));head.position.y=1.55;avatar.add(head);const halo=new THREE.Mesh(new THREE.TorusGeometry(.48,.035,8,32),mat(0x64eaff,0x36cfff,.25,.6));halo.position.y=1.85;halo.rotation.x=Math.PI/2;avatar.add(halo);avatar.position.set(0,0,8);scene.add(avatar);
+ let yaw=0,pitch=-.07,moveX=0,moveY=0,dragging=false,lastX=0,lastY=0,keys={},lastTime=0;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function resize(){const w=frame.clientWidth,h=frame.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+ new ResizeObserver(resize).observe(frame);resize();
+ function look(dx,dy){yaw-=dx*.004;pitch=clamp(pitch-dy*.003,-.65,.45);}
+ canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.target===joystick)return;dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});
+ canvas.addEventListener("pointermove",e=>{if(!dragging)return;look(e.clientX-lastX,e.clientY-lastY);lastX=e.clientX;lastY=e.clientY;});
+ const stopDrag=()=>dragging=false;canvas.addEventListener("pointerup",stopDrag);canvas.addEventListener("pointercancel",stopDrag);canvas.addEventListener("lostpointercapture",stopDrag);
+ window.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))return;const k=e.key.toLowerCase();if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){keys[k]=true;e.preventDefault();}});
+ window.addEventListener("keyup",e=>{keys[e.key.toLowerCase()]=false;});
+ const joystick=document.getElementById("liveWorldJoystick"),knob=joystick?.querySelector("span");let joyPointer=null;
+ function setJoy(e){const r=joystick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.34,len=Math.hypot(dx,dy)||1,scale=Math.min(1,max/len);moveX=dx/r.width*2*scale;moveY=-dy/r.height*2*scale;if(knob)knob.style.transform="translate("+dx*scale+"px,"+dy*scale+"px)";}
+ joystick?.addEventListener("pointerdown",e=>{joyPointer=e.pointerId;joystick.setPointerCapture(e.pointerId);setJoy(e);});
+ joystick?.addEventListener("pointermove",e=>{if(e.pointerId===joyPointer)setJoy(e);});
+ function endJoy(e){if(e.pointerId!==joyPointer)return;joyPointer=null;moveX=moveY=0;if(knob)knob.style.transform="translate(0,0)";}
+ joystick?.addEventListener("pointerup",endJoy);joystick?.addEventListener("pointercancel",endJoy);
+ function updateLocation(){const p=avatar.position;if(p.z< -7)locationLabel.textContent="✦ The LIVE Stage";else if(Math.abs(p.x)>12)locationLabel.textContent="✦ Outer Light Gardens";else locationLabel.textContent="✦ Arrival Plaza";}
+ document.getElementById("liveWorldStageBtn")?.addEventListener("click",()=>{avatar.position.set(0,0,-5);yaw=0;pitch=-.12;updateLocation();});
+ document.getElementById("liveWorldResetBtn")?.addEventListener("click",()=>{avatar.position.set(0,0,8);yaw=0;pitch=-.07;updateLocation();});
+ function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastTime)/1000||.016,.05);lastTime=t;const x=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),z=moveY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);const len=Math.hypot(x,z)||1;const speed=dt*7;avatar.position.x=clamp(avatar.position.x+(x/len*Math.cos(yaw)+z/len*Math.sin(yaw))*speed,-27,27);avatar.position.z=clamp(avatar.position.z+(-x/len*Math.sin(yaw)+z/len*Math.cos(yaw))*speed,-34,24);camera.position.set(avatar.position.x,avatar.position.y+2.05,avatar.position.z);camera.rotation.order="YXZ";camera.rotation.set(pitch,yaw,0);avatar.rotation.y=yaw;halo.rotation.z+=dt*.65;stars.rotation.y+=dt*.003;key.intensity=90+Math.sin(t*.001)*9;updateLocation();renderer.render(scene,camera);}
+ animate(0);
 })();
 </script>
 
