@@ -2269,7 +2269,7 @@ const O=[];function add(type,x,y,z,sx,sy,sz,col,glow=[0,0,0],r=0){const o={type,
 
 
 const blue=[.025,.12,.28],cyan=[.02,.48,.68],violet=[.24,.08,.48],pink=[.58,.08,.28],gold=[.5,.28,.07],steel=[.055,.065,.085],black=[.012,.016,.028],white=[.55,.68,.82];
-const audienceActors=[],ambientMotes=[],colorFixtures=[],pyroJets=[];
+const audienceActors=[],ambientMotes=[],colorFixtures=[],pyroJets=[],stageLights=[];
 const floor=add(0,0,-.3,-15,90,.6,100,[.018,.023,.04],[.006,.012,.03]);floor.walkable=true;
 add(0,0,.02,2,66,.07,28,[.032,.04,.065],[.01,.02,.05]);
 for(let x=-31;x<=31;x+=3)add(0,x,.065,2,.035,.025,24,[.1,.12,.17],[.015,.02,.04]);
@@ -2288,7 +2288,7 @@ add(0,0,7,-57,42,12,1.2,black,[.02,.035,.09]);add(0,0,7,-56.25,37,9.5,.16,[.035,
 for(const side of [-1,1]){add(0,side*23,6.5,-51,5.4,10,1.4,steel,[.025,.035,.08]);add(0,side*23,6.5,-50.2,4.7,8.5,.15,side>0?blue:violet,[.035,.055,.18]);add(0,side*29,5,-43,1.2,9,1.2,black,[.02,.025,.05]);}
 for(const z of [-29,-38,-47,-55])add(2,0,13,z,.34,.34,64,steel,[.025,.03,.06]);
 for(const x of [-30,-22,-14,-6,6,14,22,30])add(2,x,12.8,-42,.28,.28,27,steel,[.02,.025,.05]);
-for(let i=0;i<21;i++){const x=-30+i*3,z=-30-(i%4)*6;const fixture=add(1,x,12.3,z,.48,.36,.48,i%3===0?pink:i%3===1?cyan:violet,[.14,.05,.2]);colorFixtures.push({o:fixture,phase:i*.61});const beam=add(4,x,7.2,z,.62,8,.62,i%3===0?pink:i%3===1?cyan:violet,[.025,.035,.1]);beam.rx=Math.PI;}
+for(let i=0;i<21;i++){const x=-30+i*3,z=-30-(i%4)*6;const fixture=add(1,x,12.3,z,.48,.36,.48,i%3===0?pink:i%3===1?cyan:violet,[.14,.05,.2]);colorFixtures.push({o:fixture,phase:i*.61});if(i%3===0)stageLights.push({x,z,phase:i*.73});const beam=add(4,x,7.2,z,.62,8,.62,i%3===0?pink:i%3===1?cyan:violet,[.025,.035,.1]);beam.rx=Math.PI;}
 for(let row=0;row<5;row++)for(let i=0;i<15;i++){const x=-29+i*4.15,z=-4-row*8,y=10+Math.sin(i*.5+row)*.9;const bulb=add(1,x,y,z,.24,.24,.24,cyan,[.12,.12,.22]);colorFixtures.push({o:bulb,phase:i*.8+row*1.1});}
 for(let i=0;i<13;i++){const side=i%2?1:-1,x=side*(7.5+Math.floor(i/2)*2.1),z=-30-(i%3)*5;const base=add(2,x,.8,z,.48,1.5,.48,steel,[.025,.03,.05]);const flame=add(4,x,2.3,z,.72,2.6,.72,i%2?gold:pink,[.4,.12,.025]);const spark=add(1,x,3.7,z,.3,.5,.3,i%2?gold:cyan,[.4,.18,.025]);pyroJets.push({base,flame,spark,phase:i*.73});}
 for(const side of [-1,1]){for(let row=0;row<7;row++){const z=10-row*7.4;add(0,side*22,.65,z,17,.8,6.8,[.035,.043,.07],[.008,.012,.03]);add(0,side*22,1.15,z-3.1,17,.16,.16,steel,[.025,.03,.05]);for(let seat=0;seat<10;seat++){const sx=side*(15.5+seat*1.45),sz=z+(seat%2)*.35;add(0,sx,1.05,sz,1.05,.38,1.1,[.075,.08,.12],[.01,.015,.03]);if(row<3&&seat%2===0){const c=[[.08,.32,.48],[.28,.12,.48],[.48,.22,.12],[.12,.38,.3],[.32,.18,.38]][(row+seat)%5];const torso=add(0,sx,1.85,sz,.42,.62,.34,c,[.012,.025,.045]);const head=add(1,sx,2.27,sz-.02,.32,.32,.32,[.48,.32,.24],[.025,.018,.012]);const leftArm=add(0,sx-.26,1.85,sz,.13,.48,.15,c,[.012,.025,.045],-.12);const rightArm=add(0,sx+.26,1.85,sz,.13,.48,.15,c,[.012,.025,.045],.12);audienceActors.push({torso,head,leftArm,rightArm,baseX:sx,phase:side*1.7+row*.9+seat*.65});}}}}
