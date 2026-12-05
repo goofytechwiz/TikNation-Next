@@ -2324,6 +2324,27 @@ for(const side of [-1,1])for(let row=0;row<7;row++){
 // Roof canopy and perimeter columns give the venue a believable enclosed scale.
 add(0,0,18,-28,76,1.1,72,[.035,.041,.045],[.003,.004,.005]);
 for(const side of [-1,1])for(let z=-57;z<=18;z+=15){add(2,side*37,8,z,1.1,16,1.1,steel,[.004,.005,.006]);add(0,side*37,16,z,1.4,.25,1.4,[.12,.13,.13],[.006,.007,.008]);}
+// Fully built backstage wings: walk in through the side access doors.
+for(const side of [-1,1]){
+ const cx=side*30.4;
+ const wingFloor=add(0,cx,.035,-49,9.2,.12,20,[.105,.11,.115],[.006,.007,.008]);wingFloor.walkable=true;
+ // Enclosed production-room shell with a clear doorway into the side aisle.
+ add(0,side*35.1,2.25,-49,.35,4.5,20,steel,[.008,.01,.012]);
+ add(0,cx,2.25,-59,9.2,4.5,.35,steel,[.008,.01,.012]);
+ add(0,cx,2.25,-39,9.2,4.5,.35,steel,[.008,.01,.012]);
+ add(0,side*25.8,2.25,-56.2,.35,4.5,5.6,steel,[.008,.01,.012]);
+ add(0,side*25.8,2.25,-41.8,.35,4.5,5.6,steel,[.008,.01,.012]);
+ add(0,cx,4.55,-49,9.2,.3,20,[.07,.078,.084],[.004,.005,.006]);
+ // Practical production cases, workbench, monitor desk and a small green-room sofa.
+ for(let i=0;i<3;i++)add(0,cx+side*(2.7-i*.15),.72,-55+i*2.2,1.45,1.35,1.5,[.075,.085,.09],[.006,.008,.01]);
+ add(0,cx-side*2.4,.55,-43.8,3.6,1.05,1.1,[.13,.14,.145],[.008,.009,.01]);
+ add(0,cx,.92,-43.8,2.8,.18,.72,[.22,.23,.23],[.012,.014,.016]);
+ add(0,cx-side*2.5,1.65,-57.5,2.1,1.15,.18,[.035,.045,.052],[.025,.04,.05]);
+ add(0,cx-side*2.5,.9,-57.35,2.4,.22,.3,black,[.008,.01,.012]);
+ // Door frame and warm practical lighting make the room legible from the aisle.
+ add(0,side*25.75,2.4,-49,.22,4.8,.28,gold,[.08,.045,.012]);
+ add(1,cx,3.95,-49,.22,.08,.22,[.95,.68,.32],[.18,.11,.035]);
+}
 for(let i=0;i<24;i++){const x=Math.sin(i*12.989)*33,z=-8-(i*5.13)%48,y=2+(i%6)*.8;const o=add(1,x,y,z,.025,.025,.025,i%2?gold:cyan,[.015,.012,.006]);o.ambient=true;ambientMotes.push({o,x,y,phase:i*.7});}
 gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.105,.12,.135,1);
 let px=0,pz=13,yaw=0,pitch=-.08,joyX=0,joyY=0,last=0;const keys={};
@@ -2360,7 +2381,7 @@ function worldBlocked(x,z){
  }
  return false;
 }
-function frame(t){for(const c of colorFixtures){const h=(t*.00022+c.phase*.19)%(Math.PI*2),pal=[[.04,.72,.95],[.58,.12,.95],[1,.18,.42],[.95,.58,.08],[.12,.95,.65]];const k=Math.floor((h/(Math.PI*2))*pal.length)%pal.length;c.o.col=pal[k];c.o.glow=pal[k].map(v=>v*.42);}for(const m of ambientMotes){m.o.pos[1]=m.y+Math.sin(t*.0008+m.phase)*.28;m.o.pos[0]=m.x+Math.sin(t*.00055+m.phase)*.16;}for(const a of audienceActors){const wave=Math.sin(t*.0015+a.phase),breath=Math.sin(t*.002+a.phase);a.torso.pos[1]=1.12+breath*.012;a.head.pos[1]=1.47+breath*.018;a.head.pos[0]=a.baseX+wave*.01;}let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=-joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;const moveX=(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp,moveZ=(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp;const nextX=Math.max(-25,Math.min(25,px+moveX)),nextZ=Math.max(-63,Math.min(25,pz+moveZ));if(!worldBlocked(nextX,pz))px=nextX;if(!worldBlocked(px,nextZ))pz=nextZ;let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
+function frame(t){for(const c of colorFixtures){const h=(t*.00022+c.phase*.19)%(Math.PI*2),pal=[[.04,.72,.95],[.58,.12,.95],[1,.18,.42],[.95,.58,.08],[.12,.95,.65]];const k=Math.floor((h/(Math.PI*2))*pal.length)%pal.length;c.o.col=pal[k];c.o.glow=pal[k].map(v=>v*.42);}for(const m of ambientMotes){m.o.pos[1]=m.y+Math.sin(t*.0008+m.phase)*.28;m.o.pos[0]=m.x+Math.sin(t*.00055+m.phase)*.16;}for(const a of audienceActors){const wave=Math.sin(t*.0015+a.phase),breath=Math.sin(t*.002+a.phase);a.torso.pos[1]=1.12+breath*.012;a.head.pos[1]=1.47+breath*.018;a.head.pos[0]=a.baseX+wave*.01;}let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=-joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;const moveX=(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp,moveZ=(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp;const nextX=Math.max(-36,Math.min(36,px+moveX)),nextZ=Math.max(-63,Math.min(25,pz+moveZ));if(!worldBlocked(nextX,pz))px=nextX;if(!worldBlocked(px,nextZ))pz=nextZ;let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
 // Animate the stage wash through a slow cyan-violet pulse and move the spotlights across the stage.
 const pulse=.5+.5*Math.sin(t*.00042);
 for(let i=0;i<stageLights.length;i++){
@@ -2376,7 +2397,7 @@ for(let i=0;i<stageLights.length;i++){
  gl.uniform3fv(U.glow,i%2?[.07,.018,.2+pulse*.08]:[.015,.1,.22+pulse*.1]);
  const coneMesh=meshes[4];gl.bindBuffer(gl.ARRAY_BUFFER,coneMesh.b);gl.enableVertexAttribArray(U.p);gl.vertexAttribPointer(U.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,coneMesh.n);gl.enableVertexAttribArray(U.n);gl.vertexAttribPointer(U.n,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,coneMesh.count);
 }
-for(let o of O){let m=model(o);gl.uniformMatrix4fv(U.model,false,m);gl.uniformMatrix4fv(U.mvp,false,mul(vp,m));gl.uniform3fv(U.color,o.col);gl.uniform3fv(U.glow,o.glow);let g=meshes[o.type];gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.enableVertexAttribArray(U.p);gl.vertexAttribPointer(U.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,g.n);gl.enableVertexAttribArray(U.n);gl.vertexAttribPointer(U.n,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,g.count);}if(label)label.textContent=pz<-24?"✦ Main Stage":pz<0?"✦ Garden Promenade":"✦ Arrival Plaza";requestAnimationFrame(frame);}
+for(let o of O){let m=model(o);gl.uniformMatrix4fv(U.model,false,m);gl.uniformMatrix4fv(U.mvp,false,mul(vp,m));gl.uniform3fv(U.color,o.col);gl.uniform3fv(U.glow,o.glow);let g=meshes[o.type];gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.enableVertexAttribArray(U.p);gl.vertexAttribPointer(U.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,g.n);gl.enableVertexAttribArray(U.n);gl.vertexAttribPointer(U.n,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,g.count);}if(label)label.textContent=Math.abs(px)>25?"✧ Backstage Production":pz<-24?"✦ Main Stage":pz<0?"✦ Garden Promenade":"✦ Arrival Plaza";requestAnimationFrame(frame);}
 window.__tiknationWorldEngineStage="detailed-webgl-world-running";window.__tiknationWorldEngineStarted=true;if(fallback)fallback.hidden=true;if(hint)hint.textContent="Drag to look · Joystick or WASD to explore";requestAnimationFrame(frame);
 })();
 </script>
