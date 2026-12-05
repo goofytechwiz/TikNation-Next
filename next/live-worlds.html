@@ -2293,6 +2293,52 @@ add(0,2.4,-30,1.2,14,3.4,.45,[.04,.08,.18],[.02,.1,.2]);
 add(0,2.4,-29.72,1.2,12,2.5,.08,[.025,.18,.27],[.01,.23,.36]);
 for(let side of [-1,1]){add(0,side*10,4,-29,1.3,8,1.3,stone,[.02,.05,.1]);add(2,side*10,8,-29,2.1,.25,2.1,cyan,[.02,.25,.4]);add(3,side*10,8,-29,2.5,2.5,2.5,cyan,[.02,.22,.4]);for(let j=0;j<4;j++)add(1,side*(6+j*2.5),.6,-22-j*1.4,1.1,1.1,1.1,purple,[.08,.02,.18]);}
 for(let j=0;j<7;j++){let x=-9+j*3;add(0,x,7,-34,.16,10,.16,cyan,[.03,.24,.4]);add(1,x,12,-34,.55,.55,.55,[.28,.12,.52],[.12,.04,.22]);}
+// Premium concert-stage centerpiece: curved segmented LED wall and sculpted stage decks.
+// A gentle arc is built from individual panels so the screen reads as a wide wraparound display.
+for(let i=0;i<9;i++){
+ const x=-10+i*2.5,curve=Math.abs(x)/10,angle=Math.sign(x)*curve*.22,z=-35+curve*1.25;
+ add(0,x,4.65,z,2.62,4.15,.34,[.018,.055,.13],[.025,.11,.2],angle);
+ add(0,x,4.65,z+.2,2.34,3.82,.08,i%2?[.025,.12,.25]:[.045,.055,.19],[.02,.16,.32],angle);
+ // Animated-looking visual equalizer bars and luminous screen accents.
+ for(let bar=0;bar<4;bar++){
+  const h=1.0+((i*3+bar*5)%7)*.28;
+  add(0,x-.78+bar*.52,2.95+h/2,z+.27,.13,h,.055,bar%2?cyan:purple,bar%2?[.03,.18,.34]:[.1,.025,.2],angle);
+ }
+ add(0,x,6.68,z+.28,1.65,.055,.055,cyan,[.03,.2,.35],angle);
+}
+// Layered stage decks and front-edge pixel strips.
+add(0,0,.95,-29.8,24,.55,11,stone,[.02,.04,.1]);
+add(0,0,1.28,-29.8,22,.16,9,[.055,.075,.16],[.02,.06,.15]);
+add(0,0,1.58,-29.8,18,.12,6.8,[.035,.12,.22],[.02,.13,.24]);
+for(let x=-11;x<=11;x+=.65){
+ add(0,x,1.3,-24.3,.28,.1,.08,(Math.round(x*10)%2)?cyan:purple,[.05,.03,.15]);
+}
+// Broad central runway with illuminated borders.
+add(0,0,.62,-19.4,6,.28,10,[.055,.075,.16],[.02,.04,.1]);
+add(0,-2.85,.8,-19.4,.09,.08,10,cyan,[.025,.18,.32]);
+add(0,2.85,.8,-19.4,.09,.08,10,purple,[.12,.025,.2]);
+// Side IMAG screens and sculptural sound wings.
+for(let side of [-1,1]){
+ add(0,side*13,4.8,-31,4.6,6.6,.5,stone,[.02,.04,.1],-side*.12);
+ add(0,side*13,4.8,-30.68,4.05,5.95,.08,[.025,.1,.2],[.02,.12,.24],-side*.12);
+ for(let row=0;row<5;row++)add(0,side*(11.25+row*.72),.9,-26,.18,.18,.18,row%2?cyan:purple,[.08,.03,.18]);
+ // Vertical lighting towers framing the curved screen.
+ for(let j=0;j<3;j++){
+  const x=side*(11.2+j*.75);
+  add(0,x,6.2,-34,.12,8,.12,cyan,[.02,.16,.3]);
+  add(1,x,10.5,-34,.42,.42,.42,gold,[.18,.08,.02]);
+ }
+}
+// Suspended circular lighting truss and focused overhead fixtures.
+for(let i=0;i<7;i++){
+ const x=-9+i*3;
+ add(0,x,10.2,-31,.12,.12,8,cyan,[.02,.12,.22]);
+ add(1,x,9.9,-27,.6,.6,.6,i%2?purple:cyan,[.1,.03,.2]);
+ add(4,x,8.8,-27,1.15,2.3,1.15,[.035,.1,.18],[.02,.09,.18]);
+}
+// Floating holographic halo above the stage.
+add(3,0,11.8,-31,10,.35,10,cyan,[.025,.22,.4],.15);
+add(3,0,12.35,-31,7.2,.22,7.2,purple,[.12,.025,.22],-.12);
 // Monumental LIVE venue architecture: flanking halls, glass-like facades and entry portals.
 for(let side of [-1,1]){
  // Two multi-storey venue wings create a real sense of place around the stage.
