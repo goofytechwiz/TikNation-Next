@@ -2331,7 +2331,32 @@ for(const side of [-1,1]){
  // Enclosed production-room shell with a clear doorway into the side aisle.
  add(0,side*35.1,2.25,-49,.35,4.5,20,steel,[.008,.01,.012]);
  add(0,cx,2.25,-59,9.2,4.5,.35,steel,[.008,.01,.012]);
- add(0,cx,2.25,-39,9.2,4.5,.35,steel,[.008,.01,.012]);
+ // Open the front wall into a long, fully enclosed backstage corridor.
+ add(0,cx-side*3.05,2.25,-39,3.1,4.5,.35,steel,[.008,.01,.012]);
+ add(0,cx+side*3.05,2.25,-39,3.1,4.5,.35,steel,[.008,.01,.012]);
+ // Corridor floor, side walls and ceiling continue the backstage route.
+ const hallFloor=add(0,cx,.035,-29,9.2,.12,20,[.085,.095,.105],[.006,.008,.01]);hallFloor.walkable=true;
+ add(0,side*35.1,2.25,-29, .35,4.5,20,steel,[.008,.01,.012]);
+ add(0,side*25.8,2.25,-29, .35,4.5,20,steel,[.008,.01,.012]);
+ add(0,cx,4.55,-29,9.2,.3,20,[.07,.078,.084],[.004,.005,.006]);
+ // A lit cross-door at the far end hints at more production rooms beyond.
+ add(0,cx-side*3.05,2.25,-19,3.1,4.5,.35,steel,[.008,.01,.012]);
+ add(0,cx+side*3.05,2.25,-19,3.1,4.5,.35,steel,[.008,.01,.012]);
+ add(0,cx,2.35,-19,2.8,4.7,.18,[.035,.055,.065],[.025,.08,.1]);
+ add(0,cx,3.95,-19,2.6,.18,.12,[.08,.55,.68],[.05,.32,.42]);
+ // Hallway dressing: wall lights, cable trays, lockers and rolling production cases.
+ for(let j=0;j<5;j++){
+   const z=-36.5+j*3.7;
+   add(0,cx,4.22,z,7.8,.08,.12,steel,[.008,.01,.012]);
+   add(1,cx,3.92,z,.24,.08,.24,[.95,.68,.32],[.16,.1,.025]);
+   add(0,cx+side*3.7,1.35,z,.72,2.35,.18,[.12,.14,.15],[.008,.01,.012]);
+   add(0,cx+side*3.7,1.45,z,.5,1.9,.08,[.045,.06,.07],[.012,.025,.035]);
+   add(0,cx-side*3.55,.78,z+.65,1.2,1.45,1.15,[.075,.085,.09],[.006,.008,.01]);
+ }
+ // A marked access strip guides the walk down the hall.
+ add(0,cx,.112,-29,.12,.025,18,[.12,.48,.55],[.025,.12,.15]);
+ add(0,cx-side*1.2,.115,-29,.045,.025,18,gold,[.035,.02,.006]);
+ add(0,cx+side*1.2,.115,-29,.045,.025,18,gold,[.035,.02,.006]);
  add(0,side*25.8,2.25,-56.2,.35,4.5,5.6,steel,[.008,.01,.012]);
  add(0,side*25.8,2.25,-41.8,.35,4.5,5.6,steel,[.008,.01,.012]);
  add(0,cx,4.55,-49,9.2,.3,20,[.07,.078,.084],[.004,.005,.006]);
@@ -2363,7 +2388,7 @@ function worldStopMove(){joyX=joyY=0;if(joy){joy.style.setProperty("--joy-x","0p
 if(stage)stage.addEventListener("click",()=>{worldStopMove();px=0;pz=-48;yaw=0;if(label)label.textContent="✦ Main Stage";if(hint)hint.textContent="You are on the main performance stage";});
 if(lounge)lounge.addEventListener("click",()=>{worldStopMove();px=21;pz=5;yaw=-.18;pitch=-.08;if(label)label.textContent="✧ Creator Lounge";if(hint)hint.textContent="Explore the creator check-in pod";});
 if(audience)audience.addEventListener("click",()=>{worldStopMove();px=12;pz=-5;yaw=0;pitch=-.08;if(label)label.textContent="♧ Audience Seating";if(hint)hint.textContent="You're beside the front audience row";});
-if(backstage)backstage.addEventListener("click",()=>{worldStopMove();px=30.4;pz=-49;yaw=Math.PI/2;pitch=-.04;if(label)label.textContent="▣ Backstage Production";if(hint)hint.textContent="Explore the production wing and green room";});
+if(backstage)backstage.addEventListener("click",()=>{worldStopMove();px=30.4;pz=-49;yaw=Math.PI;pitch=-.04;if(label)label.textContent="▣ Backstage Production";if(hint)hint.textContent="Explore the production wing and green room";});
 if(reset)reset.addEventListener("click",()=>{worldStopMove();px=0;pz=13;yaw=0;pitch=-.08;if(label)label.textContent="✦ Arrival Plaza";if(hint)hint.textContent="Drag to look · Move to explore";});
 
 const worldColliders=O.filter(o=>{
