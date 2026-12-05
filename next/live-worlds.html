@@ -2378,18 +2378,7 @@ add(0,vipX-1,4.3,vipZ+.65,5.4,.18,.22,[.24,.25,.26],[.012,.014,.016]);
 add(0,vipX+2.3,3.55,vipZ-1.6,2.2,.16,1.2,[.23,.2,.16],[.015,.01,.006]);
 add(0,vipX+4.5,4.7,vipZ-2.5,1.2,2.1,.18,black,[.008,.01,.012]);
 add(1,vipX+4.5,4.95,vipZ-2.38,.82,.95,.06,cyan,[.05,.17,.2]);
-// Stage-side equipment bay: stacked flight cases, cable trunks and folded lighting stands.
-for(let q=0;q<5;q++){
- const z=-66-q*1.45,x=q%2?18.2:27.9;
- add(0,x,.72,z,1.15,1.35,1.05,black,[.008,.01,.012]);
- add(0,x,1.42,z,1.18,.12,1.08,steel,[.008,.01,.012]);
- add(1,x-.32,1.15,z+.54,.12,.12,.08,q%2?gold:cyan,[.04,.035,.015]);
-}
-for(let q=0;q<4;q++){
- const x=18.1+q*1.1;
- add(0,x,1.75,-57.5,.08,3.5,.08,steel,[.008,.01,.012]);
- add(0,x+.32,3.45,-57.5,.72,.08,.08,steel,[.008,.01,.012]);
-}
+// Keep the side passage clear so the backstage entrance remains easy to find.
 // Cable trays and overhead practical fixtures keep the long hall from feeling bare.
 for(let z=-86;z<=-70;z+=2.7){
  add(0,8,5.48,z,1.1,.12,.28,steel,[.008,.01,.012]);
@@ -2403,6 +2392,48 @@ for(const side of [-1,1]){
 }
 
 for(let k=0;k<4;k++){const z=-66+k*2.1;add(0,26.7,.72,z,1.35,1.35,1.25,[.09,.1,.11],[.008,.01,.012]);}
+// Enclose the backstage wing: continuous perimeter walls, a covered side passage and controlled room entries.
+const wallDark=[.075,.085,.095],wallGlow=[.008,.012,.016];
+// The side passage is a covered, two-sided corridor; its stage end remains open as the entrance.
+add(0,16.5,2.65,-62,.34,5.3,15.7,steel,[.008,.01,.012]);
+add(0,23,5.55,-62,13,.3,16,wallDark,[.006,.009,.012]);
+for(let z=-68;z<=-56;z+=4){
+ add(0,16.5,4.95,z,.42,.16,.42,black,[.008,.01,.012]);
+ add(1,16.5,4.82,z,.24,.12,.24,cyan,[.05,.2,.25]);
+}
+// Seal the backstage exterior sides and rear; the existing stage-side passage is the sole approach.
+add(0,-14.72,2.7,-78,.34,5.4,18.2,steel,wallGlow);
+add(0,30.72,2.7,-78,.34,5.4,18.2,steel,wallGlow);
+add(0,8,2.7,-87.45,45.6,5.4,.34,steel,wallGlow);
+// Reinforce the rear corners and the small gaps between the room wings.
+for(const x of [-14.72,30.72]){
+ add(0,x,2.7,-69.2,.34,5.4,1.0,steel,wallGlow);
+ add(0,x,2.7,-86.7,.34,5.4,.8,steel,wallGlow);
+}
+// Give all four ground-floor rooms proper framed, visibly open doorways.
+// Door leaves are swung back against the walls, so the openings remain comfortably walkable.
+for(const side of [-1,1]){
+ const wx=8+side*11.2;
+ for(const z of [-73,-83]){
+  for(const dz of [-3.05,3.05]){
+   add(0,wx,2.65,z+dz,.42,5.3,.3,steel,[.012,.016,.02]);
+   add(0,wx+side*.95,2.15,z+dz*.82,1.9,4.3,.16,wallDark,[.008,.012,.016]);
+   add(0,wx+side*.95,2.15,z+dz*.82,1.94,4.34,.06,steel,[.012,.016,.02]);
+  }
+  add(0,wx,5.15,z,.42,.32,6.4,steel,[.012,.016,.02]);
+  add(1,wx,4.9,z,.12,.12,.12,cyan,[.04,.18,.22]);
+ }
+}
+// A proper upper-level shell keeps the gallery enclosed instead of opening into empty space.
+add(0,-14.62,5.55,-78,.3,4.6,16.2,steel,wallGlow);
+add(0,30.62,5.55,-78,.3,4.6,16.2,steel,wallGlow);
+add(0,8,5.55,-86.18,45.2,4.6,.3,steel,wallGlow);
+for(let z=-84;z<=-72;z+=4){
+ add(0,-14.62,7.95,z,.7,.12,.7,black,[.008,.01,.012]);
+ add(1,-14.62,7.82,z,.2,.12,.2,cyan,[.04,.18,.22]);
+ add(0,30.62,7.95,z,.7,.12,.7,black,[.008,.01,.012]);
+ add(1,30.62,7.82,z,.2,.12,.2,cyan,[.04,.18,.22]);
+}
 for(let i=0;i<24;i++){const x=Math.sin(i*12.989)*33,z=-8-(i*5.13)%48,y=2+(i%6)*.8;const o=add(1,x,y,z,.025,.025,.025,i%2?gold:cyan,[.015,.012,.006]);o.ambient=true;ambientMotes.push({o,x,y,phase:i*.7});}
 gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.clearColor(.105,.12,.135,1);
 let px=0,pz=12,yaw=0,pitch=-.08,playerY=0,joyX=0,joyY=0,last=0;const keys={};
