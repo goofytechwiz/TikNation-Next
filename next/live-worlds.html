@@ -718,6 +718,13 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
 
 </head></style>
 </head>
+
+<style id="tiknation-performance-studio-style">
+.performance-studio{margin:18px 0;padding:18px;border:1px solid #52648e;border-radius:22px;background:radial-gradient(ellipse at 8% 0%,#315c8140,transparent 48%),linear-gradient(145deg,#101c30,#090e1a);box-shadow:0 16px 38px #0005}
+.performance-studio-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}.performance-studio-head h3{margin:4px 0}.performance-studio-head p{margin:0;color:#aebbd2;font-size:.82rem}.performance-kicker{font-size:.65rem;letter-spacing:.18em;font-weight:900;color:#85e9ff}
+.performance-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:14px}.performance-preview{position:relative;min-height:220px;aspect-ratio:16/9;overflow:hidden;border:1px solid #4c6687;border-radius:16px;background:radial-gradient(ellipse,#1c3450,#080d17);display:grid;place-items:center}.performance-preview video{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;transform:scaleX(-1)}.performance-preview canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.performance-placeholder{z-index:1;padding:20px;text-align:center;color:#bdc9dc}.performance-status{padding:10px 12px;border-radius:11px;background:#0a1221;border:1px solid #ffffff16;color:#c3d4e8;font-size:.8rem;min-height:42px;margin-top:10px}.performance-status[data-state=ok]{color:#a8f5d2;border-color:#3b9b7966}.performance-status[data-state=error]{color:#ffc0ce;border-color:#d65c7966}.performance-controls{display:grid;gap:10px;align-content:start}.performance-control-card{padding:12px;border:1px solid #ffffff1b;border-radius:13px;background:#ffffff08}.performance-control-card h4{margin:0 0 5px;font-size:.94rem}.performance-control-card p{margin:0 0 9px;color:#aab6ca;font-size:.76rem}.performance-actions{display:flex;gap:7px;flex-wrap:wrap}.performance-actions button{font-size:.78rem;padding:9px 11px}.performance-meter{height:8px;border-radius:99px;background:#ffffff1b;overflow:hidden;margin-top:8px}.performance-meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#37d7e8,#9c83ff,#ff6eaa);border-radius:inherit;transition:width .08s linear}.performance-modes{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.performance-mode{border:1px solid #536587;background:#111d30;color:#dce8f9}.performance-mode[aria-pressed=true]{border-color:#74eaff;background:linear-gradient(110deg,#214d68,#493b78);box-shadow:0 0 18px #36c9ee22}.performance-footnote{font-size:.72rem;color:#9baac1;margin:12px 0 0}.performance-vr-note{font-size:.75rem;color:#c4b6ff;margin-top:7px}
+@media(max-width:700px){.performance-grid{grid-template-columns:1fr}.performance-preview{min-height:190px}.performance-studio{padding:13px}}
+</style>
 <body>
 <div class="wrap">
 <header class="live-topbar">
@@ -748,7 +755,33 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
         <div id="liveWorldFallback" class="live-world-fallback" hidden>The 3D arena is starting. If this message remains, the browser blocked the 3D engine.</div>
       </div>
       <div class="live-world-controls"><div class="live-world-joystick-wrap"><div id="liveWorldJoystick" class="live-world-joystick" role="application" aria-label="Movement joystick"><span></span></div><small>WALK</small></div><span class="live-world-help">Drag to look · Walk with the joystick or WASD / arrow keys</span></div>
-   </section>
+   
+<section class="performance-studio" id="livePerformanceStudio" aria-label="LIVE Performance Studio">
+ <div class="performance-studio-head"><div><span class="performance-kicker">TIKNATION LIVE WORLDS · CREATOR TOOLS</span><h3>Performance Studio</h3><p>Prepare your camera, body tracking and microphone before stepping onto the stage.</p></div><span class="pill">DEVICE SETUP</span></div>
+ <div class="performance-modes" role="group" aria-label="Performance mode">
+  <button type="button" class="performance-mode" data-performance-mode="avatar" aria-pressed="true">3D Avatar</button>
+  <button type="button" class="performance-mode" data-performance-mode="camera" aria-pressed="false">Live Camera</button>
+  <button type="button" class="performance-mode" data-performance-mode="vr" aria-pressed="false">VR</button>
+ </div>
+ <div class="performance-grid">
+  <div>
+   <div class="performance-preview" id="performancePreview">
+    <div class="performance-placeholder" id="performancePlaceholder"><div style="font-size:2rem">✦</div><strong>Performance preview</strong><div class="small">Start camera tracking to preview your movement here.</div></div>
+    <video id="performanceCameraVideo" playsinline muted hidden></video>
+    <canvas id="performancePoseCanvas" aria-label="Body tracking skeleton overlay"></canvas>
+   </div>
+   <div class="performance-status" id="performanceCameraStatus" role="status" aria-live="polite">Camera is off. Your camera is only accessed after you press Start body tracking or Camera preview.</div>
+   <div class="performance-footnote">Camera frames are processed in this browser for the tracking preview. This setup does not record or upload your camera video.</div>
+  </div>
+  <div class="performance-controls">
+   <div class="performance-control-card"><h4>🕺 Webcam body tracking</h4><p>Use a compatible webcam to detect your pose and see a live skeleton overlay.</p><div class="performance-actions"><button class="primary" type="button" id="performanceTrackingStart">Start body tracking</button><button class="ghost" type="button" id="performanceTrackingStop" disabled>Stop camera</button></div><div class="performance-status" id="performanceTrackingStatus" role="status" aria-live="polite">Tracking is off.</div></div>
+   <div class="performance-control-card"><h4>🎙 Microphone check</h4><p>Test your microphone level. This meter does not record or broadcast audio.</p><div class="performance-actions"><button class="primary" type="button" id="performanceMicStart">Test microphone</button><button class="ghost" type="button" id="performanceMicStop" disabled>Stop test</button></div><div class="performance-meter"><span id="performanceMicMeter"></span></div><div class="performance-status" id="performanceMicStatus" role="status" aria-live="polite">Microphone is off.</div></div>
+   <div class="performance-control-card"><h4>🥽 VR headset</h4><p>Check whether this browser and device support immersive VR.</p><div class="performance-actions"><button class="ghost" type="button" id="performanceVrCheck">Check VR support</button></div><div class="performance-status" id="performanceVrStatus" role="status" aria-live="polite">VR support has not been checked.</div><div class="performance-vr-note">VR headset entry and synchronized avatar rendering are not connected yet; this check will not launch a false VR session.</div></div>
+  </div>
+ </div>
+ <p class="performance-footnote">Your existing LIVE microphone and camera broadcast controls remain separate. Choose what to share before going LIVE, and stop device access whenever you like.</p>
+</section>
+</section>
   <div class="divider"></div>
   <section id="viewer" class="hide">
     <div class="stream-head"><div><h2 id="viewerTitle">Watching live</h2><div class="small" id="viewerMeta"></div><div class="small" id="liveViewerCount" aria-live="polite">Connecting viewer count…</div></div><button class="danger" id="leaveBtn" type="button">Leave</button></div>
@@ -2484,6 +2517,106 @@ for(let i=0;i<stageLights.length;i++){
 }
 for(let o of O){let m=model(o);gl.uniformMatrix4fv(U.model,false,m);gl.uniformMatrix4fv(U.mvp,false,mul(vp,m));gl.uniform3fv(U.color,o.col);gl.uniform3fv(U.glow,o.glow);let g=meshes[o.type];gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.enableVertexAttribArray(U.p);gl.vertexAttribPointer(U.p,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,g.n);gl.enableVertexAttribArray(U.n);gl.vertexAttribPointer(U.n,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,g.count);}if(label)label.textContent=Math.abs(px)>25?"✧ Backstage Production":pz<-24?"✦ Main Stage":pz<0?"✦ Garden Promenade":"✦ Arrival Plaza";requestAnimationFrame(frame);}
 window.__tiknationWorldEngineStage="detailed-webgl-world-running";window.__tiknationWorldEngineStarted=true;if(fallback)fallback.hidden=true;if(hint)hint.textContent="Drag to look · Joystick or WASD to explore";requestAnimationFrame(frame);
+})();
+</script>
+
+
+<script id="tiknation-performance-studio">
+(function(){
+ "use strict";
+ const $=id=>document.getElementById(id);
+ const video=$("performanceCameraVideo"),canvas=$("performancePoseCanvas"),ctx=canvas?.getContext("2d");
+ const cameraStatus=$("performanceCameraStatus"),trackingStatus=$("performanceTrackingStatus"),micStatus=$("performanceMicStatus"),vrStatus=$("performanceVrStatus"),placeholder=$("performancePlaceholder");
+ let cameraStream=null,landmarker=null,trackingFrame=0,micStream=null,micContext=null,micFrame=0,mode="avatar",lastVideoTime=-1;
+ function status(node,message,state){if(!node)return;node.textContent=message;node.dataset.state=state||"";}
+ function fitCanvas(){if(!canvas||!video)return;const r=video.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);canvas.width=Math.max(1,Math.round(r.width*d));canvas.height=Math.max(1,Math.round(r.height*d));}
+ window.addEventListener("resize",fitCanvas);
+ document.querySelectorAll("[data-performance-mode]").forEach(button=>button.addEventListener("click",()=>{
+  mode=button.dataset.performanceMode;
+  document.querySelectorAll("[data-performance-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  if(mode==="vr")status(vrStatus,"VR selected. Check headset support below; immersive avatar rendering is not connected yet.");
+  else if(mode==="camera")status(cameraStatus,"Live Camera selected. Start Camera preview when you are ready.");
+  else status(cameraStatus,"3D Avatar selected. Body tracking can be previewed here; avatar motion retargeting is a later integration.");
+ }));
+ async function startTracking(){
+  const start=$("performanceTrackingStart"),stop=$("performanceTrackingStop");start.disabled=true;
+  try{
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access requires a secure HTTPS browser.");
+   status(trackingStatus,"Requesting camera permission…");
+   cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false});
+   video.srcObject=cameraStream;video.hidden=false;placeholder.hidden=true;await video.play();fitCanvas();
+   status(cameraStatus,"Camera preview is active on this device. No video is being recorded or uploaded.","ok");
+   status(trackingStatus,"Loading pose tracking model…");
+   const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+   const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+   landmarker=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:1});
+   const links=vision.PoseLandmarker.POSE_CONNECTIONS;
+   function draw(){
+    if(!landmarker||!video||video.readyState<2){trackingFrame=requestAnimationFrame(draw);return;}
+    if(video.currentTime!==lastVideoTime){
+     lastVideoTime=video.currentTime;
+     try{
+      const result=landmarker.detectForVideo(video,performance.now());
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      const pose=result.landmarks?.[0];
+      if(pose){
+       ctx.lineWidth=Math.max(2,canvas.width*.003);ctx.strokeStyle="#63eaff";ctx.fillStyle="#fff";
+       for(const edge of links){const a=pose[edge.start],b=pose[edge.end];if(!a||!b||a.visibility<.35||b.visibility<.35)continue;ctx.beginPath();ctx.moveTo((1-a.x)*canvas.width,a.y*canvas.height);ctx.lineTo((1-b.x)*canvas.width,b.y*canvas.height);ctx.stroke();}
+       for(const p of pose){if(p.visibility<.4)continue;ctx.beginPath();ctx.arc((1-p.x)*canvas.width,p.y*canvas.height,Math.max(3,canvas.width*.006),0,Math.PI*2);ctx.fill();}
+       status(trackingStatus,"Body detected · Live pose tracking preview is running.","ok");
+      }else status(trackingStatus,"Camera is running. Move fully into view so the tracker can detect your body.");
+     }catch(error){status(trackingStatus,"Pose tracking paused: "+error.message,"error");}
+    }
+    trackingFrame=requestAnimationFrame(draw);
+   }
+   draw();stop.disabled=false;start.disabled=true;
+  }catch(error){
+   status(trackingStatus,error.message||"Could not start body tracking.","error");status(cameraStatus,"Camera setup did not finish. Check permission and try again.","error");
+   stopCamera();start.disabled=false;
+  }
+ }
+ function stopCamera(){
+  if(trackingFrame)cancelAnimationFrame(trackingFrame);trackingFrame=0;
+  landmarker?.close?.();landmarker=null;
+  cameraStream?.getTracks().forEach(t=>t.stop());cameraStream=null;
+  if(video){video.pause();video.srcObject=null;video.hidden=true;}
+  if(ctx&&canvas)ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(placeholder)placeholder.hidden=false;
+  $("performanceTrackingStart").disabled=false;$("performanceTrackingStop").disabled=true;
+  status(cameraStatus,"Camera is off. No camera frames are being processed.","");status(trackingStatus,"Tracking is off.","");
+ }
+ $("performanceTrackingStart")?.addEventListener("click",startTracking);
+ $("performanceTrackingStop")?.addEventListener("click",stopCamera);
+ async function startMic(){
+  const start=$("performanceMicStart"),stop=$("performanceMicStop");start.disabled=true;
+  try{
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires a secure HTTPS browser.");
+   micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+   micContext=new (window.AudioContext||window.webkitAudioContext)();await micContext.resume();
+   const source=micContext.createMediaStreamSource(micStream),analyser=micContext.createAnalyser();analyser.fftSize=512;source.connect(analyser);
+   const data=new Uint8Array(analyser.fftSize);
+   const tick=()=>{analyser.getByteTimeDomainData(data);let sum=0;for(const v of data){const n=(v-128)/128;sum+=n*n;}const level=Math.min(100,Math.round(Math.sqrt(sum/data.length)*260));$("performanceMicMeter").style.width=level+"%";micFrame=requestAnimationFrame(tick);};
+   tick();stop.disabled=false;status(micStatus,"Microphone ready · Speak to test your input level. Audio is not recorded or broadcast.","ok");
+  }catch(error){status(micStatus,error.message||"Microphone permission was not granted.","error");stopMic();start.disabled=false;}
+ }
+ function stopMic(){
+  if(micFrame)cancelAnimationFrame(micFrame);micFrame=0;
+  micStream?.getTracks().forEach(t=>t.stop());micStream=null;
+  micContext?.close().catch(()=>{});micContext=null;
+  $("performanceMicMeter").style.width="0%";$("performanceMicStart").disabled=false;$("performanceMicStop").disabled=true;
+  status(micStatus,"Microphone test is off.","");
+ }
+ $("performanceMicStart")?.addEventListener("click",startMic);$("performanceMicStop")?.addEventListener("click",stopMic);
+ $("performanceVrCheck")?.addEventListener("click",async()=>{
+  const button=$("performanceVrCheck");button.disabled=true;status(vrStatus,"Checking this browser…");
+  try{
+   if(!navigator.xr){status(vrStatus,"This browser does not expose WebXR. You can still use the regular 3D world on this device.");return;}
+   const supported=await navigator.xr.isSessionSupported("immersive-vr");
+   status(vrStatus,supported?"WebXR immersive VR is supported on this device. Headset entry and world rendering still need the VR renderer integration.":"No compatible immersive VR headset/session was detected by this browser.");
+  }catch(error){status(vrStatus,"VR check unavailable: "+error.message,"error");}
+  finally{button.disabled=false;}
+ });
+ window.addEventListener("pagehide",()=>{stopCamera();stopMic();});
 })();
 </script>
 
