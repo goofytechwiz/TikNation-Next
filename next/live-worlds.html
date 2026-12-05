@@ -2478,7 +2478,26 @@ if(stage)stage.addEventListener("click",()=>{worldStopMove();px=0;pz=-19;yaw=0;i
 if(lounge)lounge.addEventListener("click",()=>{worldStopMove();px=14;pz=-8;yaw=-.18;pitch=-.08;if(label)label.textContent="✧ Creator Lounge";if(hint)hint.textContent="Explore the creator check-in pod";});
 if(audience)audience.addEventListener("click",()=>{worldStopMove();px=8.5;pz=-8.5;yaw=0;pitch=-.08;if(label)label.textContent="♧ Audience Seating";if(hint)hint.textContent="You're beside the front audience row";});
 if(reset)reset.addEventListener("click",()=>{worldStopMove();px=0;pz=13;yaw=0;pitch=-.08;if(label)label.textContent="✦ Arrival Plaza";if(hint)hint.textContent="Drag to look · Move to explore";});
-function frame(t){for(const a of audienceActors){const wave=Math.sin(t*.0015+a.phase),breath=Math.sin(t*.002+a.phase);a.torso.pos[1]=1.48+breath*.025;a.head.pos[1]=2.13+breath*.045;a.head.pos[0]=a.baseX+wave*.018;a.rightArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase))*.12;a.leftArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase+2.4))*.07;}let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=-joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;px=Math.max(-23,Math.min(23,px+(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp));pz=Math.max(-43,Math.min(21,pz+(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp));let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
+
+const worldColliders=O.filter(o=>{
+ const bottom=o.pos[1]-o.size[1]/2,top=o.pos[1]+o.size[1]/2;
+ if(top<.12||bottom>1.82||o.size[1]<.18)return false;
+ if(o.size[1]<.46&&o.size[0]>2&&o.size[2]>2)return false;
+ return true;
+});
+function worldBlocked(x,z){
+ const radius=.43;
+ for(const o of worldColliders){
+  const c=Math.cos(o.r||0),sn=Math.sin(o.r||0);
+  const hx=(Math.abs(c)*o.size[0]+Math.abs(sn)*o.size[2])/2;
+  const hz=(Math.abs(sn)*o.size[0]+Math.abs(c)*o.size[2])/2;
+  const dx=Math.max(Math.abs(x-o.pos[0])-hx,0);
+  const dz=Math.max(Math.abs(z-o.pos[2])-hz,0);
+  if(dx*dx+dz*dz<radius*radius)return true;
+ }
+ return false;
+}
+function frame(t){for(const a of audienceActors){const wave=Math.sin(t*.0015+a.phase),breath=Math.sin(t*.002+a.phase);a.torso.pos[1]=1.48+breath*.025;a.head.pos[1]=2.13+breath*.045;a.head.pos[0]=a.baseX+wave*.018;a.rightArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase))*.12;a.leftArm.pos[1]=1.52+Math.max(0,Math.sin(t*.0011+a.phase+2.4))*.07;}let dt=Math.min((t-last)/1000||.016,.04);last=t;let f=-joyY+(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=joyX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),len=Math.hypot(f,s)||1,sp=6*dt;const moveX=(s/len*Math.cos(yaw)+f/len*Math.sin(yaw))*sp,moveZ=(-f/len*Math.cos(yaw)+s/len*Math.sin(yaw))*sp;const nextX=Math.max(-23,Math.min(23,px+moveX)),nextZ=Math.max(-43,Math.min(21,pz+moveZ));if(!worldBlocked(nextX,pz))px=nextX;if(!worldBlocked(px,nextZ))pz=nextZ;let eye=[px,1.7,pz],dir=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)],vp=mul(persp(1.05,canvas.width/Math.max(1,canvas.height),.1,100),view(eye,eye.map((v,i)=>v+dir[i])));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform3fv(U.eye,eye);
 // Animate the stage wash through a slow cyan-violet pulse and move the spotlights across the stage.
 const pulse=.5+.5*Math.sin(t*.00065);
 for(let i=0;i<stageLights.length;i++){
