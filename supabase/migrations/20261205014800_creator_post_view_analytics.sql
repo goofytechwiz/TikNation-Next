@@ -35,7 +35,19 @@ begin
   from public.creator_posts p
   where p.id = p_post_id
     and p.status = 'published'
-    and coalesce(p.moderation_hidden, false) = false;
+    and coalesce(p.moderation_hidden, false) = false
+    and not exists (
+      select 1 from public.profiles profile
+      where profile.id = p.user_id and profile.deactivated_at is not null
+    )
+    and not private.is_blocked_with_user(p.user_id)
+    and (
+      not private.tiknation_is_private_account(p.user_id)
+      or exists (
+        select 1 from public.follows f
+        where f.follower_id = v_viewer and f.following_id = p.user_id
+      )
+    );
   if not found or v_creator is null or v_creator = v_viewer then
     return false;
   end if;
@@ -46,7 +58,6 @@ begin
   return v_inserted = 1;
 end;
 $function$;
-
 revoke all on function public.tiknation_record_creator_post_view(uuid) from public, anon;
 grant execute on function public.tiknation_record_creator_post_view(uuid) to authenticated;
 
