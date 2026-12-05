@@ -1,4 +1,4 @@
-const CACHE_NAME = "tiknation-active-shell-v25";
+const CACHE_NAME = "tiknation-active-shell-v26";
 const APP_SCOPE = new URL("./", self.location.href);
 const APP_HOME = new URL("./index.html", self.location.href).href;
 const APP_ICON = new URL("../next-rebuild/icon-192.svg", self.location.href).href;
