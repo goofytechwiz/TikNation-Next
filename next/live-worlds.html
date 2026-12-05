@@ -745,7 +745,7 @@ body{background:radial-gradient(ellipse at 12% -5%,#30205b 0,transparent 38%),ra
         <canvas id="liveWorldCanvas" aria-label="Interactive 3D LIVE World. Drag to look around and use movement controls to walk." tabindex="0"></canvas>
         <div class="live-world-hud"><span id="liveWorldLocation">✦ Arrival Plaza</span><span id="liveWorldHint">Drag to look · Move to explore</span></div>
         <div class="live-world-crosshair" aria-hidden="true">＋</div>
-        <div id="liveWorldFallback" class="live-world-fallback" hidden>3D world could not load on this device. You can still watch the LIVE broadcast below.</div>
+        <div id="liveWorldFallback" class="live-world-fallback" hidden>The 3D arena is starting. If this message remains, the browser blocked the 3D engine.</div>
       </div>
       <div class="live-world-controls">
         <div class="live-world-joystick-wrap"><div id="liveWorldJoystick" class="live-world-joystick" role="application" aria-label="Movement joystick"><span></span></div><small>MOVE</small></div>
@@ -2257,7 +2257,7 @@ boot();
  let renderer;
  try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});}
  catch(error){showWorldError("this browser did not provide WebGL graphics");return;}
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ window.__tiknationWorldEngineStarted=true;renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.8));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  scene.add(new THREE.HemisphereLight(0x9acbff,0x17102c,2.1));
  const key=new THREE.PointLight(0x48dfff,95,70);key.position.set(0,10,2);scene.add(key);
  const violet=new THREE.PointLight(0x9664ff,110,55);violet.position.set(-12,6,-10);scene.add(violet);
